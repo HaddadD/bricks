@@ -162,6 +162,13 @@ sandbox, where everything works as soon as it's created. For the App Store, the 
 live with the first version that includes them: in App Store Connect, add them to the
 version's Game Center section before submitting.
 
+To take an achievement out, remove it from `Achievements.swift` and both
+`metadata/gamecenter/*.json`, then archive it:
+`asc game-center achievements update --id ID --archived true`. A live achievement can't
+be deleted, and its vendor id can never be reused. Archived on 2026-11-28, both of them
+live since 1.6: `ca.wilsonlam.bricks.double_gift` (Double Delivery) and
+`ca.wilsonlam.bricks.device.watch` (On Your Wrist).
+
 **iCloud (game sync):** both app IDs have the iCloud capability, and every build shares
 one key-value store, `$(TeamIdentifierPrefix)ca.wilsonlam.bricks`
 (`com.apple.developer.ubiquity-kvstore-identifier` in `BRICKS.entitlements` and
