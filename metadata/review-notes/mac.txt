@@ -9,8 +9,9 @@ The value: a relaxing, skill-based puzzle you can pick up anywhere. Games carry 
 3. HOW TO USE IT (no login, no setup, no sample files)
 - Open the app; a game starts straight away.
 - Drag a piece from the tray beside the board onto it with the mouse or trackpad. Full rows and columns clear and score. The game ends when no piece fits.
-- Power-ups: Hammer and Bomb (click one, then click the board), Shuffle, Rotate and Undo.
-- Menu bar: New Game (Cmd-N), Undo (Cmd-Z), Settings (Cmd-,): Dark mode and Reset game.
+- Power-ups: Hammer (click it, then click the board), Bomb (click it, click the board to aim, then click the same spot again to set it off), Shuffle, Rotate and Undo.
+- Combos: clearing lines on consecutive turns builds a streak, counted beside the score; every fifth combo repaints the board in rainbow colours. A turn that clears nothing ends it.
+- Menu bar: New Game (Cmd-N), Undo (Cmd-Z), Settings (Cmd-,): How to play, Dark mode, Sounds, Float pieces (lifts a dragged piece above the pointer; off by default) and Reset game.
 - Trophy icon (when signed in to Game Center): achievements and leaderboards.
 
 4. EXTERNAL SERVICES
@@ -21,7 +22,7 @@ All are Apple's; there are no third-party services, SDKs, analytics, ads or AI.
 No account, sign-in, server, user-generated content or in-app purchase.
 
 5. REGIONS
-The app and its content are the same in every region.
+The app and its content are the same in every region. The game follows the device language and is in 34 languages; the App Store listing is in English, Simplified Chinese and Traditional Chinese.
 
 6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
 Not applicable. The game, art, names and code are original, made by Daniel Haddad and published by Wilson Lam. No third-party protected material is used.
