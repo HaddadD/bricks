@@ -167,9 +167,9 @@ To take an achievement out, remove it from `Achievements.swift` and both
 `asc game-center achievements update --id ID --archived true`. A live achievement can't
 be deleted, and its vendor id can never be reused. Archived on 2026-11-28, both of them
 live since 1.6: `ca.wilsonlam.bricks.double_gift` (Double Delivery) and
-`ca.wilsonlam.bricks.device.watch` (On Your Wrist). Archived on 2026-11-28, at the
-user's call, while still in the game's code: `ca.wilsonlam.bricks.clean_slate` (Clean
-Slate) and `ca.wilsonlam.bricks.direct_hit` (Direct Hit).
+`ca.wilsonlam.bricks.device.watch` (On Your Wrist). Archived on 2026-11-28, while
+still in the game's code: `ca.wilsonlam.bricks.direct_hit` (Direct Hit), which can't be
+earned in practice.
 
 **iCloud (game sync):** both app IDs have the iCloud capability, and every build shares
 one key-value store, `$(TeamIdentifierPrefix)ca.wilsonlam.bricks`
