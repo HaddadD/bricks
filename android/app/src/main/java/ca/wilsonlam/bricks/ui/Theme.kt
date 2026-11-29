@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import ca.wilsonlam.bricks.R
@@ -147,7 +148,12 @@ fun fixed(points: Float): TextUnit = (points / LocalDensity.current.fontScale).s
 @Composable
 @ReadOnlyComposable
 fun rounded(points: Float, weight: FontWeight, color: Color = Color.Unspecified) =
-    TextStyle(fontFamily = Rounded, fontWeight = weight, fontSize = fixed(points), color = color)
+    TextStyle(
+        fontFamily = Rounded, fontWeight = weight, fontSize = fixed(points), color = color,
+        // Each string reads in its own direction, as on iOS: "BRICKS!" stays "BRICKS!"
+        // in an Arabic layout instead of having its "!" moved to the front.
+        textDirection = TextDirection.Content,
+    )
 
 @Composable
 fun BricksTheme(dark: Boolean, content: @Composable () -> Unit) {

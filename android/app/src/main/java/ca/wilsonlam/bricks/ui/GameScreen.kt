@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -238,18 +239,21 @@ fun GameScreen(game: GameSnapshot, model: GameModel, settings: Settings, effects
                 val lift = DragTargeting.lift(cellPx.toDouble(), floating, room, (gameRect.bottom - d.finger.y).toDouble())
                 val widthPx = with(density) { (cell * piece.shape.cols - gap).toPx() }
                 val heightPx = with(density) { (cell * piece.shape.rows - gap).toPx() }
-                Box(
-                    Modifier.offset {
-                        IntOffset(
-                            (d.finger.x - gameRect.left - widthPx / 2).roundToInt(),
-                            (d.finger.y - gameRect.top - lift - heightPx / 2).roundToInt(),
-                        )
+                // Left-to-right, like the tray it came from: the finger is in raw screen
+                // coordinates, which a right-to-left layout must not mirror.
+                Ltr {
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier.absoluteOffset {
+                                IntOffset(
+                                    (d.finger.x - gameRect.left - widthPx / 2).roundToInt(),
+                                    (d.finger.y - gameRect.top - lift - heightPx / 2).roundToInt(),
+                                )
+                            }
+                        ) {
+                            PieceView(piece.shape, piece.colorIndex, cell - gap, gap, shadow = colors.shadow)
+                        }
                     }
-                ) {
-                    PieceView(
-                        piece.shape, piece.colorIndex, cell - gap, gap,
-                        shadow = colors.shadow,
-                    )
                 }
             }
         }

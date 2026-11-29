@@ -101,7 +101,7 @@ fun GiftMark(movesLeft: Int, size: Dp, onBrick: Boolean = false) {
                 .then(if (onBrick) Modifier.shadow(size * 0.1f, CircleShape, ambientColor = colors.gift, spotColor = colors.gift, clip = false) else Modifier),
         )
         Text(
-            "$movesLeft",
+            num(movesLeft),
             style = rounded(size.value * 0.34f, FontWeight.Black, Color.White).copy(textAlign = TextAlign.Center, lineHeight = fixed(size.value * 0.4f)),
             modifier = Modifier
                 .offset(y = size * 0.28f)

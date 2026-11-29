@@ -101,7 +101,7 @@ private fun Chip(game: GameSnapshot, power: PowerUp, onTap: (PowerUp) -> Unit, m
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Text("$count", style = rounded(11f, FontWeight.ExtraBold, Color.White))
+            Text(num(count), style = rounded(11f, FontWeight.ExtraBold, Color.White))
         }
     }
 }
