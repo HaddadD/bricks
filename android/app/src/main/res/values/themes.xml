@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind the Compose content: the light background's top colour, so a
+         cold start doesn't flash white or black before the first frame. -->
+    <style name="Theme.Bricks" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background_top</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <color name="background_top">#FDF7F2</color>
+    <color name="launcher_background">#F6EDE6</color>
+</resources>

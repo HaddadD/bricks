@@ -795,6 +795,12 @@ class GameModel(
         setCell(9, 3, board[9][3].copy(giftMovesLeft = 7))   // gift already covered, waiting on its line
         setCell(1, 7, board[1][7].copy(giftMovesLeft = 3))   // gift still sitting on an open square
         score = 1240
+        combo = 0
+        comboFlared = false
+        milestoneScore = null
+        milestoneTheme = null
+        activePower = null
+        bombAim = null
         powerUps[PowerUp.HAMMER] = 3
         powerUps[PowerUp.BOMB] = 5
         powerUps[PowerUp.SHUFFLE] = 1
@@ -818,6 +824,13 @@ class GameModel(
             comboFlared = true
             repaintSurvivors(rainbow = true)
         }
+        changed()
+    }
+
+    /** Debug: shows celebration background `n` at full strength (the iOS `-celebrate` flag). */
+    fun seedCelebration(n: Int) {
+        milestoneScore = score
+        milestoneTheme = n
         changed()
     }
 
