@@ -281,13 +281,13 @@ else.
 
 BRICKS! shows up in the Games app with:
 
-- **52 achievements** worth 960 of Game Center's 1,000 points: score in a game (100 up to
+- **49 achievements** worth 920 of Game Center's 1,000 points: score in a game (100 up to
   25,000), lines ever and in one game, clearing 2–5 lines with one piece, a row and a column
   at once, an empty board, a clear from a nearly full board, clearing streaks, pieces placed,
-  every kind of piece in one game, games played, days played, gifts (including two at once
-  and holding five of everything), each power-up, all five in one game, a nine-brick bomb,
+  every kind of piece in one game, games played, days played, gifts (including holding five
+  of everything), each power-up, all five in one game,
   2,500 without power-ups, every celebration colour, and playing on each kind of device.
-  Five are hidden until earned. Progress shows as it builds (Tidy at 4% after two lines).
+  Four are hidden until earned. Progress shows as it builds (Tidy at 4% after two lines).
 - **6 leaderboards**: High Score, Today's Best and This Week (they start over daily and
   weekly), Most Lines in a Game, Biggest Move (points from one piece) and Lifetime Lines.
 - **2 challenges** players send friends from the Games app: Beat My Score and Line Showdown.

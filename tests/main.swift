@@ -1074,7 +1074,7 @@ check(done(.fullSet), "all nine kinds of piece in one game: Full Set")
 feed([.score(2600)])
 check(done(.purist) && done(.score2500) && !done(.score5000), "2,500 without power-ups: Purist")
 feed([.usedPowerUp("bomb", bricks: 9)])
-check(done(.directHit) && done(.bomb), "nine bricks with one bomb: Direct Hit")
+check(done(.bomb), "using the bomb: Bomb")
 for p in ["hammer", "shuffle", "rotate", "undo"] { feed([.usedPowerUp(p, bricks: 1)]) }
 check(done(.toolbox), "all five power-ups in one game: Toolbox")
 feed([.giftClaimed(stock: [5, 5, 5, 5, 4])])
