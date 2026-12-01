@@ -344,9 +344,13 @@ the store from an app, so there it says where to go). The game is saved undernea
   it. Until then players can keep going.
 - Anything that fails (offline, the lookup is down, the app isn't in the player's
   storefront) lets the player in.
-- The lookup reports one version for the whole app, so release every platform's version
-  together, or Mac, Apple TV and Vision Pro players will be told to update to a version
-  they can't get yet.
+- Each platform checks its own listing: iPhone, iPad and Apple Watch read the default
+  lookup, the Mac reads `entity=desktopSoftware`. The lookup has no listing for Apple TV
+  or Vision Pro, so they never block. (Up to 1.7.1 every platform read the iPhone
+  listing, and an iPhone release locked Mac players out a day later.)
+- A store version that needs a newer OS than the device runs (`minimumOsVersion`) never
+  blocks, since the player couldn't install it.
+- The rule itself is `AppVersion.mustUpdate`, covered by the rule tests.
 
 ### Dev affordances (DEBUG only)
 

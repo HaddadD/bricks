@@ -1120,6 +1120,16 @@ check(AppVersion.isOlder("1.9", than: "1.10"), "1.9 is older than 1.10")
 check(!AppVersion.isOlder("1.6", than: "1.6.0"), "1.6 is the same as 1.6.0")
 check(!AppVersion.isOlder("1.7", than: "1.6.9"), "1.7 is newer than 1.6.9")
 check(AppVersion.isOlder("1.6", than: "1.6.1"), "1.6 is older than 1.6.1")
+check(AppVersion.mustUpdate(installed: "1.7", store: "1.7.1", storeMinimumOS: "13.0", deviceOS: "13.7.8"),
+      "an older copy must update when the device can run the new one")
+check(!AppVersion.mustUpdate(installed: "1.7", store: "1.7", storeMinimumOS: "13.0", deviceOS: "13.7.8"),
+      "the current version plays")
+check(!AppVersion.mustUpdate(installed: "1.7.1", store: "1.7", storeMinimumOS: nil, deviceOS: "26.0"),
+      "a copy newer than the store (store not caught up yet) plays")
+check(!AppVersion.mustUpdate(installed: "1.7", store: "1.8", storeMinimumOS: "14.0", deviceOS: "13.7.8"),
+      "a store version that needs a newer OS than the device runs never blocks")
+check(AppVersion.mustUpdate(installed: "1.7", store: "1.8", storeMinimumOS: nil, deviceOS: "13.7.8"),
+      "with no minimum OS listed, an older copy must update")
 
 print("\n\(failures.isEmpty ? "All checks passed" : "\(failures.count) FAILED: \(failures)")")
 exit(failures.isEmpty ? 0 : 1)

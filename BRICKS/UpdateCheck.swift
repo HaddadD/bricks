@@ -5,6 +5,12 @@ import StoreKit
 /// newer one, `UpdateRequiredView` covers the game until the player updates. TestFlight,
 /// Xcode and DEBUG builds never check. Anything that goes wrong (offline, a failed lookup)
 /// lets the player in, so a store hiccup can't lock anyone out.
+///
+/// Each platform compares against its own App Store listing, so an iPhone release never
+/// locks out a Mac that can't get it yet. The public lookup has one listing for iPhone,
+/// iPad and Apple Watch and one for the Mac (`entity=desktopSoftware`); it has none for
+/// Apple TV or Vision Pro, so those never block. A version that needs a newer OS than the
+/// device runs never blocks either.
 @MainActor
 final class UpdateCheck: ObservableObject {
     /// The App Store's version, once the installed one is found to be behind it.
@@ -17,6 +23,23 @@ final class UpdateCheck: ObservableObject {
     /// everywhere.
     private static let grace: TimeInterval = 24 * 60 * 60
 
+    /// Which listing this platform reads, or nil where the lookup can't tell (Apple TV,
+    /// Vision Pro), which turns the check off.
+    private static var listing: [URLQueryItem]? {
+        #if os(macOS)
+        return [URLQueryItem(name: "entity", value: "desktopSoftware")]
+        #elseif os(iOS) || os(watchOS)
+        return []
+        #else
+        return nil
+        #endif
+    }
+
+    private static var deviceOS: String {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+    }
+
     /// Runs on launch and whenever the app comes back to the foreground, at most hourly.
     func check() async {
         #if DEBUG
@@ -27,11 +50,13 @@ final class UpdateCheck: ObservableObject {
         if let lastCheck, Date().timeIntervalSince(lastCheck) < 60 * 60 { return }
         lastCheck = Date()
 
-        guard await Self.isFromAppStore(),
+        guard let listing = Self.listing,
+              await Self.isFromAppStore(),
               let installed = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
-              let store = await Self.storeVersion(),
+              let store = await Self.storeVersion(listing: listing),
               Date().timeIntervalSince(store.released) > Self.grace,
-              AppVersion.isOlder(installed, than: store.version)
+              AppVersion.mustUpdate(installed: installed, store: store.version,
+                                    storeMinimumOS: store.minimumOS, deviceOS: Self.deviceOS)
         else { return }
         requiredVersion = store.version
         #endif
@@ -49,14 +74,17 @@ final class UpdateCheck: ObservableObject {
         struct Entry: Decodable {
             let version: String
             let currentVersionReleaseDate: String?
+            let minimumOsVersion: String?
         }
         let results: [Entry]
     }
 
-    /// The live App Store version and when it was released, from the public lookup API.
-    private static func storeVersion() async -> (version: String, released: Date)? {
+    /// This platform's live App Store version, when it was released and the OS it needs,
+    /// from the public lookup API.
+    private static func storeVersion(listing: [URLQueryItem]) async
+        -> (version: String, released: Date, minimumOS: String?)? {
         var url = URLComponents(string: "https://itunes.apple.com/lookup")!
-        url.queryItems = [URLQueryItem(name: "id", value: appID)]
+        url.queryItems = [URLQueryItem(name: "id", value: appID)] + listing
         if let region = Locale.current.region?.identifier {
             url.queryItems?.append(URLQueryItem(name: "country", value: region))
         }
@@ -66,7 +94,7 @@ final class UpdateCheck: ObservableObject {
               let entry = (try? JSONDecoder().decode(Lookup.self, from: data))?.results.first,
               let released = entry.currentVersionReleaseDate.flatMap(ISO8601DateFormatter().date(from:))
         else { return nil }
-        return (entry.version, released)
+        return (entry.version, released, entry.minimumOsVersion)
     }
 }
 

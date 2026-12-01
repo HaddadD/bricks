@@ -21,10 +21,12 @@ change committed ──► TestFlight (always, without asking) ──► ask: Ap
 3. **Never attach a build to an App Store version, or submit one for App Review,
    without a yes for that release.** A yes for one release doesn't carry over to the
    next.
-4. **Every platform goes to the App Store together, iOS last.** The in-app update check
-   (`BRICKS/UpdateCheck.swift`) compares every platform against the iPhone listing's
-   version. If iOS goes live with a version the Mac doesn't have, Mac players are told
-   to update to something they can't download.
+4. **Every platform goes to the App Store together, iOS last.** From 1.7.2 the in-app
+   update check (`BRICKS/UpdateCheck.swift`) compares each platform with its own listing,
+   but copies up to 1.7.1 compare every platform with the iPhone listing. Until those
+   are gone, an iPhone release ahead of the Mac tells Mac players on 1.7.1 or older to
+   update to something they can't download. Release with the MANUAL release type and
+   don't release iOS from App Store Connect by hand ahead of the others.
 5. **Keep secrets out of this public repo:** API key and issuer IDs, the `.p8`,
    profiles, and phone numbers.
 
