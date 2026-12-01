@@ -124,3 +124,37 @@ Game Center / Play Games (achievements, leaderboards), iCloud sync, the widget, 
 Watch handoff, the in-app update check, and Sensory enhancement (removed from the game on
 purpose; it is not coming back). The Double Delivery, On Your Wrist and Direct Hit
 achievements are gone too.
+
+## Google Play
+
+`android/tools/play.sh` builds and uploads, using the Gradle Play Publisher plugin. Store
+text, release notes and graphics are in `app/src/main/play/` (English, Simplified Chinese
+as zh-CN, Traditional Chinese as zh-TW and zh-HK).
+
+| Command | What it does |
+|---|---|
+| `android/tools/play.sh bundle` | Signed `.aab` for a manual upload in Play Console |
+| `android/tools/play.sh listing` | Pushes the store text and graphics |
+| `android/tools/play.sh publish` | Uploads the `.aab` and listing to Closed testing as a draft |
+| `android/tools/play.sh publish --roll-out` | The same, sent to testers straight away |
+| `android/tools/play.sh promote` | Copies the latest Closed testing release to Production, as a draft |
+
+Secrets stay out of the repo:
+- **Upload key:** `~/.keys/bricks-upload.jks` (alias `upload`), with its password in the
+  macOS Keychain as `bricks-android-upload`. Google Play holds the app signing key. Back
+  the upload key up: if it's lost, Play Console can reset it, but only after a request.
+- **Service account:** a Google Cloud service account with the Google Play Android
+  Developer API enabled, invited in Play Console › Users and permissions with release and
+  store presence permissions for BRICKS!. Its JSON key goes in `~/.keys/play-bricks.json`,
+  or set `BRICKS_PLAY_KEY_PATH`.
+
+Bump `versionCode` (and `versionName` when it changes) in `app/build.gradle.kts` for every
+upload. Google Play refuses a version code it has seen before.
+
+Things only the Play Console website can do:
+- create the app
+- upload the very first bundle (the API can't until a package name is tied to the app)
+- the content rating and target audience questionnaires
+
+A personal developer account must also run a Closed test with at least 12 testers, opted in
+for 14 days, before it can apply for Production.

@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.github.triplet.play")
 }
 
 android {
@@ -17,8 +18,24 @@ android {
         versionName = "1.0"
     }
 
+    // The upload key lives outside the repo (~/.keys/bricks-upload.jks, password in the
+    // macOS Keychain); android/tools/play.sh passes both in. Without them a release build
+    // is simply unsigned. Google Play re-signs with the app signing key it holds.
+    val uploadStore = System.getenv("BRICKS_UPLOAD_STORE")
+    signingConfigs {
+        if (uploadStore != null) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = System.getenv("BRICKS_UPLOAD_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("BRICKS_UPLOAD_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -43,6 +60,15 @@ android {
     testOptions {
         unitTests.all { it.testLogging { events("failed"); showStandardStreams = false } }
     }
+}
+
+// Google Play uploads (Gradle Play Publisher). Credentials come from the
+// ANDROID_PUBLISHER_CREDENTIALS environment variable, which android/tools/play.sh fills
+// from ~/.keys/play-bricks.json. Listing text and graphics are in src/main/play.
+play {
+    track.set("alpha") // Closed testing
+    defaultToAppBundles.set(true)
+    releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT)
 }
 
 dependencies {
