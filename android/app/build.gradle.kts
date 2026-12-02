@@ -14,8 +14,8 @@ android {
         applicationId = "ca.wilsonlam.bricks"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.1"
+        versionCode = 5
+        versionName = "1.1.2"
 
         // For trying the update screen against real releases, never for an upload: a
         // copy that believes it's an older version, and one that skips the day of grace
