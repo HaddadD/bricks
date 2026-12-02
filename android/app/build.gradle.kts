@@ -16,6 +16,33 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "1.1.1"
+
+        // For trying the update screen against real releases, never for an upload: a
+        // copy that believes it's an older version, and one that skips the day of grace
+        // (UpdateCheck.swift's) so a release that just came out counts. See android/README.md.
+        //   -Pbricks.testVersionName=1.1.0 -Pbricks.testVersionCode=3 -Pbricks.updateGraceHours=0
+        (findProperty("bricks.testVersionName") as String?)?.let { versionName = it }
+        (findProperty("bricks.testVersionCode") as String?)?.let { versionCode = it.toInt() }
+        val graceHours = (findProperty("bricks.updateGraceHours") as String?)?.toLong() ?: 24L
+        buildConfigField("long", "UPDATE_GRACE_MILLIS", "${graceHours * 60 * 60 * 1000}L")
+    }
+
+    // Two channels, one app: the same application id, so a GitHub copy keeps its game when
+    // switching. Each gets its updates from where it came from (ChannelUpdates.kt).
+    flavorDimensions += "channel"
+    productFlavors {
+        // Google Play: updates through Play's In-App Updates. `bundlePlayRelease`.
+        create("play") {
+            dimension = "channel"
+            isDefault = true
+            buildConfigField("String", "CHANNEL", "\"play\"")
+        }
+        // The APK attached to GitHub releases: updates itself from them, so it alone asks
+        // to install packages (src/github/AndroidManifest.xml). `assembleGithubRelease`.
+        create("github") {
+            dimension = "channel"
+            buildConfigField("String", "CHANNEL", "\"github\"")
+        }
     }
 
     // The upload key lives outside the repo (~/.keys/bricks-upload.jks, password in the
@@ -65,10 +92,17 @@ android {
 // Google Play uploads (Gradle Play Publisher). Credentials come from the
 // ANDROID_PUBLISHER_CREDENTIALS environment variable, which android/tools/play.sh fills
 // from ~/.keys/play-bricks.json. Listing text and graphics are in src/main/play.
+// Only the play flavor goes to Google Play: the github one is switched off here, so it
+// gets no publish tasks.
 play {
     track.set("alpha") // Closed testing
     defaultToAppBundles.set(true)
     releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT)
+}
+android {
+    playConfigs {
+        register("github") { enabled.set(false) }
+    }
 }
 
 dependencies {
