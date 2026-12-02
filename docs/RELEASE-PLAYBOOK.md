@@ -27,7 +27,12 @@ change committed ──► TestFlight (always, without asking) ──► ask: Ap
    are gone, an iPhone release ahead of the Mac tells Mac players on 1.7.1 or older to
    update to something they can't download. Release with the MANUAL release type and
    don't release iOS from App Store Connect by hand ahead of the others.
-5. **Keep secrets out of this public repo:** API key and issuer IDs, the `.p8`,
+5. **The Mac and Android also go out on GitHub releases** (HaddadD/bricks), since
+   neither needs a store. With every Mac TestFlight build, run
+   `appstore/tools/mac-github.sh --publish` (see [GitHub releases](#github-releases-mac-and-android));
+   with every Android build, attach the GitHub-flavor APK as `android-<version>`.
+   GitHub copies update themselves; store copies only update from their store.
+6. **Keep secrets out of this public repo:** API key and issuer IDs, the `.p8`,
    profiles, and phone numbers.
 
 **What counts as an app change:** anything that changes what's built: `BRICKS/`,
@@ -104,6 +109,31 @@ If a step fails halfway, the script says which platform and step failed. Fix the
 cause and finish by hand. Don't rerun the whole script, because it would bump the build
 number again. Use `--no-bump` to upload a platform that failed, or the commands in
 [Finishing by hand](#finishing-a-testflight-build-by-hand).
+
+## GitHub releases (Mac and Android)
+
+Every platform that doesn't need an app store is also released on GitHub, and those
+copies update themselves. Store copies only ever update from their store.
+
+| | Mac | Android |
+|---|---|---|
+| Tag and file | `mac-<version>`, `BRICKS-<version>-mac.zip` | `android-<version>`, `BRICKS-<version>.apk` |
+| Built by | `appstore/tools/mac-github.sh --publish` | `android/tools/play.sh` (github flavor; see android/README.md) |
+| Signed with | Developer ID, notarized by Apple | the upload key |
+| Updates through | Sparkle, from `www.wilsonlam.ca/bricks/appcast.xml` | the GitHub releases API |
+| Missing | Game Center (Apple doesn't allow it outside the App Store) | nothing |
+
+The Mac script builds the version and build number already in the project, so run it
+right after `testflight.sh` and commit; the GitHub copy of a commit then matches its
+TestFlight build. It archives with `DIRECT` and Sparkle, signs, notarizes, staples,
+creates or updates the release, and adds the build to the feed in the website repo
+(`../wilsonlam.ca`, pushed straight to its `main`). The feed's `pubDate` starts the
+same 24-hour grace as the App Store check: after that, older GitHub copies show the
+update screen, and its button installs the update in place.
+
+Like App Store copies, a GitHub copy is told to update only a day after the release, so
+a bad release can be replaced inside that day. To pull one, delete its `<item>` from
+`bricks/appcast.xml` in the website repo and push.
 
 ## 2. Ask about the App Store
 

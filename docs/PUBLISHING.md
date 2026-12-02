@@ -326,6 +326,25 @@ asc profiles local install --path ~/.keys/signing/BRICKS_AppStore.mobileprovisio
 and put the new profile UUID in the matching `appstore/export/*.plist`. Profiles expire with
 their certificate.
 
+### Mac outside the App Store (GitHub releases)
+
+| | |
+|---|---|
+| Certificate | `PZ9V89GR82` "Developer ID Application: Wilson Lam (76C669ZZ43)", G2, expires 2027-12-31. Key in `~/.keys/signing/developer-id.key` and the login keychain |
+| Profile | "BRICKS Mac GitHub" (Developer ID), UUID `4feb8ae1-e660-4a83-abeb-1ebf46f1686f`, in `appstore/export/mac-github.plist` |
+| Entitlements | `appstore/export/mac-github.entitlements`: iCloud key-value sync, no Game Center (Developer ID profiles can't have it) |
+| Update signing | Sparkle EdDSA key, private half in the login keychain (account `bricks`); public key in `mac-github.sh` |
+| Notarization | the same App Store Connect API key as `asc`, through `xcrun notarytool` |
+
+Only the Account Holder can create a Developer ID certificate, and only on
+developer.apple.com (the API refuses). To replace it: make a key and CSR with
+`openssl req -new -newkey rsa:2048 -nodes`, upload the CSR under Certificates → + →
+Developer ID Application, import the certificate with its key (a `-legacy` PKCS#12;
+macOS can't read OpenSSL 3's default), then
+`asc profiles create --profile-type MAC_APP_DIRECT --bundle ARK93CR9HR --certificate <id>`
+and put the new profile's UUID in `appstore/export/mac-github.plist`. Losing the Sparkle
+key means existing GitHub copies can't verify updates any more, so back up the keychain item.
+
 ## TestFlight builds and App Store releases
 
 The routine for every change, from TestFlight to the App Store, is in

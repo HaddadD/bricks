@@ -15,6 +15,8 @@ Follow [docs/RELEASE-PLAYBOOK.md](docs/RELEASE-PLAYBOOK.md). In short:
   means TestFlight only.
 - **Never attach a build to an App Store version or submit for App Review without a
   yes for that release.**
+- **The Mac and Android also ship on GitHub releases** and update themselves: after a
+  Mac TestFlight build, `appstore/tools/mac-github.sh --publish` (see the playbook).
 - App Store releases move every platform together and release iOS last: copies up to
   1.7.1 compare every platform against the iPhone version (1.7.2 checks per platform).
 
