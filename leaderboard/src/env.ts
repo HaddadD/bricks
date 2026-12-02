@@ -42,11 +42,10 @@ export function truthy(v: unknown): boolean {
   return typeof v === "string" && /^(1|true|yes|on)$/i.test(v.trim());
 }
 
+/** REQUIRE_ATTESTATION is a comma-separated list of platforms, or "all" for every one. */
 export function requiresAttestation(env: AppEnv, platform: Platform): boolean {
-  return (env.REQUIRE_ATTESTATION ?? "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .includes(platform);
+  const listed = (env.REQUIRE_ATTESTATION ?? "").split(",").map((s) => s.trim().toLowerCase());
+  return listed.includes("all") || listed.includes(platform);
 }
 
 function num(v: unknown, fallback: number): number {

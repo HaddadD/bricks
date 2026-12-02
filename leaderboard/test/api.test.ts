@@ -187,6 +187,25 @@ describe("score submission", () => {
     expect((await h.call("POST", "/v1/scores", h.game(id, { platform: "macos" }))).status).toBe(201);
   });
 
+  it("REQUIRE_ATTESTATION=all refuses every unverified score and rename", async () => {
+    const h = await harness({ REQUIRE_ATTESTATION: "all" });
+    const id = await h.register();
+    for (const platform of ["ios", "macos", "tvos", "android"]) {
+      expect(await h.call("POST", "/v1/scores", h.game(id, { platform }))).toMatchObject({
+        status: 403,
+        body: { error: "attestation_required" },
+      });
+      h.now += 60 * SEC;
+    }
+    const weak = (hash: string) => goodVerdict(hash, h.now, { deviceIntegrity: { deviceRecognitionVerdict: ["MEETS_BASIC_INTEGRITY"] } });
+    expect(await h.submitAndroid(h.game(id), weak)).toMatchObject({ status: 403, body: { reason: "device_integrity" } });
+    h.now += 60 * SEC;
+    expect(await h.submitAndroid(h.game(id), (hash) => goodVerdict(hash, h.now))).toMatchObject({
+      status: 201,
+      body: { verified: true },
+    });
+  });
+
   it("accepts a Play Integrity game, recording but not requiring PLAY_RECOGNIZED", async () => {
     const h = await harness();
     const id = await h.register("Droid");

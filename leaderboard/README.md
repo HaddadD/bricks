@@ -264,7 +264,12 @@ can post a score as "macOS". The middle ground here:
   still a big number over a long fake game. Plausibility can only bound, not prove.
 - Every entry says whether it was verified, so the app can badge them, and the board can
   be read with `?verified=only` to show only attested games.
-- `REQUIRE_ATTESTATION` (a comma-separated list of platforms, in `wrangler.toml`) refuses
+- **Live setting: `REQUIRE_ATTESTATION = "all"`** (Wilson, 2026-12-01): every score and
+  rename must carry a proof that verifies, on every platform. Unverified games, weak
+  Play Integrity verdicts and proofs that can't be checked (Google not set up yet) are
+  refused with 403 `attestation_required`. The rest of this section describes what the
+  other settings would allow.
+- `REQUIRE_ATTESTATION` (`all`, or a comma-separated list of platforms, in `wrangler.toml`) refuses
   unverified submissions from the listed platforms. It starts empty. Once the clients
   have shipped and attestation is seen to work, a sensible next step is
   `"ios,ipados,visionos,tvos,watchos,android"` — leaving `macos` open — and it needs no app
@@ -352,9 +357,8 @@ and `GOOGLE_SA_JSON` (not set yet).
 
 ## Google setup still needed (Play Integrity)
 
-Until this is done, Android submissions with a Play Integrity token are accepted as
-unverified (`reason: "integrity_unavailable"`), or refused if `android` is in
-`REQUIRE_ATTESTATION`.
+Until this is done, Android submissions are refused (`reason: "integrity_unavailable"`),
+since `REQUIRE_ATTESTATION` is `all`.
 
 1. In Play Console → *App integrity* → *Play Integrity API*, link a Google Cloud project
    to the app `ca.wilsonlam.bricks`, and enable the Play Integrity API in that project.
