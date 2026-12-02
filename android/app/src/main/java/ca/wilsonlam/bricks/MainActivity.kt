@@ -9,10 +9,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import ca.wilsonlam.bricks.game.Achievement
 import ca.wilsonlam.bricks.game.PowerUp
 import ca.wilsonlam.bricks.game.Toast
 import ca.wilsonlam.bricks.ui.BricksTheme
 import ca.wilsonlam.bricks.ui.GameScreen
+import ca.wilsonlam.bricks.ui.GamesUi
 
 class MainActivity : ComponentActivity() {
 
@@ -39,10 +41,40 @@ class MainActivity : ComponentActivity() {
                 )
             }
             val game by app.snapshot
+            val earned by app.earned
+            val playGames = app.playGames
+            val games = GamesUi(
+                available = playGames.enabled || playGames.preview,
+                signedIn = playGames.signedIn || playGames.preview,
+                earned = earned,
+                onSignIn = { playGames.signIn() },
+                onAchievements = { playGames.showAchievements() },
+                onLeaderboards = { playGames.showLeaderboards() },
+            )
             BricksTheme(dark) {
-                game?.let { GameScreen(it, app.model, app.settings, app.effects, startWithSettings) }
+                game?.let { GameScreen(it, app.model, app.settings, app.effects, startWithSettings, games) }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Checks Play Games sign-in, then reads Saved Games (GameSync.refresh on iOS).
+        (application as BricksApp).playGames.resumed(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Going to the background: the game so far onto the leaderboards, and into
+        // Saved Games.
+        val app = application as BricksApp
+        app.progress.checkpoint()
+        app.cloudSync.syncNow()
+    }
+
+    override fun onDestroy() {
+        (application as BricksApp).playGames.destroyed(this)
+        super.onDestroy()
     }
 
     /**
@@ -53,6 +85,7 @@ class MainActivity : ComponentActivity() {
      *
      * `seed`: demo, gameover, combo:<n>, celebrate:<n>, toast, bomb, rotate.
      * `dark` / `float`: true or false. `settings`: true opens the settings sheet.
+     * `playgames`: `preview` shows the signed-in Play Games buttons without signing in.
      * Returns whether to open settings.
      */
     private fun applyDebugFlags(app: BricksApp): Boolean {
@@ -60,11 +93,17 @@ class MainActivity : ComponentActivity() {
         extras.getString("dark")?.let { app.settings.isDark = it == "true" }
         extras.getString("float")?.let { app.settings.floatPieces = it == "true" }
         val model = app.model
+        if (extras.getString("playgames") == "preview") app.playGames.preview = true
         val seed = extras.getString("seed")
+        if (seed != null) app.staged = true
         when {
             seed == null -> Unit
             seed == "demo" -> model.seedDemoBoard()
-            seed == "gameover" -> model.seedGameOver()
+            seed == "gameover" -> {
+                model.seedGameOver()
+                // As iOS's -gameOver: a few achievements on the card.
+                app.earned.value = listOf(Achievement.DOUBLE, Achievement.CROSSROADS, Achievement.LINES_50, Achievement.GIFTS_1, Achievement.HAMMER)
+            }
             seed.startsWith("combo:") -> { model.seedDemoBoard(); model.seedCombo(seed.substringAfter(':').toInt()) }
             seed.startsWith("celebrate:") -> { model.seedDemoBoard(); model.seedCelebration(seed.substringAfter(':').toInt()) }
             seed == "toast" -> { model.seedDemoBoard(); model.seedToast(Toast.PowerUpWon(PowerUp.BOMB), PowerUp.BOMB) }

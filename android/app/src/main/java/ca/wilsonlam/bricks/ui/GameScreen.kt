@@ -103,7 +103,14 @@ private val WideGutter = 40.dp
  * in a column beside it.
  */
 @Composable
-fun GameScreen(game: GameSnapshot, model: GameModel, settings: Settings, effects: Effects, startWithSettings: Boolean = false) {
+fun GameScreen(
+    game: GameSnapshot,
+    model: GameModel,
+    settings: Settings,
+    effects: Effects,
+    startWithSettings: Boolean = false,
+    games: GamesUi = GamesUi(),
+) {
     val colors = Bricks.colors
     val density = LocalDensity.current
 
@@ -159,7 +166,9 @@ fun GameScreen(game: GameSnapshot, model: GameModel, settings: Settings, effects
             } else null
             val ghost = if (target != null && piece != null) Ghost.preview(piece, target.row, target.col, model) else null
 
-            val header = @Composable { Header(game, onSettings = { effects.hapticTap(); showingSettings = true }) }
+            val header = @Composable {
+                Header(game, games, onTap = { effects.hapticTap() }, onSettings = { effects.hapticTap(); showingSettings = true })
+            }
             val boardBlock = @Composable {
                 BoardBlock(game, cell, ghost, onTapCell = { r, c -> onBoardTap(model, game, r, c) }) { gridRect = it }
             }
@@ -263,7 +272,7 @@ fun GameScreen(game: GameSnapshot, model: GameModel, settings: Settings, effects
             enter = fadeIn(tween(300, delayMillis = 250)),
             exit = fadeOut(tween(250)),
         ) {
-            GameOver(game, onPlayAgain = { model.newGame() })
+            GameOver(game, games, onPlayAgain = { model.newGame() })
         }
     }
 
@@ -310,7 +319,7 @@ private fun wideCellSize(w: Float, h: Float): Dp {
 }
 
 @Composable
-private fun Header(game: GameSnapshot, onSettings: () -> Unit) {
+private fun Header(game: GameSnapshot, games: GamesUi, onTap: () -> Unit, onSettings: () -> Unit) {
     val colors = Bricks.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column {
@@ -327,6 +336,11 @@ private fun Header(game: GameSnapshot, onSettings: () -> Unit) {
             )
         }
         Spacer(Modifier.weight(1f))
+        // Where iOS shows its Game Center trophy: Play Games, or signing in to it.
+        if (games.available) {
+            PlayGamesHeaderButton(games, onTap)
+            Spacer(Modifier.width(6.dp))
+        }
         val label = stringResource(R.string.settings_c7f73b)
         Box(
             Modifier

@@ -31,7 +31,7 @@ import ca.wilsonlam.bricks.game.PowerUp
 
 /** The card over a lost board: the score, the best, and what carries over. Port of GameOverView.swift. */
 @Composable
-fun GameOver(game: GameSnapshot, onPlayAgain: () -> Unit) {
+fun GameOver(game: GameSnapshot, games: GamesUi = GamesUi(), onPlayAgain: () -> Unit) {
     val colors = Bricks.colors
     Box(
         Modifier
@@ -84,6 +84,8 @@ fun GameOver(game: GameSnapshot, onPlayAgain: () -> Unit) {
                 }
             }
 
+            if (games.available) EarnedAchievements(games.earned)
+
             Box(
                 Modifier
                     .padding(top = 4.dp)
@@ -99,6 +101,8 @@ fun GameOver(game: GameSnapshot, onPlayAgain: () -> Unit) {
             ) {
                 Text(stringResource(R.string.play_again), style = rounded(16f, FontWeight.Bold, Color.White))
             }
+
+            PlayGamesButtons(games)
         }
     }
 }
