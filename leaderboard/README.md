@@ -173,7 +173,8 @@ One use, 5 minutes. Attest with `clientDataHash = SHA256(UTF-8 bytes of challeng
 Verified per Apple's *Validating apps that connect to your server*: the x5c chain to the
 Apple App Attestation Root CA, the nonce extension (`1.2.840.113635.100.8.2`) =
 SHA256(authData ‖ SHA256(challenge)), SHA256(public key) = keyId = credential ID,
-rpIdHash = SHA256(`76C669ZZ43.ca.wilsonlam.bricks`), counter 0, and aaguid `appattest`
+rpIdHash = SHA256 of an App ID in `APPLE_APP_ID` (`76C669ZZ43.ca.wilsonlam.bricks`, or
+`76C669ZZ43.ca.wilsonlam.bricks.watchkitapp` for the Watch app), counter 0, and aaguid `appattest`
 (`appattestdevelop` only with `ALLOW_DEV_ATTESTATION=1`). Up to 20 keys per player.
 
 ### `POST /v1/scores` (signed)

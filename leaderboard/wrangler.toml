@@ -31,8 +31,9 @@ binding = "KV"
 id = "3617c861f5794ddda588f6aa37c43a84"
 
 [vars]
-# App Attest App ID: <Team ID>.<bundle ID>. Its SHA-256 is the rpIdHash Apple signs.
-APPLE_APP_ID = "76C669ZZ43.ca.wilsonlam.bricks"
+# App Attest App IDs, comma-separated: <Team ID>.<bundle ID>. Its SHA-256 is the rpIdHash
+# Apple signs. The Watch app has its own bundle ID, so it is listed too.
+APPLE_APP_ID = "76C669ZZ43.ca.wilsonlam.bricks,76C669ZZ43.ca.wilsonlam.bricks.watchkitapp"
 # Android package name Play Integrity verdicts must name.
 ANDROID_PACKAGE = "ca.wilsonlam.bricks"
 # Platforms whose submissions must carry a valid proof; anything else may be sent

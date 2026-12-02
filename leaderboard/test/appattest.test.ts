@@ -103,6 +103,17 @@ describe("App Attest attestation", () => {
     await expect(attest(d, { appId: "ABCDE12345.com.example.other", challenge: "c" })).rejects.toThrow(/rpIdHash/);
   });
 
+  it("accepts any App ID in a comma-separated list (the Watch app has its own)", async () => {
+    const watch = "76C669ZZ43.ca.wilsonlam.bricks.watchkitapp";
+    const d = await FakeDevice.create(watch);
+    const r = await attest(d, { appId: watch, challenge: "c" }, { appId: `${APP_ID}, ${watch}` });
+    expect(r.environment).toBe("production");
+    const other = await FakeDevice.create("ABCDE12345.com.example.other");
+    await expect(
+      attest(other, { appId: "ABCDE12345.com.example.other", challenge: "c" }, { appId: `${APP_ID},${watch}` }),
+    ).rejects.toThrow(/rpIdHash/);
+  });
+
   it("requires counter 0", async () => {
     const d = await FakeDevice.create(APP_ID);
     await expect(attest(d, { appId: APP_ID, challenge: "c", counter: 1 })).rejects.toThrow(/counter/);

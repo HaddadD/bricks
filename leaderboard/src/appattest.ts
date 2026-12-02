@@ -154,7 +154,7 @@ export interface AttestationInput {
   /** The one-time challenge string the server issued. The client attests with
    *  clientDataHash = SHA-256(UTF-8 bytes of this string). */
   challenge: string;
-  /** "<Team ID>.<bundle ID>" */
+  /** "<Team ID>.<bundle ID>", or several separated by commas (the app and its Watch app). */
   appId: string;
   allowDevelopment: boolean;
   rootsPem: string[];
@@ -233,7 +233,7 @@ async function attestation(input: AttestationInput): Promise<AttestationResult> 
 
   // 6–9. rpIdHash, counter, aaguid, credential ID.
   const ad = parseAuthData(authData);
-  if (!equalBytes(ad.rpIdHash, await sha256(input.appId))) fail("rpIdHash does not match the App ID");
+  if (!(await rpIdMatches(ad.rpIdHash, input.appId))) fail("rpIdHash does not match the App ID");
   if (ad.counter !== 0) fail("counter is not 0");
   if (!ad.aaguid || !ad.credentialId) fail("authenticator data has no attested credential");
   let environment: AttestationResult["environment"];
@@ -249,6 +249,15 @@ async function attestation(input: AttestationInput): Promise<AttestationResult> 
     environment,
     receipt: receiptRaw instanceof Uint8Array ? receiptRaw : null,
   };
+}
+
+/** Whether an rpIdHash is SHA-256 of one of the comma-separated App IDs. The iPhone app
+ *  and its Watch app have different bundle IDs, so each signs with its own App ID. */
+async function rpIdMatches(rpIdHash: Uint8Array, appIds: string): Promise<boolean> {
+  for (const id of appIds.split(",").map((s) => s.trim()).filter(Boolean)) {
+    if (equalBytes(rpIdHash, await sha256(id))) return true;
+  }
+  return false;
 }
 
 export interface AssertionInput {
@@ -299,7 +308,7 @@ async function assertion(input: AssertionInput): Promise<number> {
   if (!ok) fail("assertion signature does not verify");
 
   const ad = parseAuthData(authData);
-  if (!equalBytes(ad.rpIdHash, await sha256(input.appId))) fail("rpIdHash does not match the App ID");
+  if (!(await rpIdMatches(ad.rpIdHash, input.appId))) fail("rpIdHash does not match the App ID");
   if (ad.counter <= input.previousCounter) fail("assertion counter did not increase");
   return ad.counter;
 }
