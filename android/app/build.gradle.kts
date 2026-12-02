@@ -14,8 +14,8 @@ android {
         applicationId = "ca.wilsonlam.bricks"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1"
     }
 
     // The upload key lives outside the repo (~/.keys/bricks-upload.jks, password in the

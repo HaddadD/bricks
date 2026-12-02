@@ -32,7 +32,10 @@ class PlayGamesTest : Checks() {
         check(!PlayGamesConfig.isPlaceholder("CgkIxxxxxxxxEAIQAQ"), "real ones aren't")
         val ids = java.io.File("src/main/res/values/games-ids.xml").readText()
         val project = Regex("""name="game_services_project_id"[^>]*>([^<]*)<""").find(ids)?.groupValues?.get(1)
-        check(!PlayGamesConfig.isConfigured(project), "games-ids.xml ships with placeholders, so Play Games is off")
+        check(PlayGamesConfig.isConfigured(project), "games-ids.xml carries the real project id, so Play Games is on")
+        val values = Regex("""<string name="([^"]+)"[^>]*>([^<]*)<""").findAll(ids).map { it.groupValues[1] to it.groupValues[2] }.toList()
+        check(values.size == 49, "games-ids.xml has the project id, 44 achievements and 4 leaderboards (got ${values.size})")
+        check(values.none { (_, v) -> PlayGamesConfig.isPlaceholder(v) }, "and no placeholder is left in it")
         check(NoGames.let { !it.isSignedIn }, "with Play Games off nothing is ever signed in")
     }
 
