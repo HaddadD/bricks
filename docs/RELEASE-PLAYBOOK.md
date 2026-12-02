@@ -128,7 +128,7 @@ right after `testflight.sh` and commit; the GitHub copy of a commit then matches
 TestFlight build. It archives with `DIRECT` and Sparkle, signs, notarizes, staples,
 creates or updates the release, and adds the build to the feed in the website repo
 (`../wilsonlam.ca`, pushed straight to its `main` and published with its `deploy.sh` to
-Cloudflare Pages, which serves www.wilsonlam.ca; GitHub Pages stopped building that private repo). The feed's `pubDate` starts the
+the Cloudflare Worker that serves www.wilsonlam.ca). The feed's `pubDate` starts the
 same 24-hour grace as the App Store check: after that, older GitHub copies show the
 update screen, and its button installs the update in place.
 

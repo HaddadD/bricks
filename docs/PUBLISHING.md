@@ -37,8 +37,9 @@ and how the app was first set up.
 
 The original `com.danielhaddad.BRICKS` bundle ID is already taken by another team, which is
 why the project now uses `ca.wilsonlam.bricks`. The support, privacy and marketing pages
-live in the `SuspectOnTheLam/wilsonlam.ca` repo under `bricks/` (GitHub Pages; the apex
-domain redirects to `www`).
+live in the `SuspectOnTheLam/wilsonlam.ca` repo under `bricks/`, published with its
+`deploy.sh` to a Cloudflare Worker (static assets) that serves `wilsonlam.ca` and
+`www.wilsonlam.ca`; a push alone publishes nothing.
 
 The project sets `DEVELOPMENT_TEAM = 76C669ZZ43` and
 `ITSAppUsesNonExemptEncryption = NO` (the app uses no encryption, so uploads skip the

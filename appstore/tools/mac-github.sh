@@ -225,11 +225,11 @@ EOF
 git -C "$SITE" add bricks/appcast.xml
 git -C "$SITE" commit -q -m "BRICKS! for Mac $VERSION ($BUILD) in the update feed"
 git -C "$SITE" push -q
-# The site is served by Cloudflare Pages; a push alone doesn't publish it.
+# The site is served by a Cloudflare Worker; a push alone doesn't publish it.
 "$SITE/deploy.sh" > "$RUN/site-deploy.log" 2>&1 || die "website deploy failed (see $RUN/site-deploy.log)"
 for i in {1..30}; do
   curl -fsS "$FEED?$RANDOM" 2>/dev/null | grep -q "<sparkle:version>$BUILD</sparkle:version>" && { echo "    live"; break; }
-  [ $i = 30 ] && echo "    pushed; the feed isn't showing it yet (GitHub Pages can take a few minutes)"
+  [ $i = 30 ] && echo "    pushed; the feed isn't showing it yet (check $RUN/site-deploy.log)"
   sleep 10
 done
 say "Done: $URL"
