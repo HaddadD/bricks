@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Auto Backup on Android 8 to 11 (data_extraction_rules.xml covers 12 and later): only
+    bricks.xml, the game, best score, power-ups, stats and settings.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="bricks.xml" />
+</full-backup-content>
