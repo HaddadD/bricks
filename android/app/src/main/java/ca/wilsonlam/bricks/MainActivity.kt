@@ -44,8 +44,8 @@ class MainActivity : ComponentActivity() {
             val earned by app.earned
             val playGames = app.playGames
             val games = GamesUi(
-                available = playGames.enabled || playGames.preview,
-                signedIn = playGames.signedIn || playGames.preview,
+                available = playGames.enabled || playGames.preview != null,
+                signedIn = playGames.signedIn || playGames.preview == "preview",
                 earned = earned,
                 onSignIn = { playGames.signIn() },
                 onAchievements = { playGames.showAchievements() },
@@ -85,7 +85,8 @@ class MainActivity : ComponentActivity() {
      *
      * `seed`: demo, gameover, combo:<n>, celebrate:<n>, toast, bomb, rotate.
      * `dark` / `float`: true or false. `settings`: true opens the settings sheet.
-     * `playgames`: `preview` shows the signed-in Play Games buttons without signing in.
+     * `playgames`: `preview` shows the signed-in Play Games buttons without signing in;
+     * `signedout` shows the sign-in buttons.
      * Returns whether to open settings.
      */
     private fun applyDebugFlags(app: BricksApp): Boolean {
@@ -93,7 +94,7 @@ class MainActivity : ComponentActivity() {
         extras.getString("dark")?.let { app.settings.isDark = it == "true" }
         extras.getString("float")?.let { app.settings.floatPieces = it == "true" }
         val model = app.model
-        if (extras.getString("playgames") == "preview") app.playGames.preview = true
+        extras.getString("playgames")?.let { app.playGames.preview = it }
         val seed = extras.getString("seed")
         if (seed != null) app.staged = true
         when {

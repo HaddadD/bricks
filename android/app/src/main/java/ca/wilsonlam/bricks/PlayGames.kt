@@ -52,10 +52,11 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
     override val isSignedIn: Boolean get() = signedIn
 
     /**
-     * Debug builds' `--es playgames preview`: shows the signed-in buttons without signing
-     * in, for screenshots (iOS's `-gameCenterPreview`). Nothing is sent.
+     * Debug builds' `--es playgames preview` (or `signedout`): shows the signed-in buttons
+     * (or the sign-in ones) without Play Games, for screenshots (iOS's
+     * `-gameCenterPreview`). Nothing is sent.
      */
-    var preview by mutableStateOf(false)
+    var preview by mutableStateOf<String?>(null)
 
     /** Hears every sign-in check: whether signed in, and whether that just changed. */
     var onStatus: ((signedIn: Boolean, changed: Boolean) -> Unit)? = null

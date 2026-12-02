@@ -43,22 +43,29 @@ adb shell am start -n ca.wilsonlam.bricks/.MainActivity --es seed demo
 
 | extra | values |
 |---|---|
-| `seed` | `demo` (a representative board), `gameover`, `combo:<n>`, `celebrate:<0-6>`, `toast`, `bomb` (aimed), `rotate` (armed) |
+| `seed` | `demo` (a representative board), `gameover` (with five achievements earned), `combo:<n>`, `celebrate:<0-6>`, `toast`, `bomb` (aimed), `rotate` (armed) |
 | `dark`, `float` | `true` / `false` — sets the setting |
 | `settings` | `true` opens the settings sheet |
+| `playgames` | `preview` shows the signed-in Play Games buttons without signing in (iOS's `-gameCenterPreview`); `signedout` shows the sign-in ones |
+
+A seeded board stays off Saved Games.
 
 To try another language without changing the device's: `adb shell cmd locale
 set-app-locales ca.wilsonlam.bricks --locales ar` (and `--locales ""` to go back).
 
 ## Tests
 
-`app/src/test` ports the rule checks in `tests/main.swift` to JUnit: the piece set and
+`app/src/test` ports the rule checks in `tests/main.swift` to JUnit, achievements and
+stats included: the piece set and
 rotation, placement and scoring (including the 1.5× multi-line rule and its rounding),
 dealing that never hands out three dead pieces, gifts and their expiry, every power-up,
 the bomb's aim-then-confirm, undo handing back the very pieces that were dealt, milestones,
 combos and the rainbow/single-colour repaint, drag targeting with Float pieces and the
 settling near the bottom edge, saving and resuming, the events the model reports, the
-sound files and the synthesised milestone tone. Each test method runs a batch of labelled
+sound files and the synthesised milestone tone; and for Play Games, every event's effect
+on the stats and each achievement's progress, the incremental step counts, what gets
+reported and when, the Saved Games merge rules (a reinstall included), and the placeholder
+ids switching it all off. Each test method runs a batch of labelled
 checks like the Swift ones and reports every failing label together; the total is written
 to `app/build/check-count.txt`.
 
@@ -99,6 +106,10 @@ on iOS.
 | `ui/Board.kt`, `Tray.kt`, `PowerUpBar.kt`, `Brick.kt` | the board, the tray, the chips, the brick |
 | `ui/SettingsSheet.kt`, `HowToPlay.kt`, `GameOver.kt` | the gear sheet, the rules pager, the game-over card |
 | `Effects.kt` | sounds (SoundPool, AudioTrack) and haptics |
+| `game/Achievements.kt` | the Play Games catalog, `PlayerStats` and its rules — Achievements.swift |
+| `game/PlayerProgress.kt` | stats from the game's events, reporting achievements and leaderboards — PlayerProgress in GameCenter.swift |
+| `game/CloudSync.kt` | the Saved Games snapshot and its merge rules — GameSync.swift |
+| `PlayGames.kt`, `GameIds.kt`, `ui/PlayGamesUi.kt` | the Play Games SDK, the ids in games-ids.xml, the buttons |
 | `Settings.kt`, `BricksApp.kt`, `MainActivity.kt` | preferences, wiring, edge-to-edge |
 
 ## How it differs from iOS
@@ -118,10 +129,102 @@ on iOS.
 - Text sizes are fixed rather than following the system font size, as the iPhone app's
   are, so a large font can't push the board off the screen.
 
+## Google Play Games
+
+Play Games Services v2 (`play-services-games-v2`) stands in for Game Center, and its Saved
+Games for iCloud.
+
+**What's wired up**
+- **Sign-in.** v2 signs a player in by itself at launch if they've used Play Games
+  before; nobody is prompted. `BricksApp` starts the SDK (its own auto-start provider is
+  removed in the manifest), and `MainActivity` checks sign-in on every resume.
+- **Achievements.** `game/Achievements.kt` ports the catalog and `PlayerStats` from
+  Achievements.swift. Anything measured against a count (score, lines, pieces, games,
+  days, gifts, streaks, celebration colours) is an incremental achievement, reported with
+  `setSteps`; one-offs are standard achievements, reported with `unlock`. Reports are
+  batched (half a second after the last event), only progress is sent, and everything is
+  sent again after signing in, as GameCenter.swift does on authenticating. Stats are kept
+  signed out and go up at sign-in.
+- **Leaderboards.** Submitted when iOS submits: game over, a new game (the abandoned one's
+  score), and going to the background.
+- **Saved Games.** One snapshot, `bricks-save`, holds the game in progress and when it was
+  saved, the best score, the stats and the settings. It's read on launch and on resume,
+  and written a few seconds after moves, on game over and on going to the background,
+  always by reading it first and merging. Whichever game was saved last wins, the best
+  score is the best of both, and stats keep the larger of every counter (sets joined).
+  Conflicts are resolved by the same rule. Signed out or offline, the local save is the
+  source of truth and goes up at the next sync.
+- **Reinstalling.** A fresh install has no game of its own, which counts as older than any
+  saved game: the first read after sign-in adopts the snapshot whole (game, power-ups,
+  best score, stats and settings), even if a piece went down before sign-in finished.
+  Until that read has happened nothing is written. Auto Backup is the fallback for
+  players who don't use Play Games (below).
+- **Screens.** Signed in, a trophy in the header opens a menu of Achievements and
+  Leaderboards, and the game-over card lists the achievements earned this game with
+  Leaderboards and Achievements buttons under Play again. Signed out, both places offer
+  "Sign in to Play Games". The two Android-only strings are in
+  `res/values*/strings_playgames.xml`, hand-written in all 34 languages; everything else
+  comes from the shared catalog.
+
+**iOS ↔ Android**
+
+| iOS | Android |
+|---|---|
+| Game Center sign-in sheet | v2 automatic sign-in; a "Sign in to Play Games" button when signed out |
+| Trophy → Game Center dashboard | Trophy → menu: Achievements, Leaderboards |
+| 49 achievements | 44: the five "Play on iPhone/iPad/Mac/Apple TV/Vision Pro" ones can't be earned here |
+| Achievement percent | Incremental steps (`setSteps`) or `unlock` |
+| High Score, Today's Best, This Week | High Score, with Play Games' daily and weekly tabs standing in for the other two |
+| Most Lines in a Game, Biggest Move, Lifetime Lines | The same |
+| Challenges, the Games app activity | None: Play Games has neither |
+| iCloud key-value store (+ Watch handoff) | Saved Games snapshot |
+
+**Setting up the ids.** `res/values/games-ids.xml` ships with `REPLACE_ME` placeholders.
+While `game_services_project_id` isn't a number, the app never starts the SDK or calls
+anything, and plays offline exactly as before. To switch it on:
+1. In Play Console, create the Play Games Services project for BRICKS!, link the OAuth
+   credentials (an Android client for `ca.wilsonlam.bricks` with the Play app signing
+   key's SHA-1, and another with the upload key's), and turn on Saved Games.
+2. Create the achievements and leaderboards from `android/play-games/catalog.json`: name,
+   description (`goal`), points, hidden or not, and incremental with its steps. The
+   leaderboards are all "larger is better", numeric. Icons can come from the iOS badge
+   artwork (`appstore/tools/gamecenter.swift`).
+3. Play Console's "Get resources" gives an XML of every id. Copy each value into
+   `games-ids.xml` under the matching name (`achievement_<Game Center id after
+   "ca.wilsonlam.bricks.", dots as underscores>`, `leaderboard_high_score` and so on),
+   and the project id into `game_services_project_id`. Keep the names: the code refers
+   to them. A test checks the file still has exactly the names the catalog needs.
+4. Publish the Play Games configuration (testers can use it before that).
+
+`AchievementsTest` keeps `catalog.json` in step with the code; after changing the catalog,
+`BRICKS_WRITE_CATALOG=1 ./gradlew test` rewrites it.
+
+## Auto Backup
+
+For players who don't use Play Games, Android's Auto Backup carries the same things over
+a reinstall: `res/xml/data_extraction_rules.xml` (Android 12 and later) and
+`res/xml/backup_rules.xml` (8 to 11) back up only the `bricks` preferences file, which
+holds the game in progress and its power-ups, the best score, the stats and the settings.
+The `playgames` file (what Play Games has been sent, and whether this install has read
+Saved Games) is left out on purpose: it belongs to the account, not the player's progress.
+
+Auto Backup only restores when the app is reinstalled from Google Play on a device signed
+in to the same Google account, with backup switched on, and backups happen at the
+system's convenience (roughly daily, on Wi-Fi, while charging). Saved Games is the
+reliable path. To try it on an emulator:
+
+```bash
+adb shell bmgr enable true
+adb shell bmgr transport com.android.localtransport/.LocalTransport
+adb shell bmgr backupnow ca.wilsonlam.bricks
+adb uninstall ca.wilsonlam.bricks
+adb install app/build/outputs/apk/debug/app-debug.apk   # restores on install
+```
+
 ## Not in v1
 
-Game Center / Play Games (achievements, leaderboards), iCloud sync, the widget, the Apple
-Watch handoff, the in-app update check, and Sensory enhancement (removed from the game on
+The widget, the Apple Watch handoff, the in-app update check, Game Center challenges and
+activities (Play Games has neither), and Sensory enhancement (removed from the game on
 purpose; it is not coming back). The Double Delivery, On Your Wrist and Direct Hit
 achievements are gone too.
 
