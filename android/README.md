@@ -6,7 +6,9 @@ it: the pastel palette and bricks from `Theme.swift`, a rounded face, light and 
 and the same two layouts (stacked when taller than wide, board on the left with the tray
 and power-ups in a column when wider).
 
-Package `ca.wilsonlam.bricks`, min SDK 26, compile and target SDK 35.
+Package `ca.wilsonlam.bricks`, min SDK 26, compile and target SDK 36. It ships through two
+channels, Google Play and GitHub releases, built as two flavors of the same app (see
+[Two channels](#two-channels-and-required-updates)).
 
 ## Building
 
@@ -16,17 +18,19 @@ You need JDK 17 and the Android SDK (platform 35, build-tools 35). On this Mac:
 export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # or put sdk.dir in local.properties
 cd android
-./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
-./gradlew test                 # the JVM rule tests
+./gradlew assemblePlayDebug    # app/build/outputs/apk/play/debug/app-play-debug.apk
+./gradlew assembleGithubDebug  # app/build/outputs/apk/github/debug/app-github-debug.apk
+./gradlew test                 # the JVM tests, for every flavor and build type
 ```
 
-`./gradlew assembleRelease` builds an unsigned, minified release APK; signing for Google
-Play isn't set up yet.
+Release builds are minified, and signed with the upload key when `android/tools/play.sh`
+passes it in (below); without it they're unsigned. `play.sh bundle` builds the Google Play
+bundle (`bundlePlayRelease`) and `play.sh github` the GitHub APK (`assembleGithubRelease`).
 
 ## Running it
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/play/debug/app-play-debug.apk
 adb shell am start -n ca.wilsonlam.bricks/.MainActivity
 ```
 
@@ -47,6 +51,7 @@ adb shell am start -n ca.wilsonlam.bricks/.MainActivity --es seed demo
 | `dark`, `float` | `true` / `false` — sets the setting |
 | `settings` | `true` opens the settings sheet |
 | `playgames` | `preview` shows the signed-in Play Games buttons without signing in (iOS's `-gameCenterPreview`); `signedout` shows the sign-in ones |
+| `update` | `required` shows the update screen without checking (iOS's `-updateRequired`) |
 
 A seeded board stays off Saved Games.
 
@@ -62,7 +67,10 @@ dealing that never hands out three dead pieces, gifts and their expiry, every po
 the bomb's aim-then-confirm, undo handing back the very pieces that were dealt, milestones,
 combos and the rainbow/single-colour repaint, drag targeting with Float pieces and the
 settling near the bottom edge, saving and resuming, the events the model reports, the
-sound files and the synthesised milestone tone; and for Play Games, every event's effect
+sound files and the synthesised milestone tone; required updates (the version comparison,
+reading GitHub's releases list and picking the newest `android-` release, the day's grace,
+Google Play's staleness and priority rule, and every failure letting the player in); and
+for Play Games, every event's effect
 on the stats and each achievement's progress, the incremental step counts, what gets
 reported and when, the Saved Games merge rules (a reinstall included), and the placeholder
 ids switching it all off. Each test method runs a batch of labelled
@@ -111,6 +119,8 @@ on iOS.
 | `game/CloudSync.kt` | the Saved Games snapshot and its merge rules — GameSync.swift |
 | `PlayGames.kt`, `GameIds.kt`, `ui/PlayGamesUi.kt` | the Play Games SDK, the ids in games-ids.xml, the buttons |
 | `Settings.kt`, `BricksApp.kt`, `MainActivity.kt` | preferences, wiring, edge-to-edge |
+| `update/`, `ChannelUpdates.kt`, `ui/UpdateRequired.kt` | required updates: the rules, GitHub's releases list, the update screen — UpdateCheck.swift, AppVersion.swift |
+| `src/play/…/PlayUpdates.kt`, `src/github/…/GitHubUpdates.kt` | each channel's updates: Play's In-App Updates, and GitHub's self-update |
 
 ## How it differs from iOS
 
@@ -221,26 +231,96 @@ adb uninstall ca.wilsonlam.bricks
 adb install app/build/outputs/apk/debug/app-debug.apk   # restores on install
 ```
 
+## Two channels and required updates
+
+BRICKS! for Android ships two ways, built as two product flavors (dimension `channel`) of
+the same app. Both have the application id `ca.wilsonlam.bricks`, so a GitHub copy keeps
+its game when switching; their signing keys differ anyway (Google Play re-signs its copy),
+so switching means uninstalling first. `BuildConfig.CHANNEL` is `"play"` or `"github"`.
+
+| | play | github |
+|---|---|---|
+| Where | Google Play | The APK attached to a GitHub release on HaddadD/bricks, tagged `android-<version>` (marked pre-release) |
+| Build | `play.sh bundle` / `publish` (`bundlePlayRelease`) | `play.sh github` (`assembleGithubRelease`), then attach `BRICKS-<version>.apk` to the release by hand |
+| Updates from | Google Play only | GitHub releases, installing itself |
+| Extra permissions | None | `INTERNET`, `REQUEST_INSTALL_PACKAGES` (only in `src/github/AndroidManifest.xml`: Google Play restricts it, and the Play build must never carry it) |
+
+Both follow UpdateCheck.swift's rule: when this copy is older than the newest version on
+its own channel, and that version has been out for a day, an update screen covers the
+game until the player updates. The game stays saved underneath. The screen uses the iOS
+words ("Version 1.2 is out", "Update to keep playing. Your game and best score are
+saved.", Update); what only Android needs (progress, the install permission, the fallback
+links) is in `res/values*/strings_update.xml`, hand-written in all 34 languages. Debug
+builds never check. Anything that fails lets the player in.
+
+**Google Play** uses Play's In-App Updates (`app-update-ktx`). On launch and on resume, at
+most hourly, it asks Play for the update info. Play doesn't give a release date, so the
+day's grace is `clientVersionStalenessDays >= 1` (how long this device has known about
+the update); an update released with in-app update priority 4 or 5 is required at once.
+A required update starts Play's own full-screen immediate update. If the player backs out
+of it, or it fails, the app's update screen comes up, with Update to start Play's again
+and "Open Google Play" for the store page. An update Play was already installing
+(`DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS`) is picked up again on resume. Only a copy
+Google Play installed asks: a sideloaded one, or one Play doesn't count as owned, skips
+it. Priority is set per release through the Play Developer API (`inAppUpdatePriority`);
+Gradle Play Publisher's `play { updatePriority.set(…) }` sets it.
+
+**GitHub** reads `api.github.com/repos/HaddadD/bricks/releases` on launch and on resume,
+at most hourly, unauthenticated, with a 10-second timeout. It takes the newest release
+tagged `android-<version>` that isn't a draft (other platforms' tags, like `mac-1.7.2`,
+are ignored), compares the version with `BuildConfig.VERSION_NAME`, and counts the day
+from `published_at`. A release without an `.apk` can't be installed, so it lets the
+player in. Update downloads the APK into the cache, checks it is `ca.wilsonlam.bricks`
+with a higher version code, and hands it to `PackageInstaller`, which asks the player to
+confirm. Until the player allows BRICKS! to install apps, Update explains why and opens
+Settings › Install unknown apps for it; coming back carries on. If anything fails the
+screen says so, and offers the release page to download it by hand. Once installed,
+Android closes the app; the player opens it again on the new version.
+
+To release on GitHub: bump the version, run `play.sh github`, and attach
+`app/build/outputs/apk/github/release/BRICKS-<version>.apk` to a release tagged
+`android-<version>` (the APK must be signed with the upload key, as every GitHub copy
+is, or it can't install over one).
+
+**Trying it.** A release that came out in the last day isn't required yet, so build a copy
+that thinks it's older and skips the day (nothing to commit; these are Gradle
+properties), with the upload key in the environment as `play.sh` sets it:
+
+```bash
+./gradlew assembleGithubRelease -Pbricks.testVersionName=1.1.0 -Pbricks.testVersionCode=3 -Pbricks.updateGraceHours=0
+adb uninstall ca.wilsonlam.bricks   # Android won't install a lower version code over a higher one
+adb install app/build/outputs/apk/github/release/app-github-release.apk
+```
+
+It shows "Version 1.1.1 is out"; Update downloads the release's APK and brings up the
+system's "Update this app?". The version code has to be overridden too: the download is
+only installed if its version code is higher. `adb logcat -s GitHubUpdates PlayUpdates`
+shows each check. For Play, internal app sharing or an internal testing track is the way
+to try a real update; Google's `FakeAppUpdateManager` can stand in for Play in tests.
+
 ## Not in v1
 
-The widget, the Apple Watch handoff, the in-app update check, Game Center challenges and
+The widget, the Apple Watch handoff, Game Center challenges and
 activities (Play Games has neither), and Sensory enhancement (removed from the game on
 purpose; it is not coming back). The Double Delivery, On Your Wrist and Direct Hit
 achievements are gone too.
 
 ## Google Play
 
-`android/tools/play.sh` builds and uploads, using the Gradle Play Publisher plugin. Store
-text, release notes and graphics are in `app/src/main/play/` (English, Simplified Chinese
-as zh-CN, Traditional Chinese as zh-TW and zh-HK).
+`android/tools/play.sh` builds and uploads the play flavor, using the Gradle Play Publisher
+plugin, which is switched off for the github flavor (`playConfigs` in
+`app/build.gradle.kts`), so nothing GitHub's can reach Google Play. Store text, release
+notes and graphics are in `app/src/main/play/` (English, Simplified Chinese as zh-CN,
+Traditional Chinese as zh-TW and zh-HK).
 
 | Command | What it does |
 |---|---|
-| `android/tools/play.sh bundle` | Signed `.aab` for a manual upload in Play Console |
-| `android/tools/play.sh listing` | Pushes the store text and graphics |
-| `android/tools/play.sh publish` | Uploads the `.aab` and listing to Closed testing as a draft |
+| `android/tools/play.sh bundle` | Signed `.aab` of the play flavor (`app/build/outputs/bundle/playRelease/app-play-release.aab`) for a manual upload in Play Console |
+| `android/tools/play.sh listing` | Pushes the store text and graphics (`publishPlayReleaseListing`) |
+| `android/tools/play.sh publish` | Uploads the `.aab` to Closed testing as a draft (`publishPlayReleaseBundle`) |
 | `android/tools/play.sh publish --roll-out` | The same, sent to testers straight away |
-| `android/tools/play.sh promote` | Copies the latest Closed testing release to Production, as a draft |
+| `android/tools/play.sh promote` | Copies the latest Closed testing release to Production, as a draft (`promotePlayReleaseArtifact`) |
+| `android/tools/play.sh github` | Signed APK of the github flavor, `BRICKS-<version>.apk`, for a GitHub release (nothing is uploaded) |
 
 Secrets stay out of the repo:
 - **Upload key:** `~/.keys/bricks-upload.jks` (alias `upload`), with its password in the
