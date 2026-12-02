@@ -8,6 +8,9 @@ interface KeyValueStore {
     fun putInt(key: String, value: Int)
     fun getBoolean(key: String): Boolean?
     fun putBoolean(key: String, value: Boolean)
+    fun getLong(key: String, default: Long): Long
+    fun putLong(key: String, value: Long)
+    fun contains(key: String): Boolean
 }
 
 class MemoryStore : KeyValueStore {
@@ -20,6 +23,9 @@ class MemoryStore : KeyValueStore {
     override fun putInt(key: String, value: Int) { values[key] = value }
     override fun getBoolean(key: String) = values[key] as? Boolean
     override fun putBoolean(key: String, value: Boolean) { values[key] = value }
+    override fun getLong(key: String, default: Long) = values[key] as? Long ?: default
+    override fun putLong(key: String, value: Long) { values[key] = value }
+    override fun contains(key: String) = values.containsKey(key)
 }
 
 /**

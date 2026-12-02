@@ -60,6 +60,8 @@ class GameModel(
     private val scheduler: Scheduler,
     private val random: Random = Random.Default,
     var effects: GameEffects = object : GameEffects {},
+    /** The wall clock, in milliseconds, for stamping saves. */
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     companion object {
         const val SIZE = 10
@@ -83,6 +85,7 @@ class GameModel(
 
         const val BEST_KEY = "bricks.bestScore"
         const val SAVE_KEY = "bricks.savedGame"
+        const val SAVED_AT_KEY = "bricks.savedAt"
 
         private val json = Json { ignoreUnknownKeys = true }
 
@@ -142,6 +145,12 @@ class GameModel(
 
     /** Hears everything achievements would be measured on. */
     var onEvent: ((GameEvent) -> Unit)? = null
+
+    /**
+     * Hears every save, so Saved Games can carry it to the player's other devices (and
+     * to this one after a reinstall). Port of `onSaved` on iOS.
+     */
+    var onSaved: ((data: String, savedAt: Long) -> Unit)? = null
 
     private var undoStack: Snapshot? = null
     /** A deal an undo took back off the tray, waiting to be handed out again. */
@@ -212,11 +221,53 @@ class GameModel(
             milestoneTheme = milestoneTheme,
             combo = combo,
         )
-        store.putString(SAVE_KEY, json.encodeToString(save))
+        val data = json.encodeToString(save)
+        val stamp = now()
+        store.putString(SAVE_KEY, data)
+        store.putLong(SAVED_AT_KEY, stamp)
+        onSaved?.invoke(data, stamp)
     }
 
-    /** The game as last saved. */
+    /** The game as last saved, in the form [adopt] takes. */
     val savedGame: String? get() = store.getString(SAVE_KEY)
+
+    /**
+     * When this device last saved the game, in milliseconds; 0 before its first save, so
+     * a fresh install counts as older than any game saved anywhere else.
+     */
+    val savedAt: Long get() = if (store.getString(SAVE_KEY) == null) 0L else store.getLong(SAVED_AT_KEY, 0L)
+
+    /**
+     * Carries on with a game saved on another device (or before a reinstall) if it was
+     * saved after this one, and keeps the better of the two best scores. Returns whether
+     * the game was taken over. Port of `adopt` in GameModel.swift. [force] takes the game
+     * whatever its time: a fresh install's first look at Saved Games.
+     */
+    fun adopt(data: String, otherSavedAt: Long, otherBest: Int, force: Boolean = false): Boolean {
+        var changedBest = false
+        if (otherBest > best) {
+            best = otherBest
+            store.putInt(BEST_KEY, best)
+            changedBest = true
+        }
+        val save = if (force || otherSavedAt > savedAt) decode(data) else null
+        if (save == null) {
+            if (changedBest) changed()
+            return false
+        }
+        apply(save)
+        activePower = null
+        bombAim = null
+        clearing = emptySet()
+        blasting = emptySet()
+        undoStack = null
+        nextDeal = null
+        comboFlared = false
+        store.putString(SAVE_KEY, data)
+        store.putLong(SAVED_AT_KEY, otherSavedAt)
+        changed()
+        return true
+    }
 
     /** Reloads the last run. A save this build can't read simply starts a fresh game. */
     private fun restore() {
