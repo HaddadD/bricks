@@ -90,6 +90,14 @@ final class GameModel: ObservableObject {
     /// Hears every save, with when it was made, so GameSync can hand it to the other
     /// device.
     var onSaved: ((Data, Date) -> Void)?
+    /// Hears a game that has ended here — lost, or given up for a new one — with what the
+    /// Worldwide board needs to check it. Only games played from the start on this version.
+    var onRunEnded: ((RunRecord) -> Void)?
+
+    /// What the Worldwide board is told about the game in progress (see RunRecord).
+    private var run: RunStats? = nil
+    /// When the player last did something, for counting active play time.
+    private var lastActionAt = Date()
 
     private var undoStack: Snapshot? = nil
     /// A deal an undo took back off the tray, waiting to be handed out again.
@@ -178,6 +186,8 @@ final class GameModel: ObservableObject {
     #endif
 
     func newGame() {
+        // A game given up part-way still goes on the Worldwide board, as on Game Center's.
+        if !isGameOver { tick(); reportRun() }
         onEvent?(.newGame)
         withAnimation(.easeOut(duration: 0.25)) {
             board = Array(
@@ -201,7 +211,42 @@ final class GameModel: ObservableObject {
         milestoneScore = nil
         milestoneTheme = nil
         giftThreshold = Int.random(in: 280...320)
+        run = RunStats()
+        lastActionAt = Date()
         persist()
+    }
+
+    // MARK: - The Worldwide board's record of a game
+
+    /// Counted from a new game, and never rewound by Undo: the server bounds a score by the
+    /// moves and lines that made it, undone ones included.
+    struct RunStats: Codable {
+        var gameId = UUID().uuidString
+        var moves = 0
+        var lines = 0
+        var activeSeconds: Double = 0
+        /// Set once the game has been handed on, so it's only sent once.
+        var reported = false
+    }
+
+    /// Adds the time since the last action to the game's play time. A long pause (the app
+    /// in the background, the player away) counts as a minute at most.
+    private func tick() {
+        let now = Date()
+        run?.activeSeconds += min(max(0, now.timeIntervalSince(lastActionAt)), 60)
+        lastActionAt = now
+    }
+
+    /// Hands the finished game on, once.
+    private func reportRun() {
+        guard var current = run, !current.reported, current.moves > 0 else { return }
+        current.reported = true
+        run = current
+        onRunEnded?(RunRecord(
+            gameId: current.gameId, score: score, moves: current.moves, lines: current.lines,
+            durationSeconds: max(1, Int(current.activeSeconds.rounded())),
+            endedAt: Int(Date().timeIntervalSince1970)
+        ))
     }
 
     // MARK: - Saving the run in progress
@@ -218,6 +263,8 @@ final class GameModel: ObservableObject {
         var milestoneScore: Int?
         var milestoneTheme: Int?
         var combo: Int?
+        /// Missing from games saved before 1.8, which then never go on the Worldwide board.
+        var run: RunStats?
     }
 
     private func persist() {
@@ -231,7 +278,8 @@ final class GameModel: ObservableObject {
             isGameOver: isGameOver,
             milestoneScore: milestoneScore,
             milestoneTheme: milestoneTheme,
-            combo: combo
+            combo: combo,
+            run: run
         )
         if let data = try? JSONEncoder().encode(save) {
             let now = Date()
@@ -311,6 +359,8 @@ final class GameModel: ObservableObject {
         milestoneScore = save.milestoneScore
         milestoneTheme = save.milestoneTheme
         combo = save.combo ?? 0
+        run = save.run
+        lastActionAt = Date()
 
         var restored = Dictionary(uniqueKeysWithValues: PowerUp.allCases.map { ($0, 0) })
         for (raw, count) in save.powerUps {
@@ -409,6 +459,8 @@ final class GameModel: ObservableObject {
             bombAim = nil
         }
 
+        tick()
+        run?.moves += 1
         Haptics.tap()
         Sound.place()
         onEvent?(.placed(family: piece.shape.family))
@@ -453,6 +505,7 @@ final class GameModel: ObservableObject {
         let giftsWon = cells.filter { board[$0.r][$0.c].hasGift }.count
 
         let lines = fullRows.count + fullCols.count
+        run?.lines += lines
 
         // Clearing more than one line in a single placement is worth 1.5x the cells it
         // clears. It applies to that clear alone — the next one starts from scratch.
@@ -565,6 +618,7 @@ final class GameModel: ObservableObject {
                 isGameOver = true
             }
             onEvent?(.gameOver)
+            reportRun()
         }
 
         persist()
@@ -704,6 +758,7 @@ final class GameModel: ObservableObject {
     /// Spends one charge. Every power-up but Rotate goes through here, so this is where
     /// the sound of using one lives; Rotate charges itself on its first turn instead.
     private func consume(_ power: PowerUp) {
+        tick()
         Sound.powerUp()
         withAnimation(.easeOut(duration: 0.2)) {
             powerUps[power, default: 0] = max(0, (powerUps[power] ?? 0) - 1)
@@ -886,7 +941,7 @@ final class GameModel: ObservableObject {
         withAnimation(.easeOut(duration: 0.25)) {
             isGameOver = over
         }
-        if isGameOver && !wasOver { onEvent?(.gameOver) }
+        if isGameOver && !wasOver { onEvent?(.gameOver); reportRun() }
         persist()
     }
 
@@ -979,3 +1034,17 @@ extension GameModel {
     func testDeal() -> [TrayPiece?] { dealTray() }
 }
 #endif
+
+/// A game that has ended, as the Worldwide board is sent it.
+struct RunRecord: Codable, Equatable {
+    var gameId: String
+    var score: Int
+    /// Every placement, including ones later undone.
+    var moves: Int
+    /// Every line cleared, including undone ones.
+    var lines: Int
+    /// Active play time in whole seconds.
+    var durationSeconds: Int
+    /// Unix seconds.
+    var endedAt: Int
+}

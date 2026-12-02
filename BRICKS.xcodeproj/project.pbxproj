@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F7000101000000000000A001 /* Worldwide.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7000001000000000000A001 /* Worldwide.swift */; };
+		F7000201000000000000A001 /* Worldwide.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7000001000000000000A001 /* Worldwide.swift */; };
+		F7000102000000000000A001 /* WorldwideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7000002000000000000A001 /* WorldwideView.swift */; };
+		F7000202000000000000A001 /* WorldwideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7000002000000000000A001 /* WorldwideView.swift */; };
 		B1000101000000000000A001 /* BRICKSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000001000000000000A001 /* BRICKSApp.swift */; };
 		B1000102000000000000A001 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000002000000000000A001 /* GameView.swift */; };
 		B1000103000000000000A001 /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000003000000000000A001 /* GameModel.swift */; };
@@ -76,6 +80,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		F7000001000000000000A001 /* Worldwide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Worldwide.swift; sourceTree = "<group>"; };
+		F7000002000000000000A001 /* WorldwideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldwideView.swift; sourceTree = "<group>"; };
 		B1000000000000000000A001 /* BRICKS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BRICKS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1000001000000000000A001 /* BRICKSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BRICKSApp.swift; sourceTree = "<group>"; };
 		B1000002000000000000A001 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
@@ -230,6 +236,8 @@
 				B1000004000000000000A001 /* Piece.swift */,
 				B1000006000000000000A001 /* PowerUp.swift */,
 				B1000003000000000000A001 /* GameModel.swift */,
+				F7000001000000000000A001 /* Worldwide.swift */,
+				F7000002000000000000A001 /* WorldwideView.swift */,
 				B1000002000000000000A001 /* GameView.swift */,
 				B100000C000000000000A001 /* DragTargeting.swift */,
 				B100000E000000000000A001 /* Settings.swift */,
@@ -543,6 +551,8 @@
 				C2000112000000000000A001 /* PlacementCursor.swift in Sources */,
 				C2000113000000000000A001 /* FocusLiftStyle.swift in Sources */,
 				C2000114000000000000A001 /* WatchGameView.swift in Sources */,
+				F7000101000000000000A001 /* Worldwide.swift in Sources */,
+				F7000102000000000000A001 /* WorldwideView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -575,6 +585,8 @@
 				C200100E000000000000A001 /* PlacementCursor.swift in Sources */,
 				C200100F000000000000A001 /* FocusLiftStyle.swift in Sources */,
 				C2001010000000000000A001 /* WatchGameView.swift in Sources */,
+				F7000201000000000000A001 /* Worldwide.swift in Sources */,
+				F7000202000000000000A001 /* WorldwideView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

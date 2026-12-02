@@ -327,6 +327,52 @@ check(!m14.isGameOver && m14.score == 0, "New game starts clean")
 check(m14.count(of: .bomb) == 1, "power-ups carry over into the next game")
 check(m14.canPlaceAnywhere(bar(1)), "the new board is empty")
 
+// MARK: - The Worldwide board's record of a game
+
+print("\nWorldwide record")
+var runs: [RunRecord] = []
+let w1 = fresh()
+w1.onRunEnded = { runs.append($0) }
+// A row of five plus another five clears one line.
+w1.testSetTray([TrayPiece(shape: bar(5)), TrayPiece(shape: bar(5)), TrayPiece(shape: bar(1))])
+_ = w1.place(trayIndex: 0, atRow: 0, col: 0)
+_ = w1.place(trayIndex: 1, atRow: 0, col: 5)
+pump(0.5)
+w1.testSetPowerUp(.undo, 1)
+w1.tapPowerUp(.undo)
+pump(0.3)
+check(runs.isEmpty, "nothing is sent while the game goes on")
+// Give up for a new game: the game so far is sent, with the undone move still counted.
+w1.newGame()
+check(runs.count == 1, "a game given up part-way is sent once (got \(runs.count))")
+if let r = runs.first {
+    check(r.moves == 2, "moves count every placement, undone ones too (got \(r.moves))")
+    check(r.lines == 1, "lines count the undone clear too (got \(r.lines))")
+    check(r.durationSeconds >= 1, "play time is at least a second")
+    check(!r.gameId.isEmpty, "the game has an ID")
+}
+let firstId = runs.first?.gameId
+w1.newGame()
+check(runs.count == 1, "a new game with no moves sends nothing")
+
+// Losing sends the game once, with its final score and a fresh ID.
+let w2 = fresh()
+var lost: [RunRecord] = []
+w2.onRunEnded = { lost.append($0) }
+w2.testSetTray([TrayPiece(shape: bar(1)), nil, nil])
+_ = w2.place(trayIndex: 0, atRow: 9, col: 9)
+pump(0.3)
+for r in 0..<10 { for c in 0..<10 where !(r == 9 && c == 9) { w2.testSetCell(row: r, col: c, colorIndex: 0) } }
+w2.testSetPowerUp(.shuffle, 1)
+w2.tapPowerUp(.shuffle)
+pump(0.3)
+check(w2.isGameOver, "the board is lost")
+check(lost.count == 1, "a lost game is sent once (got \(lost.count))")
+check(lost.first?.score == w2.score && lost.first?.moves == 1, "with its score and moves")
+check(lost.first?.gameId != firstId, "each game has its own ID")
+w2.newGame()
+check(lost.count == 1, "starting again after losing doesn't send it twice")
+
 // MARK: - Dealing a playable tray
 
 print("\nDealing")

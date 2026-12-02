@@ -73,7 +73,7 @@ Two separate logins, both stored in the macOS Keychain:
 |---|---|
 | `metadata/app-info/en-US.json` | name, subtitle, privacy policy URL, and the plain-text policy Apple TV shows (`privacyPolicyText`, required once there's a tvOS version) |
 | `metadata/version/<version>/en-US.json` | description, keywords, promo text, support and marketing URLs |
-| `metadata/privacy.json` | App Privacy declaration: **Data Not Collected** |
+| `metadata/privacy.json` | App Privacy declaration: Other User Content (the Worldwide nickname) and Gameplay Content (scores), App Functionality, not linked, no tracking. **Not applied yet**: apply with `asc web privacy plan/apply/publish` before the first App Store release with Worldwide |
 | `appstore/screenshots/iphone-6.9/` | 5 screenshots, 1320×2868 (iPhone 6.9″, scales down to every smaller iPhone) |
 | `appstore/screenshots/ipad-13/` | 5 screenshots, 2064×2752 (iPad 13″) |
 | `appstore/art/` | the generated backdrops the screenshots are built on |

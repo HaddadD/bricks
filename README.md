@@ -327,6 +327,7 @@ periods only.
 | `FocusLiftStyle.swift` | the focus lift for Apple TV's remote and keyboards |
 | `Achievements.swift` / `GameCenter.swift` | Game Center's catalog and rules; signing in, reporting, its screens |
 | `UpdateCheck.swift` / `AppVersion.swift` | App Store copies must be the latest version (below) |
+| `Worldwide.swift` / `WorldwideView.swift` | The opt-in Worldwide board shared with Android: nickname, App Attest, sending finished games (server and API in `leaderboard/`) |
 | `WidgetSnapshot.swift` / `WidgetViews.swift` | what the widget shows, and how; `BRICKSWidget/` is the extension |
 | `BoardView.swift` / `TrayView.swift` / `PowerUpBar.swift` / `GameOverView.swift` | UI |
 

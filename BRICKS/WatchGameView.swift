@@ -234,6 +234,7 @@ struct WatchGameView: View {
                     stat("SCORE", model.score)
                     stat("BEST", model.best)
                 }
+                WorldwidePostingLine()
                 Button("Play again") { model.newGame() }
                     .tint(Color(hex: 0xF08FB4))
             }
@@ -262,13 +263,14 @@ private struct WatchSettingsView: View {
     @State private var confirmingReset = false
 
     var body: some View {
-        List {
+        NavigationStack { List {
             Toggle("Vibrations", isOn: $settings.vibrations)
+            NavigationLink("Worldwide") { WorldwideView() }
             Button("Reset game", role: .destructive) { confirmingReset = true }
             Text(GameView.versionLabel)
                 .font(.footnote)
                 .foregroundColor(Theme.inkSoft)
-        }
+        } }
         .confirmationDialog("Start a new game?", isPresented: $confirmingReset) {
             Button("New Game", role: .destructive) {
                 onReset()

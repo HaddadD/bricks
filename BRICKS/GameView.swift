@@ -26,6 +26,12 @@ struct GameView: View {
     @FocusState private var boardFocused: Bool
     @State private var confirmingNewGame = false
     #if DEBUG
+    /// `-worldwide` opens the Worldwide board straight away.
+    @State private var showingWorldwide = ProcessInfo.processInfo.arguments.contains("-worldwide")
+    #else
+    @State private var showingWorldwide = false
+    #endif
+    #if DEBUG
     /// `-settings` opens the sheet straight away, for inspecting it without tapping.
     @State private var showingSettings = ProcessInfo.processInfo.arguments.contains("-settings")
     #else
@@ -131,6 +137,12 @@ struct GameView: View {
                     #if os(iOS)
                     .presentationDetents([.height(settingsHeight)])
                     .presentationDragIndicator(.hidden)
+                    #endif
+            }
+            .sheet(isPresented: $showingWorldwide) {
+                WorldwideView()
+                    #if os(iOS)
+                    .presentationDetents([.large])
                     #endif
             }
             .alert("Start a new game?", isPresented: $confirmingNewGame) {
@@ -342,6 +354,21 @@ struct GameView: View {
             }
 
             Spacer()
+
+            Button {
+                Haptics.tap()
+                showingWorldwide = true
+            } label: {
+                Image(systemName: "globe")
+                    .font(.system(size: 19 * scale, weight: .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .frame(width: 42 * scale, height: 42 * scale)
+                    .background(Circle().fill(Theme.chip))
+            }
+            .buttonStyle(FocusLiftStyle())
+            .disabled(controlsLocked)
+            .accessibilityLabel("Worldwide")
+            .padding(.trailing, 6 * scale)
 
             if gameCenter.isSignedIn {
                 Button {

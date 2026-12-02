@@ -4,6 +4,7 @@ struct GameOverView: View {
     @ObservedObject var model: GameModel
     @EnvironmentObject private var progress: PlayerProgress
     @EnvironmentObject private var gameCenter: GameCenter
+    @State private var showingWorldwide = false
 
     var body: some View {
         ZStack {
@@ -72,8 +73,11 @@ struct GameOverView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 4)
 
-                if gameCenter.isSignedIn {
-                    HStack(spacing: 8) {
+                WorldwidePostingLine()
+
+                HStack(spacing: 8) {
+                    gameCenterButton("Worldwide", "globe") { showingWorldwide = true }
+                    if gameCenter.isSignedIn {
                         gameCenterButton("Leaderboards", "list.number") { gameCenter.show(.leaderboards) }
                         gameCenterButton("Achievements", "rosette") { gameCenter.show(.achievements) }
                         if GameCenter.hasChallenges {
@@ -91,6 +95,7 @@ struct GameOverView: View {
             )
             .padding(.horizontal, 30)
         }
+        .sheet(isPresented: $showingWorldwide) { WorldwideView() }
     }
 
     /// The achievements this game earned, up to three, then a count of the rest.
