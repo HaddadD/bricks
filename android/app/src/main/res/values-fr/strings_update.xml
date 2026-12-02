@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Une nouvelle version est disponible</string>
+    <string name="update_open_google_play">Ouvrir Google Play</string>
+    <string name="update_open_download_page">Ouvrir la page de téléchargement</string>
+    <string name="update_allow_installs">Pour se mettre à jour, BRICKS! a besoin de l\'autorisation d\'installer des applis. Autorise-le dans les Paramètres, puis reviens ici.</string>
+    <string name="update_open_settings">Ouvrir les Paramètres</string>
+    <string name="update_downloading">Téléchargement…</string>
+    <string name="update_installing">Installation…</string>
+    <string name="update_failed">La mise à jour n\'a pas abouti. Réessaie.</string>
+</resources>

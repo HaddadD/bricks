@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">יצאה גרסה חדשה</string>
+    <string name="update_open_google_play">פתח את Google Play</string>
+    <string name="update_open_download_page">פתח את דף ההורדה</string>
+    <string name="update_allow_installs">כדי לעדכן את עצמו, BRICKS! צריך הרשאה להתקין אפליקציות. אשר זאת בהגדרות, ואז חזור לכאן.</string>
+    <string name="update_open_settings">פתח את ההגדרות</string>
+    <string name="update_downloading">מוריד…</string>
+    <string name="update_installing">מתקין…</string>
+    <string name="update_failed">העדכון לא הושלם. נסה שוב.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Đã có phiên bản mới</string>
+    <string name="update_open_google_play">Mở Google Play</string>
+    <string name="update_open_download_page">Mở trang tải xuống</string>
+    <string name="update_allow_installs">Để tự cập nhật, BRICKS! cần quyền cài đặt ứng dụng. Hãy cho phép trong Cài đặt, rồi quay lại đây.</string>
+    <string name="update_open_settings">Mở Cài đặt</string>
+    <string name="update_downloading">Đang tải xuống…</string>
+    <string name="update_installing">Đang cài đặt…</string>
+    <string name="update_failed">Bản cập nhật chưa hoàn tất. Hãy thử lại.</string>
+</resources>

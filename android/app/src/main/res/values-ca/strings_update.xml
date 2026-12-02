@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Hi ha una versió nova</string>
+    <string name="update_open_google_play">Obre Google Play</string>
+    <string name="update_open_download_page">Obre la pàgina de baixada</string>
+    <string name="update_allow_installs">Per actualitzar-se, BRICKS! necessita permís per instal·lar aplicacions. Permet-ho a Configuració i torna aquí.</string>
+    <string name="update_open_settings">Obre Configuració</string>
+    <string name="update_downloading">S\'està baixant…</string>
+    <string name="update_installing">S\'està instal·lant…</string>
+    <string name="update_failed">L\'actualització no s\'ha completat. Torna-ho a provar.</string>
+</resources>

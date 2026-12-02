@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Der er en ny version</string>
+    <string name="update_open_google_play">Åbn Google Play</string>
+    <string name="update_open_download_page">Åbn downloadsiden</string>
+    <string name="update_allow_installs">For at opdatere sig selv skal BRICKS! have tilladelse til at installere apps. Tillad det i Indstillinger, og kom så tilbage.</string>
+    <string name="update_open_settings">Åbn Indstillinger</string>
+    <string name="update_downloading">Downloader…</string>
+    <string name="update_installing">Installerer…</string>
+    <string name="update_failed">Opdateringen blev ikke færdig. Prøv igen.</string>
+</resources>

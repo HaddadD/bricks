@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Вышла новая версия</string>
+    <string name="update_open_google_play">Открыть Google Play</string>
+    <string name="update_open_download_page">Открыть страницу загрузки</string>
+    <string name="update_allow_installs">Чтобы обновиться самостоятельно, BRICKS! нужно разрешение на установку приложений. Разреши это в Настройках и вернись сюда.</string>
+    <string name="update_open_settings">Открыть Настройки</string>
+    <string name="update_downloading">Загрузка…</string>
+    <string name="update_installing">Установка…</string>
+    <string name="update_failed">Обновление не завершилось. Попробуй ещё раз.</string>
+</resources>

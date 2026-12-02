@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">新版本已推出</string>
+    <string name="update_open_google_play">開啟 Google Play</string>
+    <string name="update_open_download_page">開啟下載頁面</string>
+    <string name="update_allow_installs">BRICKS! 需要安裝應用程式的權限才能自行更新。請在設定中允許，然後返回這裡。</string>
+    <string name="update_open_settings">開啟設定</string>
+    <string name="update_downloading">正在下載…</string>
+    <string name="update_installing">正在安裝…</string>
+    <string name="update_failed">更新未完成，請再試一次。</string>
+</resources>

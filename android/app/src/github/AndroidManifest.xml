@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The GitHub build only. It updates itself from GitHub releases, so it downloads the
+    APK and hands it to the system installer. Google Play restricts REQUEST_INSTALL_PACKAGES,
+    so it must never reach the Play build: keep it here, not in src/main.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <!-- Hears back from PackageInstaller: the confirm prompt, success or failure. -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

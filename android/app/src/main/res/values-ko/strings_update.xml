@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">새 버전이 나왔어요</string>
+    <string name="update_open_google_play">Google Play 열기</string>
+    <string name="update_open_download_page">다운로드 페이지 열기</string>
+    <string name="update_allow_installs">BRICKS!가 스스로 업데이트하려면 앱 설치 권한이 필요합니다. 설정에서 허용한 다음 여기로 돌아오세요.</string>
+    <string name="update_open_settings">설정 열기</string>
+    <string name="update_downloading">다운로드 중…</string>
+    <string name="update_installing">설치 중…</string>
+    <string name="update_failed">업데이트를 완료하지 못했습니다. 다시 시도하세요.</string>
+</resources>

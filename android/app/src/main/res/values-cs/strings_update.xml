@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Vyšla nová verze</string>
+    <string name="update_open_google_play">Otevřít Google Play</string>
+    <string name="update_open_download_page">Otevřít stránku ke stažení</string>
+    <string name="update_allow_installs">Aby se BRICKS! mohl sám aktualizovat, potřebuje oprávnění instalovat aplikace. Povol to v Nastavení a pak se sem vrať.</string>
+    <string name="update_open_settings">Otevřít Nastavení</string>
+    <string name="update_downloading">Stahování…</string>
+    <string name="update_installing">Instalace…</string>
+    <string name="update_failed">Aktualizace se nedokončila. Zkus to znovu.</string>
+</resources>

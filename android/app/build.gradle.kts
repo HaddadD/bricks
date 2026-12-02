@@ -117,6 +117,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     // Google Play Games Services v2: sign-in, achievements, leaderboards, Saved Games.
     implementation("com.google.android.gms:play-services-games-v2:22.1.0")
+    // Google Play In-App Updates, for the Play build's required updates.
+    "playImplementation"("com.google.android.play:app-update-ktx:2.1.0")
+    // Play services bring Fragment 1.1, which predates the activity result API Play's
+    // update flow reports back through.
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")

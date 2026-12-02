@@ -38,6 +38,10 @@ class BricksApp : Application() {
     lateinit var cloudSync: CloudSync
         private set
 
+    /** Required updates from this build's channel: Google Play, or GitHub releases. */
+    lateinit var updates: ChannelUpdates
+        private set
+
     /** Achievements earned this game, for the game-over card. */
     val earned = mutableStateOf<List<Achievement>>(emptyList())
 
@@ -60,6 +64,7 @@ class BricksApp : Application() {
         model = GameModel(store, scheduler, effects = effects)
         model.onChange = { snapshot.value = GameSnapshot.of(model) }
         snapshot.value = GameSnapshot.of(model)
+        updates = channelUpdates(this)
 
         // Play Games. With games-ids.xml's placeholders it stays off: the SDK is never
         // started and nothing is sent, but the stats are still kept for later.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android-only strings for the update screen: Google Play's and GitHub's ways of
+    updating, which BRICKS/Localizable.xcstrings (the App Store on iOS) doesn't have. The
+    rest of the screen ("Version %s is out", "Update to keep playing…", "Update") comes
+    from the shared catalog. Written by hand in every language the app ships;
+    appstore/tools/android-strings.py leaves this file alone.
+-->
+<resources>
+    <string name="update_new_version_is_out">A new version is out</string>
+    <string name="update_open_google_play">Open Google Play</string>
+    <string name="update_open_download_page">Open download page</string>
+    <string name="update_allow_installs">To update itself, BRICKS! needs permission to install apps. Allow it in Settings, then come back.</string>
+    <string name="update_open_settings">Open Settings</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_failed">The update didn\'t finish. Try again.</string>
+</resources>

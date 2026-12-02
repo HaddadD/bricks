@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Κυκλοφόρησε νέα έκδοση</string>
+    <string name="update_open_google_play">Άνοιγμα Google Play</string>
+    <string name="update_open_download_page">Άνοιγμα σελίδας λήψης</string>
+    <string name="update_allow_installs">Για να ενημερωθεί μόνο του, το BRICKS! χρειάζεται άδεια εγκατάστασης εφαρμογών. Επίτρεψέ το στις Ρυθμίσεις και μετά γύρισε εδώ.</string>
+    <string name="update_open_settings">Άνοιγμα Ρυθμίσεων</string>
+    <string name="update_downloading">Λήψη…</string>
+    <string name="update_installing">Εγκατάσταση…</string>
+    <string name="update_failed">Η ενημέρωση δεν ολοκληρώθηκε. Δοκίμασε ξανά.</string>
+</resources>

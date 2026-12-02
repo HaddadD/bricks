@@ -7,14 +7,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import ca.wilsonlam.bricks.game.Achievement
 import ca.wilsonlam.bricks.game.PowerUp
 import ca.wilsonlam.bricks.game.Toast
 import ca.wilsonlam.bricks.ui.BricksTheme
 import ca.wilsonlam.bricks.ui.GameScreen
 import ca.wilsonlam.bricks.ui.GamesUi
+import ca.wilsonlam.bricks.ui.UpdateRequired
 
 class MainActivity : ComponentActivity() {
 
@@ -27,6 +31,7 @@ class MainActivity : ComponentActivity() {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
 
+        app.updates.attach(this)
         val startWithSettings = BuildConfig.DEBUG && savedInstanceState == null && applyDebugFlags(app)
 
         setContent {
@@ -51,8 +56,20 @@ class MainActivity : ComponentActivity() {
                 onAchievements = { playGames.showAchievements() },
                 onLeaderboards = { playGames.showLeaderboards() },
             )
+            val update by app.updates.screen
             BricksTheme(dark) {
-                game?.let { GameScreen(it, app.model, app.settings, app.effects, startWithSettings, games) }
+                Box(Modifier.fillMaxSize()) {
+                    game?.let { GameScreen(it, app.model, app.settings, app.effects, startWithSettings, games) }
+                    // A required update covers the game, which stays saved underneath.
+                    update?.let {
+                        UpdateRequired(
+                            it,
+                            onUpdate = { app.updates.update(this@MainActivity) },
+                            onAllowInstalls = { app.updates.allowInstalls(this@MainActivity) },
+                            onFallback = { app.updates.openFallback(this@MainActivity) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -61,6 +78,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Checks Play Games sign-in, then reads Saved Games (GameSync.refresh on iOS).
         (application as BricksApp).playGames.resumed(this)
+        // Launch and coming back: is an update required? (UpdateCheck.check on iOS)
+        (application as BricksApp).updates.resumed(this)
     }
 
     override fun onStop() {
@@ -87,6 +106,7 @@ class MainActivity : ComponentActivity() {
      * `dark` / `float`: true or false. `settings`: true opens the settings sheet.
      * `playgames`: `preview` shows the signed-in Play Games buttons without signing in;
      * `signedout` shows the sign-in buttons.
+     * `update`: `required` shows the update screen without checking (iOS's -updateRequired).
      * Returns whether to open settings.
      */
     private fun applyDebugFlags(app: BricksApp): Boolean {
@@ -95,6 +115,7 @@ class MainActivity : ComponentActivity() {
         extras.getString("float")?.let { app.settings.floatPieces = it == "true" }
         val model = app.model
         extras.getString("playgames")?.let { app.playGames.preview = it }
+        if (extras.getString("update") == "required") app.updates.preview()
         val seed = extras.getString("seed")
         if (seed != null) app.staged = true
         when {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Versi baharu sudah ada</string>
+    <string name="update_open_google_play">Buka Google Play</string>
+    <string name="update_open_download_page">Buka halaman muat turun</string>
+    <string name="update_allow_installs">Untuk mengemas kini dirinya, BRICKS! memerlukan kebenaran untuk memasang apl. Benarkannya dalam Tetapan, kemudian kembali ke sini.</string>
+    <string name="update_open_settings">Buka Tetapan</string>
+    <string name="update_downloading">Memuat turun…</string>
+    <string name="update_installing">Memasang…</string>
+    <string name="update_failed">Kemas kini tidak selesai. Cuba lagi.</string>
+</resources>

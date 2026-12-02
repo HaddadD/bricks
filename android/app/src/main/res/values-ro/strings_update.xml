@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">A apărut o versiune nouă</string>
+    <string name="update_open_google_play">Deschide Google Play</string>
+    <string name="update_open_download_page">Deschide pagina de descărcare</string>
+    <string name="update_allow_installs">Ca să se actualizeze singur, BRICKS! are nevoie de permisiunea de a instala aplicații. Permite asta din Setări, apoi revino aici.</string>
+    <string name="update_open_settings">Deschide Setări</string>
+    <string name="update_downloading">Se descarcă…</string>
+    <string name="update_installing">Se instalează…</string>
+    <string name="update_failed">Actualizarea nu s-a încheiat. Încearcă din nou.</string>
+</resources>
