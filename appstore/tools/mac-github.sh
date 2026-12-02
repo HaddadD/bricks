@@ -127,7 +127,7 @@ plistlib.dump(e, open(p, "wb"))
 EOF
 
 F="$APP/Contents/Frameworks/Sparkle.framework"
-sign() { codesign --force --sign "$IDENTITY" --options runtime --timestamp "$@" > /dev/null; }
+sign() { codesign --force --sign "$IDENTITY" --options runtime --timestamp "$@" > /dev/null 2>&1; }
 sign "$F/Versions/B/XPCServices/Installer.xpc"
 sign --preserve-metadata=entitlements "$F/Versions/B/XPCServices/Downloader.xpc"
 sign "$F/Versions/B/Autoupdate"
@@ -142,11 +142,11 @@ say "Notarizing (usually a few minutes)"
 ditto -c -k --keepParent "$APP" "$RUN/notarize.zip"
 xcrun notarytool submit "$RUN/notarize.zip" "${NOTARY[@]}" --wait --output-format json > "$RUN/notary.json" \
   || true
-status=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status",""))' "$RUN/notary.json" 2>/dev/null || true)
-if [ "$status" != Accepted ]; then
+nstatus=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status",""))' "$RUN/notary.json" 2>/dev/null || true)
+if [ "$nstatus" != Accepted ]; then
   id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("id",""))' "$RUN/notary.json" 2>/dev/null || true)
   [ -n "$id" ] && xcrun notarytool log "$id" "${NOTARY[@]}" "$RUN/notary-log.json" >/dev/null 2>&1
-  die "notarization: ${status:-failed} (see $RUN/notary.json${id:+ and $RUN/notary-log.json})"
+  die "notarization: ${nstatus:-failed} (see $RUN/notary.json${id:+ and $RUN/notary-log.json})"
 fi
 xcrun stapler staple "$APP" > /dev/null
 spctl --assess --type execute "$APP" || die "Gatekeeper rejects the app"
