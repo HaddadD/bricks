@@ -98,7 +98,12 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
     private fun update(now: Boolean) {
         val changed = now != signedIn
         signedIn = now
-        onStatus?.invoke(now, changed)
+        // A Play Games hiccup after sign-in must never crash the game.
+        try {
+            onStatus?.invoke(now, changed)
+        } catch (e: Exception) {
+            Log.w(TAG, "Play Games status update failed", e)
+        }
     }
 
     // MARK: - Screens
@@ -150,7 +155,7 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
         if (activity == null || !signedIn) return done(false)
         val client = Pgs.getSnapshotsClient(activity)
         client.open(SNAPSHOT, true, SnapshotsClient.RESOLUTION_POLICY_MANUAL)
-            .addOnSuccessListener { opened(client, it, merge, done, 0) }
+            .addOnSuccessListener { safely(done) { opened(client, it, merge, done, 0) } }
             .addOnFailureListener { Log.w(TAG, "Couldn't open the saved game", it); done(false) }
     }
 
@@ -161,8 +166,9 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
         done: (Boolean) -> Unit,
         round: Int,
     ) {
-        val conflict = result.conflict
-        if (result.isConflict && conflict != null) {
+        // getConflict() throws unless there is one, so ask isConflict first.
+        val conflict = if (result.isConflict) result.conflict else null
+        if (conflict != null) {
             // Two devices wrote while apart. Settle it by the same rule as everything
             // else: the newer game, the best of the rest. Then carry on with the result.
             if (round >= MAX_CONFLICT_ROUNDS) return done(false)
@@ -178,7 +184,7 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
                 client.resolveConflict(conflict.conflictId, conflict.snapshot.metadata.snapshotId, change(resolved), contents)
             }
             resolving
-                .addOnSuccessListener { opened(client, it, merge, done, round + 1) }
+                .addOnSuccessListener { safely(done) { opened(client, it, merge, done, round + 1) } }
                 .addOnFailureListener { Log.w(TAG, "Couldn't resolve a saved game conflict", it); done(false) }
             return
         }
@@ -208,6 +214,19 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
         client.commitAndClose(snapshot, change(write))
             .addOnSuccessListener { done(true) }
             .addOnFailureListener { Log.w(TAG, "Couldn't write the saved game", it); done(false) }
+    }
+
+    /**
+     * Saved Games must never take the game down: anything the Play Games library throws
+     * while a save is read, merged or written is logged and the sync just doesn't happen.
+     */
+    private inline fun safely(noinline done: (Boolean) -> Unit, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.w(TAG, "Saved game sync failed", e)
+            done(false)
+        }
     }
 
     /** What a snapshot holds. Only an empty one counts as "nothing saved yet". */
