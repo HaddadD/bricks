@@ -1,5 +1,8 @@
 import SwiftUI
 import StoreKit
+#if os(macOS) && DIRECT
+import Sparkle
+#endif
 
 /// Copies downloaded from the App Store must be the latest version: when the store has a
 /// newer one, `UpdateRequiredView` covers the game until the player updates. TestFlight,
@@ -11,6 +14,10 @@ import StoreKit
 /// iPad and Apple Watch and one for the Mac (`entity=desktopSoftware`); it has none for
 /// Apple TV or Vision Pro, so those never block. A version that needs a newer OS than the
 /// device runs never blocks either.
+///
+/// The Mac copy from GitHub releases (built with `DIRECT` by appstore/tools/mac-github.sh)
+/// has no App Store listing: it reads the Sparkle feed on wilsonlam.ca instead, with the same
+/// day of grace, and its Update button downloads and installs the new version in place.
 @MainActor
 final class UpdateCheck: ObservableObject {
     /// The App Store's version, once the installed one is found to be behind it.
@@ -50,6 +57,14 @@ final class UpdateCheck: ObservableObject {
         if let lastCheck, Date().timeIntervalSince(lastCheck) < 60 * 60 { return }
         lastCheck = Date()
 
+        #if os(macOS) && DIRECT
+        guard let update = await DirectUpdater.shared.newestUpdate(),
+              update.minimumOperatingSystemVersionIsOK,
+              let released = update.date,
+              Date().timeIntervalSince(released) > Self.grace
+        else { return }
+        requiredVersion = update.displayVersionString
+        #else
         guard let listing = Self.listing,
               await Self.isFromAppStore(),
               let installed = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
@@ -59,6 +74,7 @@ final class UpdateCheck: ObservableObject {
                                     storeMinimumOS: store.minimumOS, deviceOS: Self.deviceOS)
         else { return }
         requiredVersion = store.version
+        #endif
         #endif
     }
 
@@ -123,7 +139,11 @@ struct UpdateRequiredView: View {
 
             if let url = Self.storeURL {
                 Button {
+                    #if os(macOS) && DIRECT
+                    DirectUpdater.shared.install()
+                    #else
                     openURL(url)
+                    #endif
                 } label: {
                     Text("Update")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -150,7 +170,9 @@ struct UpdateRequiredView: View {
     /// The app's App Store page. Apple TV and Apple Watch can't open the store from an
     /// app, so there the screen just says where to go.
     private static let storeURL: URL? = {
-        #if os(macOS)
+        #if os(macOS) && DIRECT
+        return URL(string: "https://github.com/HaddadD/bricks/releases")
+        #elseif os(macOS)
         return URL(string: "macappstore://apps.apple.com/app/id\(UpdateCheck.appID)")
         #elseif os(iOS) || os(visionOS)
         return URL(string: "itms-apps://apps.apple.com/app/id\(UpdateCheck.appID)")
@@ -159,3 +181,44 @@ struct UpdateRequiredView: View {
         #endif
     }()
 }
+
+#if os(macOS) && DIRECT
+/// Sparkle, for the Mac copy from GitHub releases. It checks the feed (SUFeedURL in the
+/// Info.plist that mac-github.sh writes) once a day on its own and offers each update; the
+/// app also asks it directly so a required update can cover the game.
+final class DirectUpdater: NSObject, SPUUpdaterDelegate {
+    static let shared = DirectUpdater()
+
+    private lazy var controller = SPUStandardUpdaterController(
+        startingUpdater: true, updaterDelegate: self, userDriverDelegate: nil)
+    private var waiting: CheckedContinuation<SUAppcastItem?, Never>?
+
+    /// The newest version in the feed when it's newer than this copy, without showing any
+    /// window. Nil when there's none or the check fails.
+    @MainActor
+    func newestUpdate() async -> SUAppcastItem? {
+        guard waiting == nil, controller.updater.canCheckForUpdates else { return nil }
+        return await withCheckedContinuation { continuation in
+            waiting = continuation
+            controller.updater.checkForUpdateInformation()
+        }
+    }
+
+    /// Sparkle's own window: download, verify, replace the app and relaunch it.
+    @MainActor
+    func install() {
+        controller.checkForUpdates(nil)
+    }
+
+    private func finish(_ item: SUAppcastItem?) {
+        waiting?.resume(returning: item)
+        waiting = nil
+    }
+
+    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) { finish(item) }
+    func updaterDidNotFindUpdate(_ updater: SPUUpdater) { finish(nil) }
+    func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
+        finish(nil)
+    }
+}
+#endif
