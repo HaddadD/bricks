@@ -1,0 +1,44 @@
+# BRICKS! leaderboard — Cloudflare Worker + D1 (+ KV for challenges and rate limits).
+# No account ID here on purpose: wrangler takes it from the logged-in account.
+# Secrets (never in this file): ADMIN_TOKEN, GOOGLE_SA_JSON. See README.md.
+
+name = "bricks-leaderboard"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# Daily housekeeping: prune old weekly boards, old submissions and abandoned players.
+[triggers]
+crons = ["17 3 * * *"]
+
+# Keep console logs (which never contain IPs or player IDs' secrets), but don't keep
+# per-request invocation logs, which would record request metadata.
+[observability]
+enabled = true
+
+[observability.logs]
+invocation_logs = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bricks-leaderboard"
+database_id = "8ebddf07-80a2-485c-ba50-1ac77f9b3aae"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "3617c861f5794ddda588f6aa37c43a84"
+
+[vars]
+# App Attest App ID: <Team ID>.<bundle ID>. Its SHA-256 is the rpIdHash Apple signs.
+APPLE_APP_ID = "76C669ZZ43.ca.wilsonlam.bricks"
+# Android package name Play Integrity verdicts must name.
+ANDROID_PACKAGE = "ca.wilsonlam.bricks"
+# Platforms whose submissions must carry a valid proof; anything else may be sent
+# unverified (verified = 0, stricter limits). Comma-separated, from:
+# ios, ipados, macos, tvos, visionos, watchos, android. Tighten without an app update.
+REQUIRE_ATTESTATION = ""
+# Set to "1" to accept App Attest keys from the development environment (Xcode builds).
+# TestFlight and App Store builds use production, so leave this empty in production.
+ALLOW_DEV_ATTESTATION = ""
