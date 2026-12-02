@@ -55,8 +55,8 @@ IDENTITY=$(security find-identity -v -p codesigning | awk '/"Developer ID Applic
 [ -n "$IDENTITY" ] || die "no Developer ID Application certificate in the keychain (docs/PUBLISHING.md, Mac outside the App Store)"
 PROFILE=$(python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["provisioningProfiles"]["ca.wilsonlam.bricks"])' \
   appstore/export/mac-github.plist)
-ls ~/Library/MobileDevice/Provisioning\ Profiles/"$PROFILE".* ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/"$PROFILE".* \
-  >/dev/null 2>&1 || die "Developer ID profile $PROFILE isn't installed (asc profiles local install --path ~/.keys/signing/BRICKS_mac_github.provisionprofile)"
+installed=(~/Library/MobileDevice/Provisioning\ Profiles/"$PROFILE".*(N) ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/"$PROFILE".*(N))
+(( ${#installed} )) || die "Developer ID profile $PROFILE isn't installed (asc profiles local install --path ~/.keys/signing/BRICKS_mac_github.provisionprofile)"
 
 ASC_KEY_ID=$(asc auth status 2>/dev/null | python3 -c '
 import json, sys
