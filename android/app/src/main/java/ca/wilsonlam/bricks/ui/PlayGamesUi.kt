@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Looks
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material.icons.filled.Shuffle
@@ -79,6 +80,8 @@ data class GamesUi(
     val onSignIn: () -> Unit = {},
     val onAchievements: () -> Unit = {},
     val onLeaderboards: () -> Unit = {},
+    /** Opens the worldwide board; null hides its button. */
+    val onWorldwide: (() -> Unit)? = null,
 )
 
 /**
@@ -179,9 +182,15 @@ fun EarnedAchievements(list: List<Achievement>) {
  */
 @Composable
 fun PlayGamesButtons(games: GamesUi) {
-    if (!games.available) return
+    val worldwide = games.onWorldwide
+    if (!games.available && worldwide == null) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (games.signedIn) {
+        if (worldwide != null) {
+            CardButton(stringResource(R.string.worldwide), Icons.Filled.Public, Modifier.weight(1f), "worldwide", worldwide)
+        }
+        if (!games.available) {
+            // Play Games is off: only the worldwide board.
+        } else if (games.signedIn) {
             CardButton(stringResource(R.string.leaderboards), Icons.Filled.Leaderboard, Modifier.weight(1f), "leaderboards", games.onLeaderboards)
             CardButton(stringResource(R.string.achievements), Icons.Filled.MilitaryTech, Modifier.weight(1f), "achievements", games.onAchievements)
         } else {

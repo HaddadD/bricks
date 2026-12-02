@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Mundial</string>
+    <string name="worldwide_subtitle">Um placar para todos os jogadores</string>
+    <string name="worldwide_join_body">Coloque suas melhores partidas em um só placar com jogadores de iPhone, iPad, Mac e Android. Escolha um apelido — é só isso que os outros veem.</string>
+    <string name="worldwide_nickname">Apelido</string>
+    <string name="worldwide_nickname_hint">De 3 a 16 letras ou números</string>
+    <string name="worldwide_join">Participar</string>
+    <string name="worldwide_privacy">Só aparecem seu apelido, suas pontuações e o tipo de aparelho. Sem conta nem e-mail. Saia quando quiser e tudo é apagado.</string>
+    <string name="worldwide_all_time">De todos os tempos</string>
+    <string name="worldwide_this_week">Esta semana</string>
+    <string name="worldwide_week_resets">Toda segunda-feira começa uma nova semana.</string>
+    <string name="worldwide_your_rank">Você é o número %1$s</string>
+    <string name="worldwide_not_ranked">Termine uma partida para entrar neste placar.</string>
+    <string name="worldwide_empty">Ainda não há pontuações. A sua pode ser a primeira!</string>
+    <string name="worldwide_offline">Não foi possível acessar o placar. Verifique sua conexão.</string>
+    <string name="worldwide_try_again">Tentar de novo</string>
+    <string name="worldwide_playing_as">Jogando como %1$s</string>
+    <string name="worldwide_change_nickname">Mudar apelido</string>
+    <string name="worldwide_save">Salvar</string>
+    <string name="worldwide_leave">Sair do placar</string>
+    <string name="worldwide_leave_title">Sair do placar mundial?</string>
+    <string name="worldwide_leave_body">Seu apelido e todas as pontuações que você enviou serão apagados. Suas partidas neste aparelho continuam.</string>
+    <string name="worldwide_leave_confirm">Sair</string>
+    <string name="worldwide_not_allowed">Esse apelido não é permitido. Tente outro.</string>
+    <string name="worldwide_bad_characters">Use só letras, números, espaços, _ - ou .</string>
+    <string name="worldwide_too_many">Muitas tentativas. Espere um pouco e tente de novo.</string>
+    <string name="worldwide_unverified">Não foi possível verificar este aparelho, então as pontuações dele não podem entrar no placar agora.</string>
+    <string name="worldwide_you">Você</string>
+</resources>

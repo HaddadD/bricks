@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Mundial</string>
+    <string name="worldwide_subtitle">Un rànquing per a tots els jugadors</string>
+    <string name="worldwide_join_body">Posa les teves millors partides en un sol rànquing amb jugadors d\'iPhone, iPad, Mac i Android. Tria un sobrenom: és l\'únic que es veu.</string>
+    <string name="worldwide_nickname">Sobrenom</string>
+    <string name="worldwide_nickname_hint">De 3 a 16 lletres o números</string>
+    <string name="worldwide_join">Uneix-t\'hi</string>
+    <string name="worldwide_privacy">Només es mostren el teu sobrenom, les puntuacions i el tipus de dispositiu. No cal compte ni correu. Surt quan vulguis i s\'esborra tot.</string>
+    <string name="worldwide_all_time">Sempre</string>
+    <string name="worldwide_this_week">Aquesta setmana</string>
+    <string name="worldwide_week_resets">Cada dilluns comença una setmana nova.</string>
+    <string name="worldwide_your_rank">Ets el número %1$s</string>
+    <string name="worldwide_not_ranked">Acaba una partida per sortir en aquest rànquing.</string>
+    <string name="worldwide_empty">Encara no hi ha puntuacions. La teva pot ser la primera!</string>
+    <string name="worldwide_offline">No s\'ha pogut connectar amb el rànquing. Comprova la connexió.</string>
+    <string name="worldwide_try_again">Torna-ho a provar</string>
+    <string name="worldwide_playing_as">Jugues com a %1$s</string>
+    <string name="worldwide_change_nickname">Canvia el sobrenom</string>
+    <string name="worldwide_save">Desa</string>
+    <string name="worldwide_leave">Surt del rànquing</string>
+    <string name="worldwide_leave_title">Vols sortir del rànquing mundial?</string>
+    <string name="worldwide_leave_body">S\'esborraran el teu sobrenom i totes les puntuacions que has enviat. Les partides d\'aquest dispositiu es queden.</string>
+    <string name="worldwide_leave_confirm">Surt</string>
+    <string name="worldwide_not_allowed">Aquest sobrenom no està permès. Prova\'n un altre.</string>
+    <string name="worldwide_bad_characters">Fes servir només lletres, números, espais, _ - o .</string>
+    <string name="worldwide_too_many">Massa intents. Espera una mica i torna-ho a provar.</string>
+    <string name="worldwide_unverified">No s\'ha pogut verificar aquest dispositiu, així que ara les seves puntuacions no poden sortir al rànquing.</string>
+    <string name="worldwide_you">Tu</string>
+</resources>

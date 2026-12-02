@@ -8,4 +8,9 @@
     <string name="update_downloading">Λήψη…</string>
     <string name="update_installing">Εγκατάσταση…</string>
     <string name="update_failed">Η ενημέρωση δεν ολοκληρώθηκε. Δοκίμασε ξανά.</string>
+    <string name="update_play_title">Το BRICKS! είναι τώρα στο Google Play</string>
+    <string name="update_play_why">Για να συνεχίσεις να παίζεις, πέρασε στην έκδοση του Google Play.</string>
+    <string name="update_play_step_uninstall">Απεγκατάσταση αυτού του αντιγράφου</string>
+    <string name="update_play_step_get">Κατέβασέ το από το Google Play</string>
+    <string name="update_play_progress">Αν χρησιμοποιείς το Play Games, το παιχνίδι και το ρεκόρ σου επιστρέφουν. Αλλιώς ξεκινάς από την αρχή.</string>
 </resources>

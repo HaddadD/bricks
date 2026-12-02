@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import ca.wilsonlam.bricks.game.Achievement
 import ca.wilsonlam.bricks.game.PowerUp
@@ -19,6 +22,7 @@ import ca.wilsonlam.bricks.ui.BricksTheme
 import ca.wilsonlam.bricks.ui.GameScreen
 import ca.wilsonlam.bricks.ui.GamesUi
 import ca.wilsonlam.bricks.ui.UpdateRequired
+import ca.wilsonlam.bricks.ui.WorldwideSheet
 
 class MainActivity : ComponentActivity() {
 
@@ -33,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
         app.updates.attach(this)
         val startWithSettings = BuildConfig.DEBUG && savedInstanceState == null && applyDebugFlags(app)
+        val startWithWorldwide = BuildConfig.DEBUG && savedInstanceState == null && intent.extras?.getString("worldwide") == "true"
 
         setContent {
             val dark = app.settings.isDark
@@ -48,6 +53,8 @@ class MainActivity : ComponentActivity() {
             val game by app.snapshot
             val earned by app.earned
             val playGames = app.playGames
+            var showingWorldwide by rememberSaveable { mutableStateOf(startWithWorldwide) }
+            val worldwideVersion by app.worldwideVersion
             val games = GamesUi(
                 available = playGames.enabled || playGames.preview != null,
                 signedIn = playGames.signedIn || playGames.preview == "preview",
@@ -55,11 +62,15 @@ class MainActivity : ComponentActivity() {
                 onSignIn = { playGames.signIn() },
                 onAchievements = { playGames.showAchievements() },
                 onLeaderboards = { playGames.showLeaderboards() },
+                onWorldwide = { showingWorldwide = true },
             )
             val update by app.updates.screen
             BricksTheme(dark) {
                 Box(Modifier.fillMaxSize()) {
                     game?.let { GameScreen(it, app.model, app.settings, app.effects, startWithSettings, games) }
+                    if (showingWorldwide) {
+                        WorldwideSheet(app.worldwide, worldwideVersion, onDismiss = { showingWorldwide = false })
+                    }
                     // A required update covers the game, which stays saved underneath.
                     update?.let {
                         UpdateRequired(
@@ -67,6 +78,7 @@ class MainActivity : ComponentActivity() {
                             onUpdate = { app.updates.update(this@MainActivity) },
                             onAllowInstalls = { app.updates.allowInstalls(this@MainActivity) },
                             onFallback = { app.updates.openFallback(this@MainActivity) },
+                            onUninstall = { app.updates.uninstall(this@MainActivity) },
                         )
                     }
                 }
@@ -80,6 +92,8 @@ class MainActivity : ComponentActivity() {
         (application as BricksApp).playGames.resumed(this)
         // Launch and coming back: is an update required? (UpdateCheck.check on iOS)
         (application as BricksApp).updates.resumed(this)
+        // Anything the worldwide board didn't get (offline, too soon) goes now.
+        (application as BricksApp).worldwide.flush()
     }
 
     override fun onStop() {
@@ -116,6 +130,7 @@ class MainActivity : ComponentActivity() {
         val model = app.model
         extras.getString("playgames")?.let { app.playGames.preview = it }
         if (extras.getString("update") == "required") app.updates.preview()
+        if (extras.getString("update") == "play") app.updates.previewMoveToPlay()
         val seed = extras.getString("seed")
         if (seed != null) app.staged = true
         when {

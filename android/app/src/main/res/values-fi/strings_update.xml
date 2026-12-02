@@ -8,4 +8,9 @@
     <string name="update_downloading">Ladataan…</string>
     <string name="update_installing">Asennetaan…</string>
     <string name="update_failed">Päivitys ei valmistunut. Yritä uudelleen.</string>
+    <string name="update_play_title">BRICKS! on nyt Google Playssa</string>
+    <string name="update_play_why">Jatka pelaamista vaihtamalla Google Playn versioon.</string>
+    <string name="update_play_step_uninstall">Poista tämä kopio</string>
+    <string name="update_play_step_get">Hae Google Playsta</string>
+    <string name="update_play_progress">Jos käytät Play Pelejä, pelisi ja ennätyksesi palaavat. Muuten aloitat alusta.</string>
 </resources>

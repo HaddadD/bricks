@@ -6,6 +6,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +49,7 @@ fun UpdateRequired(
     onUpdate: () -> Unit,
     onAllowInstalls: () -> Unit,
     onFallback: () -> Unit,
+    onUninstall: () -> Unit = {},
 ) {
     val colors = Bricks.colors
     Box(
@@ -69,6 +73,10 @@ fun UpdateRequired(
                     TextStyle(brush = Brush.horizontalGradient(listOf(Bricks.titleStart, Bricks.titleEnd))),
                 ),
             )
+            if (screen.moveToPlay) {
+                MoveToPlay(onUninstall = onUninstall, onGetIt = onUpdate)
+                return@Column
+            }
             Text(
                 screen.version?.let { stringResource(R.string.version_x_is_out, it) }
                     ?: stringResource(R.string.update_new_version_is_out),
@@ -110,6 +118,60 @@ fun UpdateRequired(
                         .testTag("update-fallback"),
                 )
             }
+        }
+    }
+}
+
+/**
+ * The GitHub copy's last screen, once BRICKS! is on Google Play: why, two numbered
+ * steps with a button each, and what happens to the player's game. Plain words only.
+ */
+@Composable
+private fun MoveToPlay(onUninstall: () -> Unit, onGetIt: () -> Unit) {
+    val colors = Bricks.colors
+    Text(
+        stringResource(R.string.update_play_title),
+        style = rounded(22f, FontWeight.ExtraBold, colors.ink),
+        textAlign = TextAlign.Center,
+    )
+    Text(
+        stringResource(R.string.update_play_why),
+        style = rounded(16f, FontWeight.SemiBold, colors.inkSoft),
+        textAlign = TextAlign.Center,
+    )
+    Step(1, stringResource(R.string.update_play_step_uninstall), "play-uninstall", onUninstall)
+    Step(2, stringResource(R.string.update_play_step_get), "play-get", onGetIt)
+    Text(
+        stringResource(R.string.update_play_progress),
+        style = rounded(14f, FontWeight.SemiBold, colors.inkSoft),
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun Step(number: Int, label: String, tag: String, onClick: () -> Unit) {
+    Row(
+        Modifier.widthIn(max = 320.dp).fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).background(Bricks.playStart.copy(alpha = 0.25f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(num(number), style = rounded(20f, FontWeight.Black, Bricks.playEnd))
+        }
+        Box(
+            Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Brush.horizontalGradient(listOf(Bricks.playStart, Bricks.playEnd)))
+                .clickable(onClick = onClick)
+                .padding(vertical = 16.dp, horizontal = 12.dp)
+                .testTag(tag),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(label, style = rounded(17f, FontWeight.Bold, Color.White), textAlign = TextAlign.Center)
         }
     }
 }

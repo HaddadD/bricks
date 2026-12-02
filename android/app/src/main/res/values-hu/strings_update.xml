@@ -8,4 +8,9 @@
     <string name="update_downloading">Letöltés…</string>
     <string name="update_installing">Telepítés…</string>
     <string name="update_failed">A frissítés nem fejeződött be. Próbáld újra.</string>
+    <string name="update_play_title">A BRICKS! már a Google Playen van</string>
+    <string name="update_play_why">A további játékhoz válts a Google Play-es változatra.</string>
+    <string name="update_play_step_uninstall">Távolítsd el ezt a példányt</string>
+    <string name="update_play_step_get">Letöltés a Google Playről</string>
+    <string name="update_play_progress">Ha használod a Play Játékokat, a játékod és a rekordod visszajön. Ha nem, elölről kezded.</string>
 </resources>

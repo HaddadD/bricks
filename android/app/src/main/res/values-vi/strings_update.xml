@@ -8,4 +8,9 @@
     <string name="update_downloading">Đang tải xuống…</string>
     <string name="update_installing">Đang cài đặt…</string>
     <string name="update_failed">Bản cập nhật chưa hoàn tất. Hãy thử lại.</string>
+    <string name="update_play_title">BRICKS! đã có trên Google Play</string>
+    <string name="update_play_why">Để chơi tiếp, hãy chuyển sang phiên bản trên Google Play.</string>
+    <string name="update_play_step_uninstall">Gỡ cài đặt bản này</string>
+    <string name="update_play_step_get">Tải trên Google Play</string>
+    <string name="update_play_progress">Nếu bạn dùng Play Games, ván chơi và điểm cao nhất sẽ quay lại. Nếu không, sẽ bắt đầu lại từ đầu.</string>
 </resources>

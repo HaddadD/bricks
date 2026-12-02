@@ -37,4 +37,10 @@ interface ChannelUpdates {
 
     /** Debug builds: shows the screen without checking (`--es update required`). */
     fun preview()
+
+    /** The GitHub copy's "Uninstall this copy" step (update/PlayMove.kt). */
+    fun uninstall(activity: ComponentActivity) {}
+
+    /** Debug builds: shows the switch-to-Google-Play screen (`--es update play`). */
+    fun previewMoveToPlay() {}
 }

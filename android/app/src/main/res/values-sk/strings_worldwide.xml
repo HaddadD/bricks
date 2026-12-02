@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Celosvetovo</string>
+    <string name="worldwide_subtitle">Jedna tabuľka rekordov pre všetkých hráčov</string>
+    <string name="worldwide_join_body">Daj svoje najlepšie hry do jednej tabuľky s hráčmi na iPhone, iPade, Macu a Androide. Vyber si prezývku – nič iné ostatní neuvidia.</string>
+    <string name="worldwide_nickname">Prezývka</string>
+    <string name="worldwide_nickname_hint">3 až 16 písmen alebo číslic</string>
+    <string name="worldwide_join">Pripojiť sa</string>
+    <string name="worldwide_privacy">Zobrazí sa len tvoja prezývka, skóre a typ zariadenia. Žiadny účet ani e-mail. Kedykoľvek odídeš, všetko sa vymaže.</string>
+    <string name="worldwide_all_time">Celkovo</string>
+    <string name="worldwide_this_week">Tento týždeň</string>
+    <string name="worldwide_week_resets">Nový týždeň začína každý pondelok.</string>
+    <string name="worldwide_your_rank">Si %1$s.</string>
+    <string name="worldwide_not_ranked">Dokonči hru a objavíš sa v tejto tabuľke.</string>
+    <string name="worldwide_empty">Zatiaľ žiadne skóre. Tvoje môže byť prvé!</string>
+    <string name="worldwide_offline">Tabuľku sa nepodarilo načítať. Skontroluj pripojenie.</string>
+    <string name="worldwide_try_again">Skúsiť znova</string>
+    <string name="worldwide_playing_as">Hráš ako %1$s</string>
+    <string name="worldwide_change_nickname">Zmeniť prezývku</string>
+    <string name="worldwide_save">Uložiť</string>
+    <string name="worldwide_leave">Opustiť tabuľku</string>
+    <string name="worldwide_leave_title">Opustiť celosvetovú tabuľku?</string>
+    <string name="worldwide_leave_body">Tvoja prezývka a všetky odoslané skóre sa vymažú. Hry na tomto zariadení zostanú.</string>
+    <string name="worldwide_leave_confirm">Opustiť</string>
+    <string name="worldwide_not_allowed">Táto prezývka nie je povolená. Skús inú.</string>
+    <string name="worldwide_bad_characters">Používaj len písmená, číslice, medzery, _ - alebo .</string>
+    <string name="worldwide_too_many">Príliš veľa pokusov. Chvíľu počkaj a skús to znova.</string>
+    <string name="worldwide_unverified">Toto zariadenie sa nepodarilo overiť, takže jeho skóre teraz nemôže ísť do tabuľky.</string>
+    <string name="worldwide_you">Ty</string>
+</resources>

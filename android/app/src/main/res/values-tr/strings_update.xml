@@ -8,4 +8,9 @@
     <string name="update_downloading">İndiriliyor…</string>
     <string name="update_installing">Yükleniyor…</string>
     <string name="update_failed">Güncelleme tamamlanmadı. Tekrar dene.</string>
+    <string name="update_play_title">BRICKS! artık Google Play\'de</string>
+    <string name="update_play_why">Oynamaya devam etmek için Google Play sürümüne geç.</string>
+    <string name="update_play_step_uninstall">Bu kopyayı kaldır</string>
+    <string name="update_play_step_get">Google Play\'den edin</string>
+    <string name="update_play_progress">Play Games kullanıyorsan oyunun ve en iyi puanın geri gelir. Kullanmıyorsan baştan başlarsın.</string>
 </resources>

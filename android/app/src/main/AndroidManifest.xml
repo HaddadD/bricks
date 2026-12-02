@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The worldwide board (game/Worldwide.kt): only for players who join it. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".BricksApp"

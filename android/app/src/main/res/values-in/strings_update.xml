@@ -8,4 +8,9 @@
     <string name="update_downloading">Mengunduh…</string>
     <string name="update_installing">Menginstal…</string>
     <string name="update_failed">Pembaruan tidak selesai. Coba lagi.</string>
+    <string name="update_play_title">BRICKS! sekarang ada di Google Play</string>
+    <string name="update_play_why">Untuk terus bermain, beralihlah ke versi Google Play.</string>
+    <string name="update_play_step_uninstall">Copot salinan ini</string>
+    <string name="update_play_step_get">Dapatkan di Google Play</string>
+    <string name="update_play_progress">Jika kamu memakai Play Game, permainan dan skor terbaikmu kembali. Jika tidak, mulai dari awal.</string>
 </resources>

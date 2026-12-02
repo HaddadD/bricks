@@ -46,6 +46,8 @@ internal data class SavedGame(
     val milestoneScore: Int? = null,
     val milestoneTheme: Int? = null,
     val combo: Int? = null,
+    /** The worldwide board's counters for this game; null in saves from before 1.2. */
+    val run: RunStats? = null,
 )
 
 /**
@@ -62,6 +64,8 @@ class GameModel(
     var effects: GameEffects = object : GameEffects {},
     /** The wall clock, in milliseconds, for stamping saves. */
     private val now: () -> Long = System::currentTimeMillis,
+    /** Makes a game's id for the worldwide board. */
+    private val newGameId: () -> String = { java.util.UUID.randomUUID().toString().uppercase() },
 ) {
     companion object {
         const val SIZE = 10
@@ -86,6 +90,9 @@ class GameModel(
         const val BEST_KEY = "bricks.bestScore"
         const val SAVE_KEY = "bricks.savedGame"
         const val SAVED_AT_KEY = "bricks.savedAt"
+
+        /** The longest gap between two actions that counts as play time (the rest is a break). */
+        const val MAX_IDLE_MS = 120_000L
 
         private val json = Json { ignoreUnknownKeys = true }
 
@@ -152,6 +159,15 @@ class GameModel(
      */
     var onSaved: ((data: String, savedAt: Long) -> Unit)? = null
 
+    /**
+     * Hears each game as it ends — game over, or abandoned for a new one with moves made —
+     * once per game, for the worldwide board.
+     */
+    var onFinished: ((FinishedGame) -> Unit)? = null
+
+    /** The worldwide board's counters for the game in progress; null for a game started before them. */
+    var run: RunStats? = null; private set
+
     private var undoStack: Snapshot? = null
     /** A deal an undo took back off the tray, waiting to be handed out again. */
     private var nextDeal: List<TrayPiece?>? = null
@@ -164,6 +180,8 @@ class GameModel(
 
     init {
         restore()
+        // A first launch starts on a fresh board, so its counters start with it too.
+        if (store.getString(SAVE_KEY) == null) run = RunStats(gameId = newGameId(), lastActionAt = now())
     }
 
     private fun changed() {
@@ -184,7 +202,11 @@ class GameModel(
     }
 
     fun newGame() {
+        // An abandoned game still counts, as it does on the Play Games leaderboards.
+        finishRun()
         onEvent?.invoke(GameEvent.NewGame)
+        val t = now()
+        run = RunStats(gameId = newGameId(), lastActionAt = t)
         board = emptyBoard()
         tray = dealTray()
         score = 0
@@ -220,6 +242,7 @@ class GameModel(
             milestoneScore = milestoneScore,
             milestoneTheme = milestoneTheme,
             combo = combo,
+            run = run,
         )
         val data = json.encodeToString(save)
         val stamp = now()
@@ -297,6 +320,7 @@ class GameModel(
         milestoneScore = save.milestoneScore
         milestoneTheme = save.milestoneTheme
         combo = save.combo ?: 0
+        run = save.run
         for (power in PowerUp.entries) powerUps[power] = 0
         for ((raw, count) in save.powerUps) {
             val power = PowerUp.fromRaw(raw) ?: continue
@@ -364,6 +388,8 @@ class GameModel(
         if (!canPlace(piece.shape, row, col)) return false
 
         undoStack = Snapshot(board, tray, score, giftThreshold, pendingGift, combo)
+        // Counted here, and never rewound by an undo: the board's limits depend on it.
+        run = run?.let { ticked(it).copy(moves = it.moves + 1) }
 
         updateBoard { grid ->
             for (p in piece.shape.points) {
@@ -408,6 +434,7 @@ class GameModel(
         // Any gift sitting in a cleared line is earned.
         val giftsWon = cells.count { board[it.r][it.c].hasGift }
         val lines = fullRows.size + fullCols.size
+        run = run?.let { it.copy(lines = it.lines + lines) }
 
         // Clearing more than one line in a single placement is worth 1.5x the cells it
         // clears. It applies to that clear alone — the next one starts from scratch.
@@ -496,10 +523,34 @@ class GameModel(
             if (!isGameOver) effects.gameOver()
             isGameOver = true
             onEvent?.invoke(GameEvent.GameOver)
+            finishRun()
         }
 
         persist()
         changed()
+    }
+
+    // MARK: - The worldwide board's counters
+
+    /** [r] with the time since its last action added, a long break counting as [MAX_IDLE_MS]. */
+    private fun ticked(r: RunStats): RunStats {
+        val t = now()
+        val gap = (t - r.lastActionAt).coerceIn(0L, MAX_IDLE_MS)
+        return r.copy(activeMillis = r.activeMillis + gap, lastActionAt = t)
+    }
+
+    /** Hands the game to [onFinished], once, if it has moves and its counters started with it. */
+    private fun finishRun() {
+        val r = run ?: return
+        if (r.reported || r.moves == 0) return
+        val done = ticked(r).copy(reported = true)
+        run = done
+        onFinished?.invoke(
+            FinishedGame(
+                gameId = done.gameId, score = score, lines = done.lines, moves = done.moves,
+                durationSeconds = done.activeMillis / 1000, endedAt = now() / 1000,
+            )
+        )
     }
 
     // MARK: - Milestones
@@ -797,7 +848,10 @@ class GameModel(
         val over = !hasAnyMove
         if (over && !wasOver) effects.gameOver()
         isGameOver = over
-        if (isGameOver && !wasOver) onEvent?.invoke(GameEvent.GameOver)
+        if (isGameOver && !wasOver) {
+            onEvent?.invoke(GameEvent.GameOver)
+            finishRun()
+        }
         persist()
         changed()
     }
@@ -843,6 +897,7 @@ class GameModel(
         )
         board = emptyBoard()
         updateBoard { grid -> for ((r, c, color) in sprinkle) grid[r][c] = Cell(colorIndex = color) }
+        run = null   // a staged board never goes on the worldwide board
         setCell(9, 3, board[9][3].copy(giftMovesLeft = 7))   // gift already covered, waiting on its line
         setCell(1, 7, board[1][7].copy(giftMovesLeft = 3))   // gift still sitting on an open square
         score = 1240

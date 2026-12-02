@@ -280,6 +280,7 @@ fun GameScreen(
         SettingsSheet(
             settings = settings,
             effects = effects,
+            onWorldwide = games.onWorldwide?.let { open -> { showingSettings = false; open() } },
             onReset = { model.newGame() },
             onDismiss = { showingSettings = false },
         )

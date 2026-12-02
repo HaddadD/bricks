@@ -209,6 +209,74 @@ anything, and plays offline exactly as before. To switch it on:
 `AchievementsTest` keeps `catalog.json` in step with the code; after changing the catalog,
 `BRICKS_WRITE_CATALOG=1 ./gradlew test` rewrites it.
 
+## Worldwide board
+
+A high-score board shared with every BRICKS! player — iPhone, iPad, Mac, Apple TV,
+Vision Pro, Apple Watch and Android — next to Play Games, which stays as it is. The
+server is the leaderboard Worker in `leaderboard/` (its README has the API); the client
+is `game/Worldwide.kt` (plain Kotlin, tested on the JVM), `WorldwideAndroid.kt` (the
+network, Play Integrity and threads) and `ui/WorldwideSheet.kt`.
+
+- **Opt-in.** Worldwide is on the game-over card and in Settings. Nothing is sent until
+  the player joins with a nickname (3–16 characters; the server filters it). The player ID
+  the server returns is their credential: never shown or logged.
+- **Each game.** `GameModel` counts what the server checks, in `RunStats` inside the saved
+  game: every placement (undone ones too), every line, active play time (the gap between
+  actions, a break counting as two minutes at most) and a game id made at new game. A game
+  goes to the board once, at game over or when abandoned for a new one with moves made. A
+  game saved by 1.1.2 or earlier has no counters and is never sent.
+- **Proof.** Every score and rename carries a Play Integrity token from a standard
+  request (`StandardIntegrityManager`, warmed at launch) whose `requestHash` is the
+  base64url SHA-256 of the canonical JSON of the body without its proof. The server
+  refuses anything it can't verify (`REQUIRE_ATTESTATION = "all"`); the board then says
+  the device couldn't be checked, and the game is tried again later (five tries, within
+  the server's seven days).
+- **Offline.** Finished games queue in preferences and go on launch, resume and the next
+  game. 409 (already there) counts as sent; 404 (the player is gone) forgets the id.
+- **Saved Games** carries the player (`CloudSave.worldwide`, the newer copy wins, leaving
+  included), so a reinstall — or the switch from the GitHub copy to Google Play's — keeps
+  the same entry.
+- **Leave** deletes the player and every score on the server.
+- The Android-only strings are in `res/values*/strings_worldwide.xml`, hand-written in all
+  34 languages; `android-strings.py` leaves them alone.
+- The main manifest now asks for `INTERNET` (the Play build had none before), for the board.
+
+**Play Integrity setup.** Tokens are requested for Cloud project number
+`1017526365047` (`regal-eon-175508`, the Play Games project, `WorldwideServer.CLOUD_PROJECT_NUMBER`).
+For the server to decode them:
+1. Enable the **Google Play Integrity API** in that project
+   (console.cloud.google.com/apis/library/playintegrity.googleapis.com?project=regal-eon-175508).
+2. In Play Console › BRICKS! › Test and release › App integrity › Play Integrity API, link
+   that Cloud project.
+3. Give the Worker a service-account key from that project (no roles needed):
+   `npx wrangler secret put GOOGLE_SA_JSON < key.json` in `leaderboard/`.
+Until then every Android score is refused as unverified.
+
+## Switching the GitHub copy to Google Play
+
+The GitHub copy is signed with the upload key, Google Play's with Play's key, so Google Play
+can't update over it. Once BRICKS! is public on Google Play, every GitHub copy stops with a
+plain screen: "BRICKS! is now on Google Play. To keep playing, switch to the Google Play
+version." and two numbered steps, each a button — **1. Uninstall this copy** (opens BRICKS!'s
+Google Play page and, on top of it, the system's uninstall prompt, so the player lands on
+Install), **2. Get it on Google Play** (the Play Store app, or the page in a browser) —
+and a line about their progress: with Play Games it comes back through Saved Games
+(worldwide player included); without, it starts over.
+
+It switches on without an app update, when both are true (`update/PlayMove.kt`):
+
+1. **Wilson's switch:** a published GitHub release tagged `android-play` exists on
+   HaddadD/bricks. Create it once the Production release is live for everyone:
+   `gh release create android-play -R HaddadD/bricks --title "BRICKS! is on Google Play" --notes "https://play.google.com/store/apps/details?id=ca.wilsonlam.bricks"`.
+   Delete it (`gh release delete android-play -R HaddadD/bricks --cleanup-tag`) to switch it off.
+2. **The public page answers:** https://play.google.com/store/apps/details?id=ca.wilsonlam.bricks
+   returns 200 and is BRICKS!'s. While the app is only in closed testing it returns 404,
+   so nobody is sent to a page that isn't there.
+
+Anything else (offline, rate limited, a captive portal) lets the player in. It is checked
+with the update check, on launch and resume, at most hourly. Google Play copies never
+check. To see the screen in a debug build: `--es update play`.
+
 ## Auto Backup
 
 For players who don't use Play Games, Android's Auto Backup carries the same things over

@@ -8,4 +8,9 @@
     <string name="update_downloading">S\'està baixant…</string>
     <string name="update_installing">S\'està instal·lant…</string>
     <string name="update_failed">L\'actualització no s\'ha completat. Torna-ho a provar.</string>
+    <string name="update_play_title">BRICKS! ja és a Google Play</string>
+    <string name="update_play_why">Per continuar jugant, canvia a la versió de Google Play.</string>
+    <string name="update_play_step_uninstall">Desinstal·la aquesta còpia</string>
+    <string name="update_play_step_get">Aconsegueix-la a Google Play</string>
+    <string name="update_play_progress">Si fas servir Play Jocs, la partida i el rècord tornen. Si no, comencen de nou.</string>
 </resources>

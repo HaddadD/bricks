@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Mundial</string>
+    <string name="worldwide_subtitle">Un ranking para todos los jugadores</string>
+    <string name="worldwide_join_body">Pon tus mejores partidas en un mismo ranking con jugadores de iPhone, iPad, Mac y Android. Elige un apodo: es lo único que se ve.</string>
+    <string name="worldwide_nickname">Apodo</string>
+    <string name="worldwide_nickname_hint">De 3 a 16 letras o números</string>
+    <string name="worldwide_join">Unirme</string>
+    <string name="worldwide_privacy">Solo se muestran tu apodo, tus puntuaciones y el tipo de dispositivo. Sin cuenta ni correo. Sal cuando quieras y se borra todo.</string>
+    <string name="worldwide_all_time">Histórico</string>
+    <string name="worldwide_this_week">Esta semana</string>
+    <string name="worldwide_week_resets">Cada lunes empieza una semana nueva.</string>
+    <string name="worldwide_your_rank">Eres el número %1$s</string>
+    <string name="worldwide_not_ranked">Termina una partida para entrar en este ranking.</string>
+    <string name="worldwide_empty">Aún no hay puntuaciones. ¡La tuya puede ser la primera!</string>
+    <string name="worldwide_offline">No se pudo conectar con el ranking. Revisa tu conexión.</string>
+    <string name="worldwide_try_again">Reintentar</string>
+    <string name="worldwide_playing_as">Juegas como %1$s</string>
+    <string name="worldwide_change_nickname">Cambiar apodo</string>
+    <string name="worldwide_save">Guardar</string>
+    <string name="worldwide_leave">Salir del ranking</string>
+    <string name="worldwide_leave_title">¿Salir del ranking mundial?</string>
+    <string name="worldwide_leave_body">Se borrarán tu apodo y todas las puntuaciones que hayas enviado. Tus partidas en este dispositivo se quedan.</string>
+    <string name="worldwide_leave_confirm">Salir</string>
+    <string name="worldwide_not_allowed">Ese apodo no está permitido. Prueba con otro.</string>
+    <string name="worldwide_bad_characters">Usa solo letras, números, espacios, _ - o .</string>
+    <string name="worldwide_too_many">Demasiados intentos. Espera un poco y vuelve a intentarlo.</string>
+    <string name="worldwide_unverified">No se pudo verificar este dispositivo, así que ahora sus puntuaciones no pueden entrar en el ranking.</string>
+    <string name="worldwide_you">Tú</string>
+</resources>

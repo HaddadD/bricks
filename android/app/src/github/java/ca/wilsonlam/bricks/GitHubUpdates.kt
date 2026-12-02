@@ -20,6 +20,7 @@ import ca.wilsonlam.bricks.update.CheckThrottle
 import ca.wilsonlam.bricks.update.GitHubRelease
 import ca.wilsonlam.bricks.update.GitHubReleases
 import ca.wilsonlam.bricks.update.GitHubUpdateCheck
+import ca.wilsonlam.bricks.update.PlayMove
 import ca.wilsonlam.bricks.update.ReleaseFeed
 import ca.wilsonlam.bricks.update.UpdateFallback
 import ca.wilsonlam.bricks.update.UpdatePhase
@@ -85,6 +86,14 @@ class GitHubUpdates(private val app: Application) : ChannelUpdates {
             graceMillis = BuildConfig.UPDATE_GRACE_MILLIS,
         )
         scope.launch {
+            // Once BRICKS! is on Google Play for everyone (and Wilson has flipped the
+            // switch), this copy asks to be swapped for that one instead of updating.
+            val moved = withContext(Dispatchers.IO) { PlayMove.required(HttpFetch(userAgent)) }
+            Log.i(TAG, "Switch to Google Play: $moved")
+            if (moved) {
+                if (state.value == null) state.value = UpdateScreen(version = null, moveToPlay = true)
+                return@launch
+            }
             val required = withContext(Dispatchers.IO) { check.requiredRelease() }
             Log.i(TAG, "Installed $installed; required update: ${required?.tag ?: "none"}")
             if (required != null && state.value == null) {
@@ -95,6 +104,8 @@ class GitHubUpdates(private val app: Application) : ChannelUpdates {
     }
 
     override fun update(activity: ComponentActivity) {
+        // Switching to Google Play: this is "Get it on Google Play".
+        if (state.value?.moveToPlay == true) return openPlay(activity)
         if (work?.isActive == true) return
         // The debug preview has nothing to download.
         if (release == null) return openFallback(activity)
@@ -121,6 +132,36 @@ class GitHubUpdates(private val app: Application) : ChannelUpdates {
 
     override fun preview() {
         state.value = UpdateScreen(version = "9.9")
+    }
+
+    override fun previewMoveToPlay() {
+        state.value = UpdateScreen(version = null, moveToPlay = true)
+    }
+
+    /** BRICKS! in the Play Store app, or its public page in the browser without one. */
+    private fun playIntents(): List<Intent> = listOf(
+        Intent(Intent.ACTION_VIEW, Uri.parse(PlayMove.MARKET_URL)).setPackage("com.android.vending"),
+        Intent(Intent.ACTION_VIEW, Uri.parse(PlayMove.LISTING_URL)),
+    )
+
+    private fun openPlay(activity: ComponentActivity) {
+        for (intent in playIntents()) {
+            if (runCatching { activity.startActivity(intent) }.isSuccess) return
+        }
+    }
+
+    /**
+     * "Uninstall this copy". The app is gone once it's uninstalled, so BRICKS!'s Google
+     * Play page opens first, underneath the system's uninstall prompt: once the player
+     * confirms, Google Play is right there with Install.
+     */
+    override fun uninstall(activity: ComponentActivity) {
+        val delete = Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}"))
+        for (play in playIntents()) {
+            if (play.resolveActivity(app.packageManager) == null) continue
+            if (runCatching { activity.startActivities(arrayOf(play, delete)) }.isSuccess) return
+        }
+        runCatching { activity.startActivity(delete) }
     }
 
     private fun show(phase: UpdatePhase, progress: Float? = null) {
@@ -276,6 +317,30 @@ class GitHubUpdates(private val app: Application) : ChannelUpdates {
 }
 
 /** GitHub's releases list, unauthenticated, with a 10-second timeout. */
+/** A plain GET for PlayMove: the status and the body (up to 2 MB). */
+private class HttpFetch(private val userAgent: String) : PlayMove.Fetch {
+    override fun get(url: String): Pair<Int, String> {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.useCaches = false
+            connection.setRequestProperty("User-Agent", userAgent)
+            if (url.contains("api.github.com")) connection.setRequestProperty("Accept", "application/vnd.github+json")
+            val code = connection.responseCode
+            if (code != HttpURLConnection.HTTP_OK) return code to ""
+            val body = connection.inputStream.bufferedReader().use { r ->
+                val buf = CharArray(8192); val out = StringBuilder()
+                while (out.length < 2_000_000) { val n = r.read(buf); if (n < 0) break; out.append(buf, 0, n) }
+                out.toString()
+            }
+            return code to body
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
 private class HttpReleaseFeed(private val userAgent: String) : ReleaseFeed {
     override fun fetch(): String {
         val connection = URL(GitHubReleases.URL).openConnection() as HttpURLConnection

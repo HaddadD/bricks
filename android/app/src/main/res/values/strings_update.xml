@@ -15,4 +15,9 @@
     <string name="update_downloading">Downloading…</string>
     <string name="update_installing">Installing…</string>
     <string name="update_failed">The update didn\'t finish. Try again.</string>
+    <string name="update_play_title">BRICKS! is now on Google Play</string>
+    <string name="update_play_why">To keep playing, switch to the Google Play version.</string>
+    <string name="update_play_step_uninstall">Uninstall this copy</string>
+    <string name="update_play_step_get">Get it on Google Play</string>
+    <string name="update_play_progress">If you use Play Games, your game and best score come back. If not, they start over.</string>
 </resources>

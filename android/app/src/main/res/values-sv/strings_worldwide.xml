@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Hela världen</string>
+    <string name="worldwide_subtitle">En topplista för alla spelare</string>
+    <string name="worldwide_join_body">Sätt dina bästa spel på en lista med spelare på iPhone, iPad, Mac och Android. Välj ett smeknamn – det är allt andra ser.</string>
+    <string name="worldwide_nickname">Smeknamn</string>
+    <string name="worldwide_nickname_hint">3 till 16 bokstäver eller siffror</string>
+    <string name="worldwide_join">Gå med</string>
+    <string name="worldwide_privacy">Bara ditt smeknamn, dina poäng och typen av enhet visas. Inget konto eller mejl. Lämna när du vill så raderas allt.</string>
+    <string name="worldwide_all_time">Genom tiderna</string>
+    <string name="worldwide_this_week">Den här veckan</string>
+    <string name="worldwide_week_resets">En ny vecka börjar varje måndag.</string>
+    <string name="worldwide_your_rank">Du är nummer %1$s</string>
+    <string name="worldwide_not_ranked">Spela klart ett spel för att komma med på listan.</string>
+    <string name="worldwide_empty">Inga poäng än. Dina kan bli de första!</string>
+    <string name="worldwide_offline">Kunde inte nå listan. Kontrollera anslutningen.</string>
+    <string name="worldwide_try_again">Försök igen</string>
+    <string name="worldwide_playing_as">Spelar som %1$s</string>
+    <string name="worldwide_change_nickname">Byt smeknamn</string>
+    <string name="worldwide_save">Spara</string>
+    <string name="worldwide_leave">Lämna listan</string>
+    <string name="worldwide_leave_title">Vill du lämna världslistan?</string>
+    <string name="worldwide_leave_body">Ditt smeknamn och alla poäng du har skickat raderas. Dina spel på den här enheten finns kvar.</string>
+    <string name="worldwide_leave_confirm">Lämna</string>
+    <string name="worldwide_not_allowed">Det smeknamnet är inte tillåtet. Testa ett annat.</string>
+    <string name="worldwide_bad_characters">Använd bara bokstäver, siffror, mellanslag, _ - eller .</string>
+    <string name="worldwide_too_many">För många försök. Vänta lite och försök igen.</string>
+    <string name="worldwide_unverified">Den här enheten kunde inte kontrolleras, så dess poäng kan inte komma med på listan just nu.</string>
+    <string name="worldwide_you">Du</string>
+</resources>

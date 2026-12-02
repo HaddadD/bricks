@@ -8,4 +8,9 @@
     <string name="update_downloading">Downloader…</string>
     <string name="update_installing">Installerer…</string>
     <string name="update_failed">Opdateringen blev ikke færdig. Prøv igen.</string>
+    <string name="update_play_title">BRICKS! er nu på Google Play</string>
+    <string name="update_play_why">Skift til Google Play-versionen for at blive ved med at spille.</string>
+    <string name="update_play_step_uninstall">Afinstaller denne kopi</string>
+    <string name="update_play_step_get">Hent den på Google Play</string>
+    <string name="update_play_progress">Bruger du Play Spil, kommer dit spil og din rekord tilbage. Ellers starter de forfra.</string>
 </resources>

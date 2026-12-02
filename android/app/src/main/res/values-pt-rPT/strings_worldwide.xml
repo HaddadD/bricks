@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Mundial</string>
+    <string name="worldwide_subtitle">Uma tabela de recordes para todos os jogadores</string>
+    <string name="worldwide_join_body">Põe os teus melhores jogos numa só tabela com jogadores de iPhone, iPad, Mac e Android. Escolhe uma alcunha — é só isso que os outros veem.</string>
+    <string name="worldwide_nickname">Alcunha</string>
+    <string name="worldwide_nickname_hint">De 3 a 16 letras ou números</string>
+    <string name="worldwide_join">Aderir</string>
+    <string name="worldwide_privacy">Só aparecem a tua alcunha, as tuas pontuações e o tipo de dispositivo. Sem conta nem e-mail. Sai quando quiseres e tudo é apagado.</string>
+    <string name="worldwide_all_time">De sempre</string>
+    <string name="worldwide_this_week">Esta semana</string>
+    <string name="worldwide_week_resets">Todas as segundas-feiras começa uma nova semana.</string>
+    <string name="worldwide_your_rank">Estás em %1$s.º lugar</string>
+    <string name="worldwide_not_ranked">Termina um jogo para entrares nesta tabela.</string>
+    <string name="worldwide_empty">Ainda não há pontuações. A tua pode ser a primeira!</string>
+    <string name="worldwide_offline">Não foi possível aceder à tabela. Verifica a ligação.</string>
+    <string name="worldwide_try_again">Tentar novamente</string>
+    <string name="worldwide_playing_as">A jogar como %1$s</string>
+    <string name="worldwide_change_nickname">Mudar alcunha</string>
+    <string name="worldwide_save">Guardar</string>
+    <string name="worldwide_leave">Sair da tabela</string>
+    <string name="worldwide_leave_title">Sair da tabela mundial?</string>
+    <string name="worldwide_leave_body">A tua alcunha e todas as pontuações que enviaste serão apagadas. Os teus jogos neste dispositivo ficam.</string>
+    <string name="worldwide_leave_confirm">Sair</string>
+    <string name="worldwide_not_allowed">Essa alcunha não é permitida. Experimenta outra.</string>
+    <string name="worldwide_bad_characters">Usa só letras, números, espaços, _ - ou .</string>
+    <string name="worldwide_too_many">Demasiadas tentativas. Espera um pouco e tenta novamente.</string>
+    <string name="worldwide_unverified">Não foi possível verificar este dispositivo, por isso as pontuações dele não podem entrar na tabela agora.</string>
+    <string name="worldwide_you">Tu</string>
+</resources>

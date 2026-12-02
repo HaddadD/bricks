@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Vibration
@@ -56,7 +57,15 @@ import kotlinx.coroutines.launch
 /** The settings sheet behind the gear icon. Port of SettingsView.swift. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsSheet(settings: Settings, effects: Effects, onReset: () -> Unit, onDismiss: () -> Unit, startWithHowToPlay: Boolean = false) {
+fun SettingsSheet(
+    settings: Settings,
+    effects: Effects,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit,
+    startWithHowToPlay: Boolean = false,
+    /** Opens the worldwide board (closing this sheet); null leaves the row out. */
+    onWorldwide: (() -> Unit)? = null,
+) {
     val colors = Bricks.colors
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -110,6 +119,27 @@ fun SettingsSheet(settings: Settings, effects: Effects, onReset: () -> Unit, onD
                         tint = colors.inkSoft.copy(alpha = 0.6f),
                         modifier = Modifier.size(22.dp),
                     )
+                }
+                if (onWorldwide != null) {
+                    Divider()
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { effects.hapticTap(); onWorldwide() }
+                            .padding(horizontal = 14.dp, vertical = 13.dp)
+                            .testTag("settings-worldwide"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        IconTile(Icons.Filled.Public, hex(0xB39BF0))
+                        RowText(stringResource(R.string.worldwide), stringResource(R.string.worldwide_subtitle), Modifier.weight(1f))
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = colors.inkSoft.copy(alpha = 0.6f),
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
                 Divider()
                 ToggleRow(

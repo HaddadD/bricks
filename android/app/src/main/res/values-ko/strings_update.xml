@@ -8,4 +8,9 @@
     <string name="update_downloading">다운로드 중…</string>
     <string name="update_installing">설치 중…</string>
     <string name="update_failed">업데이트를 완료하지 못했습니다. 다시 시도하세요.</string>
+    <string name="update_play_title">이제 Google Play에서 BRICKS!를 만나 보세요</string>
+    <string name="update_play_why">계속 플레이하려면 Google Play 버전으로 바꾸세요.</string>
+    <string name="update_play_step_uninstall">이 버전 제거하기</string>
+    <string name="update_play_step_get">Google Play에서 받기</string>
+    <string name="update_play_progress">Play 게임즈를 사용하면 게임과 최고 점수가 돌아와요. 사용하지 않으면 처음부터 시작해요.</string>
 </resources>

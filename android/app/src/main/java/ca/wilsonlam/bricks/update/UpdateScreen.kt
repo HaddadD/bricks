@@ -29,4 +29,9 @@ data class UpdateScreen(
     val progress: Float? = null,
     /** The fallback link, or null to show none. */
     val fallback: UpdateFallback? = null,
+    /**
+     * The GitHub copy must be swapped for Google Play's (update/PlayMove.kt): the screen
+     * shows the two steps, uninstall and get it on Google Play, instead of Update.
+     */
+    val moveToPlay: Boolean = false,
 )
