@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Увесь світ</string>
+    <string name="worldwide_subtitle">Одна таблиця рекордів для всіх гравців</string>
+    <string name="worldwide_join_body">Покажи свої найкращі ігри в одній таблиці з гравцями на iPhone, iPad, Mac і Android. Обери нік — тільки його бачать інші.</string>
+    <string name="worldwide_nickname">Нік</string>
+    <string name="worldwide_nickname_hint">Від 3 до 16 літер або цифр</string>
+    <string name="worldwide_join">Приєднатися</string>
+    <string name="worldwide_privacy">Видно лише твій нік, очки й тип пристрою. Без акаунта й пошти. Вийти можна будь-коли — усе видалиться.</string>
+    <string name="worldwide_all_time">За весь час</string>
+    <string name="worldwide_this_week">Цього тижня</string>
+    <string name="worldwide_week_resets">Новий тиждень починається щопонеділка.</string>
+    <string name="worldwide_your_rank">Ти на %1$s-му місці</string>
+    <string name="worldwide_not_ranked">Заверши гру, щоб потрапити до цієї таблиці.</string>
+    <string name="worldwide_empty">Поки немає очок. Твої можуть бути першими!</string>
+    <string name="worldwide_offline">Не вдалося зв\'язатися з таблицею. Перевір з\'єднання.</string>
+    <string name="worldwide_try_again">Спробувати ще</string>
+    <string name="worldwide_playing_as">Ти граєш як %1$s</string>
+    <string name="worldwide_change_nickname">Змінити нік</string>
+    <string name="worldwide_save">Зберегти</string>
+    <string name="worldwide_leave">Вийти з таблиці</string>
+    <string name="worldwide_leave_title">Вийти зі світової таблиці?</string>
+    <string name="worldwide_leave_body">Твій нік і всі надіслані очки буде видалено. Ігри на цьому пристрої залишаться.</string>
+    <string name="worldwide_leave_confirm">Вийти</string>
+    <string name="worldwide_not_allowed">Цей нік не дозволено. Спробуй інший.</string>
+    <string name="worldwide_bad_characters">Лише літери, цифри, пробіли, _ - або .</string>
+    <string name="worldwide_too_many">Забагато спроб. Зачекай трохи й спробуй ще.</string>
+    <string name="worldwide_unverified">Не вдалося перевірити цей пристрій, тож його очки поки не потраплять до таблиці.</string>
+    <string name="worldwide_you">Ти</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The GitHub build only. It updates itself from GitHub releases, so it downloads the
+    APK and hands it to the system installer. Google Play restricts REQUEST_INSTALL_PACKAGES,
+    so it must never reach the Play build: keep it here, not in src/main.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- The switch to Google Play's copy: "Uninstall this copy" asks the system to remove it. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- To find the Play Store app (or a browser) for BRICKS!'s Google Play page. -->
+    <queries>
+        <package android:name="com.android.vending" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- Hears back from PackageInstaller: the confirm prompt, success or failure. -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

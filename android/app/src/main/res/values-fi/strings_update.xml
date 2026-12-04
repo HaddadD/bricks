@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Uusi versio on julkaistu</string>
+    <string name="update_open_google_play">Avaa Google Play</string>
+    <string name="update_open_download_page">Avaa lataussivu</string>
+    <string name="update_allow_installs">Päivittääkseen itsensä BRICKS! tarvitsee luvan asentaa sovelluksia. Salli se asetuksissa ja palaa sitten tänne.</string>
+    <string name="update_open_settings">Avaa asetukset</string>
+    <string name="update_downloading">Ladataan…</string>
+    <string name="update_installing">Asennetaan…</string>
+    <string name="update_failed">Päivitys ei valmistunut. Yritä uudelleen.</string>
+    <string name="update_play_title">BRICKS! on nyt Google Playssa</string>
+    <string name="update_play_why">Jatka pelaamista vaihtamalla Google Playn versioon.</string>
+    <string name="update_play_step_uninstall">Poista tämä kopio</string>
+    <string name="update_play_step_get">Hae Google Playsta</string>
+    <string name="update_play_progress">Jos käytät Play Pelejä, pelisi ja ennätyksesi palaavat. Muuten aloitat alusta.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Izašla je nova verzija</string>
+    <string name="update_open_google_play">Otvori Google Play</string>
+    <string name="update_open_download_page">Otvori stranicu za preuzimanje</string>
+    <string name="update_allow_installs">Da bi se sam ažurirao, BRICKS! treba dopuštenje za instaliranje aplikacija. Dopusti to u Postavkama pa se vrati ovamo.</string>
+    <string name="update_open_settings">Otvori Postavke</string>
+    <string name="update_downloading">Preuzimanje…</string>
+    <string name="update_installing">Instaliranje…</string>
+    <string name="update_failed">Ažuriranje nije dovršeno. Pokušaj ponovno.</string>
+    <string name="update_play_title">BRICKS! je sada na Google Playu</string>
+    <string name="update_play_why">Za nastavak igre prijeđi na verziju s Google Playa.</string>
+    <string name="update_play_step_uninstall">Deinstaliraj ovu kopiju</string>
+    <string name="update_play_step_get">Preuzmi s Google Playa</string>
+    <string name="update_play_progress">Ako koristiš Play igre, igra i najbolji rezultat se vraćaju. Ako ne, kreću ispočetka.</string>
+</resources>

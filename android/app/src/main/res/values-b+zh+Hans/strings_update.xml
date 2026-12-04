@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">新版本已推出</string>
+    <string name="update_open_google_play">打开 Google Play</string>
+    <string name="update_open_download_page">打开下载页面</string>
+    <string name="update_allow_installs">BRICKS! 需要安装应用的权限才能自行更新。请在设置中允许，然后返回这里。</string>
+    <string name="update_open_settings">打开设置</string>
+    <string name="update_downloading">正在下载…</string>
+    <string name="update_installing">正在安装…</string>
+    <string name="update_failed">更新未完成，请重试。</string>
+    <string name="update_play_title">BRICKS! 已登陆 Google Play</string>
+    <string name="update_play_why">要继续玩，请换成 Google Play 版本。</string>
+    <string name="update_play_step_uninstall">卸载这个版本</string>
+    <string name="update_play_step_get">从 Google Play 获取</string>
+    <string name="update_play_progress">如果你使用 Play 游戏，游戏进度和最高分会回来。否则将从头开始。</string>
+</resources>

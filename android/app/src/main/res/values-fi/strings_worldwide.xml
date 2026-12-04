@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Maailmanlaajuinen</string>
+    <string name="worldwide_subtitle">Yksi ennätyslista kaikille pelaajille</string>
+    <string name="worldwide_join_body">Laita parhaat pelisi samalle listalle iPhonen, iPadin, Macin ja Androidin pelaajien kanssa. Valitse nimimerkki – vain se näkyy muille.</string>
+    <string name="worldwide_nickname">Nimimerkki</string>
+    <string name="worldwide_nickname_hint">3–16 kirjainta tai numeroa</string>
+    <string name="worldwide_join">Liity</string>
+    <string name="worldwide_privacy">Vain nimimerkkisi, pisteesi ja laitteesi tyyppi näkyvät. Tiliä tai sähköpostia ei tarvita. Lähde milloin vain, niin kaikki poistetaan.</string>
+    <string name="worldwide_all_time">Kaikkien aikojen</string>
+    <string name="worldwide_this_week">Tämä viikko</string>
+    <string name="worldwide_week_resets">Uusi viikko alkaa joka maanantai.</string>
+    <string name="worldwide_your_rank">Olet sijalla %1$s</string>
+    <string name="worldwide_not_ranked">Pelaa peli loppuun päästäksesi tälle listalle.</string>
+    <string name="worldwide_empty">Ei vielä pisteitä. Sinun voivat olla ensimmäiset!</string>
+    <string name="worldwide_offline">Listaan ei saatu yhteyttä. Tarkista yhteytesi.</string>
+    <string name="worldwide_try_again">Yritä uudelleen</string>
+    <string name="worldwide_playing_as">Pelaat nimellä %1$s</string>
+    <string name="worldwide_change_nickname">Vaihda nimimerkki</string>
+    <string name="worldwide_save">Tallenna</string>
+    <string name="worldwide_leave">Poistu listalta</string>
+    <string name="worldwide_leave_title">Poistutaanko maailmanlaajuiselta listalta?</string>
+    <string name="worldwide_leave_body">Nimimerkkisi ja kaikki lähettämäsi pisteet poistetaan. Pelisi tällä laitteella säilyvät.</string>
+    <string name="worldwide_leave_confirm">Poistu</string>
+    <string name="worldwide_not_allowed">Tuo nimimerkki ei ole sallittu. Kokeile toista.</string>
+    <string name="worldwide_bad_characters">Käytä vain kirjaimia, numeroita, välilyöntejä, _ - tai .</string>
+    <string name="worldwide_too_many">Liian monta yritystä. Odota hetki ja yritä uudelleen.</string>
+    <string name="worldwide_unverified">Tätä laitetta ei voitu tarkistaa, joten sen pisteet eivät pääse listalle juuri nyt.</string>
+    <string name="worldwide_you">Sinä</string>
+</resources>

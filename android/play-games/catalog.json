@@ -1,0 +1,474 @@
+{
+  "achievements": [
+    {
+      "vendorId": "ca.wilsonlam.bricks.score.100",
+      "resourceName": "achievement_score_100",
+      "name": "Off the Ground",
+      "goal": "Score 100 points in one game.",
+      "points": 5,
+      "hidden": false,
+      "incremental": true,
+      "steps": 100
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.score.500",
+      "resourceName": "achievement_score_500",
+      "name": "Warming Up",
+      "goal": "Score 500 points in one game.",
+      "points": 10,
+      "hidden": false,
+      "incremental": true,
+      "steps": 500
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.score.1000",
+      "resourceName": "achievement_score_1000",
+      "name": "Party Time",
+      "goal": "Score 1,000 points in one game.",
+      "points": 15,
+      "hidden": false,
+      "incremental": true,
+      "steps": 1000
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.score.2500",
+      "resourceName": "achievement_score_2500",
+      "name": "High Roller",
+      "goal": "Score 2,500 points in one game.",
+      "points": 20,
+      "hidden": false,
+      "incremental": true,
+      "steps": 2500
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.score.5000",
+      "resourceName": "achievement_score_5000",
+      "name": "Brick Star",
+      "goal": "Score 5,000 points in one game.",
+      "points": 30,
+      "hidden": false,
+      "incremental": true,
+      "steps": 5000
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.score.10000",
+      "resourceName": "achievement_score_10000",
+      "name": "Five Digits",
+      "goal": "Score 10,000 points in one game.",
+      "points": 40,
+      "hidden": false,
+      "incremental": true,
+      "steps": 10000
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.score.25000",
+      "resourceName": "achievement_score_25000",
+      "name": "Legend of the Grid",
+      "goal": "Score 25,000 points in one game.",
+      "points": 60,
+      "hidden": false,
+      "incremental": true,
+      "steps": 2500
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lines.1",
+      "resourceName": "achievement_lines_1",
+      "name": "First Clear",
+      "goal": "Clear a line.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lines.50",
+      "resourceName": "achievement_lines_50",
+      "name": "Tidy",
+      "goal": "Clear 50 lines.",
+      "points": 10,
+      "hidden": false,
+      "incremental": true,
+      "steps": 50
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lines.250",
+      "resourceName": "achievement_lines_250",
+      "name": "Neat Freak",
+      "goal": "Clear 250 lines.",
+      "points": 15,
+      "hidden": false,
+      "incremental": true,
+      "steps": 250
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lines.1000",
+      "resourceName": "achievement_lines_1000",
+      "name": "Line Cleaner",
+      "goal": "Clear 1,000 lines.",
+      "points": 25,
+      "hidden": false,
+      "incremental": true,
+      "steps": 1000
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lines.5000",
+      "resourceName": "achievement_lines_5000",
+      "name": "Sweeper Supreme",
+      "goal": "Clear 5,000 lines.",
+      "points": 40,
+      "hidden": false,
+      "incremental": true,
+      "steps": 5000
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.game_lines.50",
+      "resourceName": "achievement_game_lines_50",
+      "name": "Long Haul",
+      "goal": "Clear 50 lines in one game.",
+      "points": 20,
+      "hidden": false,
+      "incremental": true,
+      "steps": 50
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.game_lines.150",
+      "resourceName": "achievement_game_lines_150",
+      "name": "Marathon",
+      "goal": "Clear 150 lines in one game.",
+      "points": 35,
+      "hidden": false,
+      "incremental": true,
+      "steps": 150
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.combo.2",
+      "resourceName": "achievement_combo_2",
+      "name": "Double",
+      "goal": "Clear 2 lines with one piece.",
+      "points": 10,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.combo.3",
+      "resourceName": "achievement_combo_3",
+      "name": "Triple",
+      "goal": "Clear 3 lines with one piece.",
+      "points": 15,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.combo.4",
+      "resourceName": "achievement_combo_4",
+      "name": "Quad",
+      "goal": "Clear 4 lines with one piece.",
+      "points": 25,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.combo.5",
+      "resourceName": "achievement_combo_5",
+      "name": "Spectacular",
+      "goal": "Clear 5 or more lines with one piece.",
+      "points": 35,
+      "hidden": true,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.cross",
+      "resourceName": "achievement_cross",
+      "name": "Crossroads",
+      "goal": "Clear a row and a column with one piece.",
+      "points": 10,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.clean_slate",
+      "resourceName": "achievement_clean_slate",
+      "name": "Clean Slate",
+      "goal": "Clear every brick off the board.",
+      "points": 40,
+      "hidden": true,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.close_call",
+      "resourceName": "achievement_close_call",
+      "name": "Close Call",
+      "goal": "Clear a line with 70 or more squares filled.",
+      "points": 20,
+      "hidden": true,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.streak.5",
+      "resourceName": "achievement_streak_5",
+      "name": "On a Roll",
+      "goal": "Clear lines with 5 pieces in a row.",
+      "points": 20,
+      "hidden": false,
+      "incremental": true,
+      "steps": 5
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.streak.10",
+      "resourceName": "achievement_streak_10",
+      "name": "Unstoppable",
+      "goal": "Clear lines with 10 pieces in a row.",
+      "points": 30,
+      "hidden": false,
+      "incremental": true,
+      "steps": 10
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.pieces.1",
+      "resourceName": "achievement_pieces_1",
+      "name": "First Brick",
+      "goal": "Place a piece.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.pieces.500",
+      "resourceName": "achievement_pieces_500",
+      "name": "Builder",
+      "goal": "Place 500 pieces.",
+      "points": 10,
+      "hidden": false,
+      "incremental": true,
+      "steps": 500
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.pieces.5000",
+      "resourceName": "achievement_pieces_5000",
+      "name": "Architect",
+      "goal": "Place 5,000 pieces.",
+      "points": 30,
+      "hidden": false,
+      "incremental": true,
+      "steps": 5000
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.full_set",
+      "resourceName": "achievement_full_set",
+      "name": "Full Set",
+      "goal": "Place all nine kinds of piece in one game.",
+      "points": 15,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.games.10",
+      "resourceName": "achievement_games_10",
+      "name": "Regular",
+      "goal": "Play 10 games.",
+      "points": 10,
+      "hidden": false,
+      "incremental": true,
+      "steps": 10
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.games.50",
+      "resourceName": "achievement_games_50",
+      "name": "Devoted",
+      "goal": "Play 50 games.",
+      "points": 20,
+      "hidden": false,
+      "incremental": true,
+      "steps": 50
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.games.200",
+      "resourceName": "achievement_games_200",
+      "name": "Brick Addict",
+      "goal": "Play 200 games.",
+      "points": 40,
+      "hidden": false,
+      "incremental": true,
+      "steps": 200
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.days.7",
+      "resourceName": "achievement_days_7",
+      "name": "Week of Bricks",
+      "goal": "Play on 7 different days.",
+      "points": 15,
+      "hidden": false,
+      "incremental": true,
+      "steps": 7
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.days.30",
+      "resourceName": "achievement_days_30",
+      "name": "Habit Forming",
+      "goal": "Play on 30 different days.",
+      "points": 30,
+      "hidden": false,
+      "incremental": true,
+      "steps": 30
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.gifts.1",
+      "resourceName": "achievement_gifts_1",
+      "name": "Unwrapped",
+      "goal": "Claim a gift.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.gifts.25",
+      "resourceName": "achievement_gifts_25",
+      "name": "Gift Hunter",
+      "goal": "Claim 25 gifts.",
+      "points": 15,
+      "hidden": false,
+      "incremental": true,
+      "steps": 25
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.gifts.100",
+      "resourceName": "achievement_gifts_100",
+      "name": "Santa's Helper",
+      "goal": "Claim 100 gifts.",
+      "points": 30,
+      "hidden": false,
+      "incremental": true,
+      "steps": 100
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.fully_stocked",
+      "resourceName": "achievement_fully_stocked",
+      "name": "Fully Stocked",
+      "goal": "Hold 5 of every power-up.",
+      "points": 30,
+      "hidden": true,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.power.hammer",
+      "resourceName": "achievement_power_hammer",
+      "name": "Smash",
+      "goal": "Use a hammer.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.power.bomb",
+      "resourceName": "achievement_power_bomb",
+      "name": "Kaboom",
+      "goal": "Use a bomb.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.power.shuffle",
+      "resourceName": "achievement_power_shuffle",
+      "name": "Fresh Hand",
+      "goal": "Use a shuffle.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.power.rotate",
+      "resourceName": "achievement_power_rotate",
+      "name": "Twist",
+      "goal": "Use a rotate.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.power.undo",
+      "resourceName": "achievement_power_undo",
+      "name": "Second Thoughts",
+      "goal": "Use an undo.",
+      "points": 5,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.toolbox",
+      "resourceName": "achievement_toolbox",
+      "name": "Toolbox",
+      "goal": "Use all five power-ups in one game.",
+      "points": 15,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.purist",
+      "resourceName": "achievement_purist",
+      "name": "Purist",
+      "goal": "Score 2,500 in a game without using a power-up.",
+      "points": 30,
+      "hidden": false,
+      "incremental": false,
+      "steps": null
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.light_show",
+      "resourceName": "achievement_light_show",
+      "name": "Light Show",
+      "goal": "See every celebration colour.",
+      "points": 20,
+      "hidden": false,
+      "incremental": true,
+      "steps": 7
+    }
+  ],
+  "leaderboards": [
+    {
+      "vendorId": "ca.wilsonlam.bricks.lb.high_score",
+      "resourceName": "leaderboard_high_score",
+      "name": "High Score",
+      "description": "Your best game ever.",
+      "order": "LARGER_IS_BETTER"
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lb.game_lines",
+      "resourceName": "leaderboard_most_lines_in_a_game",
+      "name": "Most Lines in a Game",
+      "description": "The most lines cleared in one game.",
+      "order": "LARGER_IS_BETTER"
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lb.best_move",
+      "resourceName": "leaderboard_biggest_move",
+      "name": "Biggest Move",
+      "description": "The most points from a single piece.",
+      "order": "LARGER_IS_BETTER"
+    },
+    {
+      "vendorId": "ca.wilsonlam.bricks.lb.lifetime_lines",
+      "resourceName": "leaderboard_lifetime_lines",
+      "name": "Lifetime Lines",
+      "description": "Every line you've ever cleared.",
+      "order": "LARGER_IS_BETTER"
+    }
+  ]
+}

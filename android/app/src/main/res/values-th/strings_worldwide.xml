@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">ทั่วโลก</string>
+    <string name="worldwide_subtitle">กระดานคะแนนสูงสุดสำหรับผู้เล่นทุกคน</string>
+    <string name="worldwide_join_body">เอาเกมที่ดีที่สุดของคุณขึ้นกระดานเดียวกับผู้เล่นบน iPhone, iPad, Mac และ Android ตั้งชื่อเล่น — คนอื่นจะเห็นแค่ชื่อนี้</string>
+    <string name="worldwide_nickname">ชื่อเล่น</string>
+    <string name="worldwide_nickname_hint">ตัวอักษรหรือตัวเลข 3 ถึง 16 ตัว</string>
+    <string name="worldwide_join">เข้าร่วม</string>
+    <string name="worldwide_privacy">แสดงเฉพาะชื่อเล่น คะแนน และประเภทอุปกรณ์ของคุณ ไม่ต้องมีบัญชีหรืออีเมล ออกได้ทุกเมื่อแล้วทุกอย่างจะถูกลบ</string>
+    <string name="worldwide_all_time">ตลอดกาล</string>
+    <string name="worldwide_this_week">สัปดาห์นี้</string>
+    <string name="worldwide_week_resets">สัปดาห์ใหม่เริ่มทุกวันจันทร์</string>
+    <string name="worldwide_your_rank">คุณอยู่อันดับที่ %1$s</string>
+    <string name="worldwide_not_ranked">เล่นให้จบหนึ่งเกมเพื่อขึ้นกระดานนี้</string>
+    <string name="worldwide_empty">ยังไม่มีคะแนน ของคุณอาจเป็นคนแรก!</string>
+    <string name="worldwide_offline">เชื่อมต่อกระดานไม่ได้ ตรวจสอบการเชื่อมต่อของคุณ</string>
+    <string name="worldwide_try_again">ลองอีกครั้ง</string>
+    <string name="worldwide_playing_as">กำลังเล่นในชื่อ %1$s</string>
+    <string name="worldwide_change_nickname">เปลี่ยนชื่อเล่น</string>
+    <string name="worldwide_save">บันทึก</string>
+    <string name="worldwide_leave">ออกจากกระดาน</string>
+    <string name="worldwide_leave_title">ออกจากกระดานทั่วโลกไหม</string>
+    <string name="worldwide_leave_body">ชื่อเล่นและคะแนนทั้งหมดที่คุณส่งจะถูกลบ เกมในอุปกรณ์นี้ยังอยู่</string>
+    <string name="worldwide_leave_confirm">ออก</string>
+    <string name="worldwide_not_allowed">ใช้ชื่อเล่นนี้ไม่ได้ ลองชื่ออื่น</string>
+    <string name="worldwide_bad_characters">ใช้ได้เฉพาะตัวอักษร ตัวเลข ช่องว่าง _ - หรือ .</string>
+    <string name="worldwide_too_many">ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่</string>
+    <string name="worldwide_unverified">ตรวจสอบอุปกรณ์นี้ไม่ได้ คะแนนจากอุปกรณ์นี้จึงขึ้นกระดานไม่ได้ในตอนนี้</string>
+    <string name="worldwide_you">คุณ</string>
+</resources>

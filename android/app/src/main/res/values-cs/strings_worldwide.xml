@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Celosvětově</string>
+    <string name="worldwide_subtitle">Jedna tabulka rekordů pro všechny hráče</string>
+    <string name="worldwide_join_body">Dej své nejlepší hry do jedné tabulky s hráči na iPhonu, iPadu, Macu a Androidu. Vyber si přezdívku – nic jiného ostatní neuvidí.</string>
+    <string name="worldwide_nickname">Přezdívka</string>
+    <string name="worldwide_nickname_hint">3 až 16 písmen nebo číslic</string>
+    <string name="worldwide_join">Připojit se</string>
+    <string name="worldwide_privacy">Zobrazí se jen tvoje přezdívka, skóre a typ zařízení. Žádný účet ani e-mail. Kdykoli odejdeš, vše se smaže.</string>
+    <string name="worldwide_all_time">Celkově</string>
+    <string name="worldwide_this_week">Tento týden</string>
+    <string name="worldwide_week_resets">Nový týden začíná každé pondělí.</string>
+    <string name="worldwide_your_rank">Jsi %1$s.</string>
+    <string name="worldwide_not_ranked">Dokonči hru a objevíš se v této tabulce.</string>
+    <string name="worldwide_empty">Zatím žádná skóre. Tvoje může být první!</string>
+    <string name="worldwide_offline">Tabulku se nepodařilo načíst. Zkontroluj připojení.</string>
+    <string name="worldwide_try_again">Zkusit znovu</string>
+    <string name="worldwide_playing_as">Hraješ jako %1$s</string>
+    <string name="worldwide_change_nickname">Změnit přezdívku</string>
+    <string name="worldwide_save">Uložit</string>
+    <string name="worldwide_leave">Opustit tabulku</string>
+    <string name="worldwide_leave_title">Opustit celosvětovou tabulku?</string>
+    <string name="worldwide_leave_body">Tvoje přezdívka a všechna odeslaná skóre se smažou. Hry na tomto zařízení zůstanou.</string>
+    <string name="worldwide_leave_confirm">Opustit</string>
+    <string name="worldwide_not_allowed">Tahle přezdívka není povolená. Zkus jinou.</string>
+    <string name="worldwide_bad_characters">Používej jen písmena, číslice, mezery, _ - nebo .</string>
+    <string name="worldwide_too_many">Příliš mnoho pokusů. Chvíli počkej a zkus to znovu.</string>
+    <string name="worldwide_unverified">Toto zařízení se nepodařilo ověřit, takže jeho skóre teď nemohou do tabulky.</string>
+    <string name="worldwide_you">Ty</string>
+</resources>

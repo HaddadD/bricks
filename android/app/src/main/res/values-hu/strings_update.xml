@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Megjelent egy új verzió</string>
+    <string name="update_open_google_play">Google Play megnyitása</string>
+    <string name="update_open_download_page">Letöltési oldal megnyitása</string>
+    <string name="update_allow_installs">Ahhoz, hogy frissíteni tudja magát, a BRICKS!-nek engedély kell az alkalmazások telepítéséhez. Engedélyezd a Beállításokban, majd gyere vissza.</string>
+    <string name="update_open_settings">Beállítások megnyitása</string>
+    <string name="update_downloading">Letöltés…</string>
+    <string name="update_installing">Telepítés…</string>
+    <string name="update_failed">A frissítés nem fejeződött be. Próbáld újra.</string>
+    <string name="update_play_title">A BRICKS! már a Google Playen van</string>
+    <string name="update_play_why">A további játékhoz válts a Google Play-es változatra.</string>
+    <string name="update_play_step_uninstall">Távolítsd el ezt a példányt</string>
+    <string name="update_play_step_get">Letöltés a Google Playről</string>
+    <string name="update_play_progress">Ha használod a Play Játékokat, a játékod és a rekordod visszajön. Ha nem, elölről kezded.</string>
+</resources>

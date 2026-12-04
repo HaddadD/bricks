@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Vyšla nová verzia</string>
+    <string name="update_open_google_play">Otvoriť Google Play</string>
+    <string name="update_open_download_page">Otvoriť stránku na stiahnutie</string>
+    <string name="update_allow_installs">Aby sa BRICKS! mohol sám aktualizovať, potrebuje povolenie inštalovať aplikácie. Povoľ to v Nastaveniach a potom sa sem vráť.</string>
+    <string name="update_open_settings">Otvoriť Nastavenia</string>
+    <string name="update_downloading">Sťahovanie…</string>
+    <string name="update_installing">Inštalácia…</string>
+    <string name="update_failed">Aktualizácia sa nedokončila. Skús to znova.</string>
+    <string name="update_play_title">BRICKS! je teraz na Google Play</string>
+    <string name="update_play_why">Ak chceš hrať ďalej, prejdi na verziu z Google Play.</string>
+    <string name="update_play_step_uninstall">Odinštalovať túto kópiu</string>
+    <string name="update_play_step_get">Stiahnuť z Google Play</string>
+    <string name="update_play_progress">Ak používaš Hry Play, hra aj najlepšie skóre sa vrátia. Inak začneš odznova.</string>
+</resources>

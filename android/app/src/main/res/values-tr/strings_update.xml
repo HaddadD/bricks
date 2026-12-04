@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Yeni bir sürüm çıktı</string>
+    <string name="update_open_google_play">Google Play\'i aç</string>
+    <string name="update_open_download_page">İndirme sayfasını aç</string>
+    <string name="update_allow_installs">BRICKS!\'in kendini güncelleyebilmesi için uygulama yükleme izni gerekiyor. Ayarlar\'dan izin ver, sonra buraya geri dön.</string>
+    <string name="update_open_settings">Ayarlar\'ı aç</string>
+    <string name="update_downloading">İndiriliyor…</string>
+    <string name="update_installing">Yükleniyor…</string>
+    <string name="update_failed">Güncelleme tamamlanmadı. Tekrar dene.</string>
+    <string name="update_play_title">BRICKS! artık Google Play\'de</string>
+    <string name="update_play_why">Oynamaya devam etmek için Google Play sürümüne geç.</string>
+    <string name="update_play_step_uninstall">Bu kopyayı kaldır</string>
+    <string name="update_play_step_get">Google Play\'den edin</string>
+    <string name="update_play_progress">Play Games kullanıyorsan oyunun ve en iyi puanın geri gelir. Kullanmıyorsan baştan başlarsın.</string>
+</resources>

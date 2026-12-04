@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Весь мир</string>
+    <string name="worldwide_subtitle">Одна таблица рекордов для всех игроков</string>
+    <string name="worldwide_join_body">Покажи свои лучшие игры в одной таблице с игроками на iPhone, iPad, Mac и Android. Выбери ник — только его видят другие.</string>
+    <string name="worldwide_nickname">Ник</string>
+    <string name="worldwide_nickname_hint">От 3 до 16 букв или цифр</string>
+    <string name="worldwide_join">Присоединиться</string>
+    <string name="worldwide_privacy">Видны только твой ник, очки и тип устройства. Без аккаунта и почты. Выйти можно в любой момент — всё удалится.</string>
+    <string name="worldwide_all_time">За всё время</string>
+    <string name="worldwide_this_week">На этой неделе</string>
+    <string name="worldwide_week_resets">Новая неделя начинается каждый понедельник.</string>
+    <string name="worldwide_your_rank">Ты на %1$s-м месте</string>
+    <string name="worldwide_not_ranked">Закончи игру, чтобы попасть в эту таблицу.</string>
+    <string name="worldwide_empty">Пока нет очков. Твои могут стать первыми!</string>
+    <string name="worldwide_offline">Не удалось связаться с таблицей. Проверь подключение.</string>
+    <string name="worldwide_try_again">Повторить</string>
+    <string name="worldwide_playing_as">Ты играешь как %1$s</string>
+    <string name="worldwide_change_nickname">Сменить ник</string>
+    <string name="worldwide_save">Сохранить</string>
+    <string name="worldwide_leave">Выйти из таблицы</string>
+    <string name="worldwide_leave_title">Выйти из мировой таблицы?</string>
+    <string name="worldwide_leave_body">Твой ник и все отправленные очки будут удалены. Игры на этом устройстве останутся.</string>
+    <string name="worldwide_leave_confirm">Выйти</string>
+    <string name="worldwide_not_allowed">Этот ник нельзя использовать. Попробуй другой.</string>
+    <string name="worldwide_bad_characters">Только буквы, цифры, пробелы, _ - или .</string>
+    <string name="worldwide_too_many">Слишком много попыток. Подожди немного и попробуй снова.</string>
+    <string name="worldwide_unverified">Не удалось проверить это устройство, поэтому его очки пока не попадут в таблицу.</string>
+    <string name="worldwide_you">Ты</string>
+</resources>

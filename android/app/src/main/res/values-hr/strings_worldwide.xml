@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Cijeli svijet</string>
+    <string name="worldwide_subtitle">Jedna ljestvica rekorda za sve igrače</string>
+    <string name="worldwide_join_body">Stavi svoje najbolje igre na jednu ljestvicu s igračima na iPhoneu, iPadu, Macu i Androidu. Odaberi nadimak – samo njega drugi vide.</string>
+    <string name="worldwide_nickname">Nadimak</string>
+    <string name="worldwide_nickname_hint">3 do 16 slova ili brojeva</string>
+    <string name="worldwide_join">Pridruži se</string>
+    <string name="worldwide_privacy">Prikazuju se samo tvoj nadimak, bodovi i vrsta uređaja. Bez računa i e-pošte. Odustani kad god želiš i sve se briše.</string>
+    <string name="worldwide_all_time">Svih vremena</string>
+    <string name="worldwide_this_week">Ovaj tjedan</string>
+    <string name="worldwide_week_resets">Novi tjedan počinje svakog ponedjeljka.</string>
+    <string name="worldwide_your_rank">Ti si %1$s.</string>
+    <string name="worldwide_not_ranked">Završi igru da bi ušao na ovu ljestvicu.</string>
+    <string name="worldwide_empty">Još nema bodova. Tvoji mogu biti prvi!</string>
+    <string name="worldwide_offline">Ljestvica nije dostupna. Provjeri vezu.</string>
+    <string name="worldwide_try_again">Pokušaj ponovno</string>
+    <string name="worldwide_playing_as">Igraš kao %1$s</string>
+    <string name="worldwide_change_nickname">Promijeni nadimak</string>
+    <string name="worldwide_save">Spremi</string>
+    <string name="worldwide_leave">Napusti ljestvicu</string>
+    <string name="worldwide_leave_title">Napustiti svjetsku ljestvicu?</string>
+    <string name="worldwide_leave_body">Tvoj nadimak i svi bodovi koje si poslao bit će izbrisani. Igre na ovom uređaju ostaju.</string>
+    <string name="worldwide_leave_confirm">Napusti</string>
+    <string name="worldwide_not_allowed">Taj nadimak nije dopušten. Pokušaj s drugim.</string>
+    <string name="worldwide_bad_characters">Koristi samo slova, brojeve, razmake, _ - ili .</string>
+    <string name="worldwide_too_many">Previše pokušaja. Pričekaj malo i pokušaj ponovno.</string>
+    <string name="worldwide_unverified">Ovaj uređaj nije bilo moguće provjeriti pa njegovi bodovi zasad ne mogu na ljestvicu.</string>
+    <string name="worldwide_you">Ti</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android-only strings for Google Play Games, which BRICKS/Localizable.xcstrings
+    (Game Center on iOS) doesn't have. Written by hand in every language the app ships;
+    appstore/tools/android-strings.py leaves this file alone.
+-->
+<resources>
+    <string name="play_games">Play Games</string>
+    <string name="sign_in_to_play_games">Sign in to Play Games</string>
+</resources>

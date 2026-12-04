@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">新しいバージョンが公開されました</string>
+    <string name="update_open_google_play">Google Playを開く</string>
+    <string name="update_open_download_page">ダウンロードページを開く</string>
+    <string name="update_allow_installs">BRICKS!が自動でアップデートするには、アプリをインストールする権限が必要です。設定で許可してから、ここに戻ってください。</string>
+    <string name="update_open_settings">設定を開く</string>
+    <string name="update_downloading">ダウンロード中…</string>
+    <string name="update_installing">インストール中…</string>
+    <string name="update_failed">アップデートを完了できませんでした。もう一度お試しください。</string>
+    <string name="update_play_title">BRICKS! が Google Play に登場</string>
+    <string name="update_play_why">続けて遊ぶには、Google Play 版に切り替えてください。</string>
+    <string name="update_play_step_uninstall">このコピーをアンインストール</string>
+    <string name="update_play_step_get">Google Play で入手</string>
+    <string name="update_play_progress">Play ゲームを使っていれば、ゲームとベストスコアは戻ります。使っていない場合は最初からになります。</string>
+</resources>

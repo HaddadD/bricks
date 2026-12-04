@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Seluruh dunia</string>
+    <string name="worldwide_subtitle">Satu papan skor tertinggi untuk semua pemain</string>
+    <string name="worldwide_join_body">Pasang permainan terbaikmu di satu papan bersama pemain iPhone, iPad, Mac, dan Android. Pilih nama panggilan — hanya itu yang dilihat orang.</string>
+    <string name="worldwide_nickname">Nama panggilan</string>
+    <string name="worldwide_nickname_hint">3 sampai 16 huruf atau angka</string>
+    <string name="worldwide_join">Gabung</string>
+    <string name="worldwide_privacy">Hanya nama panggilan, skor, dan jenis perangkatmu yang ditampilkan. Tanpa akun atau email. Keluar kapan saja dan semuanya dihapus.</string>
+    <string name="worldwide_all_time">Sepanjang masa</string>
+    <string name="worldwide_this_week">Minggu ini</string>
+    <string name="worldwide_week_resets">Minggu baru dimulai setiap Senin.</string>
+    <string name="worldwide_your_rank">Kamu peringkat %1$s</string>
+    <string name="worldwide_not_ranked">Selesaikan satu permainan untuk masuk ke papan ini.</string>
+    <string name="worldwide_empty">Belum ada skor. Skormu bisa jadi yang pertama!</string>
+    <string name="worldwide_offline">Tidak bisa menghubungi papan skor. Periksa koneksimu.</string>
+    <string name="worldwide_try_again">Coba lagi</string>
+    <string name="worldwide_playing_as">Bermain sebagai %1$s</string>
+    <string name="worldwide_change_nickname">Ganti nama panggilan</string>
+    <string name="worldwide_save">Simpan</string>
+    <string name="worldwide_leave">Keluar dari papan</string>
+    <string name="worldwide_leave_title">Keluar dari papan dunia?</string>
+    <string name="worldwide_leave_body">Nama panggilan dan semua skor yang kamu kirim akan dihapus. Permainanmu di perangkat ini tetap ada.</string>
+    <string name="worldwide_leave_confirm">Keluar</string>
+    <string name="worldwide_not_allowed">Nama panggilan itu tidak diizinkan. Coba yang lain.</string>
+    <string name="worldwide_bad_characters">Gunakan hanya huruf, angka, spasi, _ - atau .</string>
+    <string name="worldwide_too_many">Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.</string>
+    <string name="worldwide_unverified">Perangkat ini tidak bisa diperiksa, jadi skornya belum bisa masuk papan sekarang.</string>
+    <string name="worldwide_you">Kamu</string>
+</resources>

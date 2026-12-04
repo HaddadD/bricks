@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Google Play Games ids, from Play Console (project 1017526365047). Created with
+    android/tools/playgames. Play Games Services > Setup and management > Configuration
+    > Get resources lists them too. If game_services_project_id is not a number, the app leaves the
+    Play Games SDK alone entirely and plays offline exactly as before.
+    Resource names: achievement_<Game Center id after "ca.wilsonlam.bricks.", dots as
+    underscores>, so they line up with android/play-games/catalog.json.
+-->
+<resources>
+    <string name="game_services_project_id" translatable="false">1017526365047</string>
+
+    <string name="achievement_score_100" translatable="false">CgkI99awys4dEAIQCA</string>
+    <string name="achievement_score_500" translatable="false">CgkI99awys4dEAIQCQ</string>
+    <string name="achievement_score_1000" translatable="false">CgkI99awys4dEAIQCg</string>
+    <string name="achievement_score_2500" translatable="false">CgkI99awys4dEAIQCw</string>
+    <string name="achievement_score_5000" translatable="false">CgkI99awys4dEAIQDA</string>
+    <string name="achievement_score_10000" translatable="false">CgkI99awys4dEAIQDQ</string>
+    <string name="achievement_score_25000" translatable="false">CgkI99awys4dEAIQDg</string>
+    <string name="achievement_lines_1" translatable="false">CgkI99awys4dEAIQDw</string>
+    <string name="achievement_lines_50" translatable="false">CgkI99awys4dEAIQEA</string>
+    <string name="achievement_lines_250" translatable="false">CgkI99awys4dEAIQEQ</string>
+    <string name="achievement_lines_1000" translatable="false">CgkI99awys4dEAIQEg</string>
+    <string name="achievement_lines_5000" translatable="false">CgkI99awys4dEAIQEw</string>
+    <string name="achievement_game_lines_50" translatable="false">CgkI99awys4dEAIQFA</string>
+    <string name="achievement_game_lines_150" translatable="false">CgkI99awys4dEAIQFQ</string>
+    <string name="achievement_combo_2" translatable="false">CgkI99awys4dEAIQFg</string>
+    <string name="achievement_combo_3" translatable="false">CgkI99awys4dEAIQFw</string>
+    <string name="achievement_combo_4" translatable="false">CgkI99awys4dEAIQGA</string>
+    <string name="achievement_combo_5" translatable="false">CgkI99awys4dEAIQGQ</string>
+    <string name="achievement_cross" translatable="false">CgkI99awys4dEAIQGg</string>
+    <string name="achievement_clean_slate" translatable="false">CgkI99awys4dEAIQGw</string>
+    <string name="achievement_close_call" translatable="false">CgkI99awys4dEAIQHA</string>
+    <string name="achievement_streak_5" translatable="false">CgkI99awys4dEAIQHQ</string>
+    <string name="achievement_streak_10" translatable="false">CgkI99awys4dEAIQHg</string>
+    <string name="achievement_pieces_1" translatable="false">CgkI99awys4dEAIQHw</string>
+    <string name="achievement_pieces_500" translatable="false">CgkI99awys4dEAIQIA</string>
+    <string name="achievement_pieces_5000" translatable="false">CgkI99awys4dEAIQIQ</string>
+    <string name="achievement_full_set" translatable="false">CgkI99awys4dEAIQIg</string>
+    <string name="achievement_games_10" translatable="false">CgkI99awys4dEAIQIw</string>
+    <string name="achievement_games_50" translatable="false">CgkI99awys4dEAIQJA</string>
+    <string name="achievement_games_200" translatable="false">CgkI99awys4dEAIQJQ</string>
+    <string name="achievement_days_7" translatable="false">CgkI99awys4dEAIQJg</string>
+    <string name="achievement_days_30" translatable="false">CgkI99awys4dEAIQJw</string>
+    <string name="achievement_gifts_1" translatable="false">CgkI99awys4dEAIQKA</string>
+    <string name="achievement_gifts_25" translatable="false">CgkI99awys4dEAIQKQ</string>
+    <string name="achievement_gifts_100" translatable="false">CgkI99awys4dEAIQKg</string>
+    <string name="achievement_fully_stocked" translatable="false">CgkI99awys4dEAIQKw</string>
+    <string name="achievement_power_hammer" translatable="false">CgkI99awys4dEAIQLA</string>
+    <string name="achievement_power_bomb" translatable="false">CgkI99awys4dEAIQLQ</string>
+    <string name="achievement_power_shuffle" translatable="false">CgkI99awys4dEAIQLg</string>
+    <string name="achievement_power_rotate" translatable="false">CgkI99awys4dEAIQLw</string>
+    <string name="achievement_power_undo" translatable="false">CgkI99awys4dEAIQMA</string>
+    <string name="achievement_toolbox" translatable="false">CgkI99awys4dEAIQMQ</string>
+    <string name="achievement_purist" translatable="false">CgkI99awys4dEAIQMg</string>
+    <string name="achievement_light_show" translatable="false">CgkI99awys4dEAIQMw</string>
+
+    <string name="leaderboard_high_score" translatable="false">CgkI99awys4dEAIQBA</string>
+    <string name="leaderboard_most_lines_in_a_game" translatable="false">CgkI99awys4dEAIQBQ</string>
+    <string name="leaderboard_biggest_move" translatable="false">CgkI99awys4dEAIQBg</string>
+    <string name="leaderboard_lifetime_lines" translatable="false">CgkI99awys4dEAIQBw</string>
+</resources>

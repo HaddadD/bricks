@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">มีเวอร์ชันใหม่ออกแล้ว</string>
+    <string name="update_open_google_play">เปิด Google Play</string>
+    <string name="update_open_download_page">เปิดหน้าดาวน์โหลด</string>
+    <string name="update_allow_installs">BRICKS! ต้องได้รับอนุญาตให้ติดตั้งแอปจึงจะอัปเดตตัวเองได้ อนุญาตในการตั้งค่า แล้วกลับมาที่นี่</string>
+    <string name="update_open_settings">เปิดการตั้งค่า</string>
+    <string name="update_downloading">กำลังดาวน์โหลด…</string>
+    <string name="update_installing">กำลังติดตั้ง…</string>
+    <string name="update_failed">อัปเดตไม่สำเร็จ ลองอีกครั้ง</string>
+    <string name="update_play_title">BRICKS! มีบน Google Play แล้ว</string>
+    <string name="update_play_why">หากต้องการเล่นต่อ ให้เปลี่ยนไปใช้เวอร์ชันจาก Google Play</string>
+    <string name="update_play_step_uninstall">ถอนการติดตั้งสำเนานี้</string>
+    <string name="update_play_step_get">ดาวน์โหลดจาก Google Play</string>
+    <string name="update_play_progress">ถ้าคุณใช้ Play Games เกมและคะแนนสูงสุดของคุณจะกลับมา ถ้าไม่ใช้ จะเริ่มใหม่ตั้งแต่ต้น</string>
+</resources>

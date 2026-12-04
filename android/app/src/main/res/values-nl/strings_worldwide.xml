@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">Wereldwijd</string>
+    <string name="worldwide_subtitle">Eén scorebord voor alle spelers</string>
+    <string name="worldwide_join_body">Zet je beste spellen op één bord met spelers op iPhone, iPad, Mac en Android. Kies een bijnaam – dat is het enige wat anderen zien.</string>
+    <string name="worldwide_nickname">Bijnaam</string>
+    <string name="worldwide_nickname_hint">3 tot 16 letters of cijfers</string>
+    <string name="worldwide_join">Doe mee</string>
+    <string name="worldwide_privacy">Alleen je bijnaam, scores en soort apparaat worden getoond. Geen account of e-mail nodig. Stop wanneer je wilt en alles wordt gewist.</string>
+    <string name="worldwide_all_time">Aller tijden</string>
+    <string name="worldwide_this_week">Deze week</string>
+    <string name="worldwide_week_resets">Elke maandag begint een nieuwe week.</string>
+    <string name="worldwide_your_rank">Je staat op nummer %1$s</string>
+    <string name="worldwide_not_ranked">Speel een spel uit om op dit bord te komen.</string>
+    <string name="worldwide_empty">Nog geen scores. Die van jou kan de eerste zijn!</string>
+    <string name="worldwide_offline">Kan het scorebord niet bereiken. Controleer je verbinding.</string>
+    <string name="worldwide_try_again">Probeer opnieuw</string>
+    <string name="worldwide_playing_as">Je speelt als %1$s</string>
+    <string name="worldwide_change_nickname">Bijnaam wijzigen</string>
+    <string name="worldwide_save">Bewaar</string>
+    <string name="worldwide_leave">Scorebord verlaten</string>
+    <string name="worldwide_leave_title">Wereldwijd scorebord verlaten?</string>
+    <string name="worldwide_leave_body">Je bijnaam en alle scores die je hebt verstuurd worden gewist. Je spellen op dit apparaat blijven.</string>
+    <string name="worldwide_leave_confirm">Verlaten</string>
+    <string name="worldwide_not_allowed">Die bijnaam is niet toegestaan. Probeer een andere.</string>
+    <string name="worldwide_bad_characters">Gebruik alleen letters, cijfers, spaties, _ - of .</string>
+    <string name="worldwide_too_many">Te veel pogingen. Wacht even en probeer het opnieuw.</string>
+    <string name="worldwide_unverified">Dit apparaat kon niet worden gecontroleerd, dus de scores ervan kunnen nu niet op het bord.</string>
+    <string name="worldwide_you">Jij</string>
+</resources>

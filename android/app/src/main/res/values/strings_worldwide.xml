@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The worldwide board (game/Worldwide.kt, ui/WorldwideSheet.kt): Android-only, written by
+    hand in every language the app ships; appstore/tools/android-strings.py leaves it alone.
+-->
+<resources>
+    <string name="worldwide">Worldwide</string>
+    <string name="worldwide_subtitle">One high-score board for every player</string>
+    <string name="worldwide_join_body">Put your best games on one board with players on iPhone, iPad, Mac and Android. Pick a nickname — it\'s all anyone sees.</string>
+    <string name="worldwide_nickname">Nickname</string>
+    <string name="worldwide_nickname_hint">3 to 16 letters or numbers</string>
+    <string name="worldwide_join">Join</string>
+    <string name="worldwide_privacy">Only your nickname, scores and kind of device are shown. No account or email needed. Leave any time and it\'s all deleted.</string>
+    <string name="worldwide_all_time">All time</string>
+    <string name="worldwide_this_week">This week</string>
+    <string name="worldwide_week_resets">A new week starts every Monday.</string>
+    <string name="worldwide_your_rank">You\'re number %1$s</string>
+    <string name="worldwide_not_ranked">Finish a game to get on this board.</string>
+    <string name="worldwide_empty">No scores yet. Yours could be first!</string>
+    <string name="worldwide_offline">Couldn\'t reach the board. Check your connection.</string>
+    <string name="worldwide_try_again">Try again</string>
+    <string name="worldwide_playing_as">Playing as %1$s</string>
+    <string name="worldwide_change_nickname">Change nickname</string>
+    <string name="worldwide_save">Save</string>
+    <string name="worldwide_leave">Leave the board</string>
+    <string name="worldwide_leave_title">Leave the worldwide board?</string>
+    <string name="worldwide_leave_body">Your nickname and every score you\'ve sent will be deleted. Your games on this device stay.</string>
+    <string name="worldwide_leave_confirm">Leave</string>
+    <string name="worldwide_not_allowed">That nickname isn\'t allowed. Try another one.</string>
+    <string name="worldwide_bad_characters">Use letters, numbers, spaces, _ - or . only.</string>
+    <string name="worldwide_too_many">Too many tries. Wait a bit and try again.</string>
+    <string name="worldwide_unverified">This device couldn\'t be checked, so its scores can\'t go on the board right now.</string>
+    <string name="worldwide_you">You</string>
+</resources>

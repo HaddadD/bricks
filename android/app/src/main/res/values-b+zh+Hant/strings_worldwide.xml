@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">全球榜</string>
+    <string name="worldwide_subtitle">所有玩家共享的高分榜</string>
+    <string name="worldwide_join_body">和 iPhone、iPad、Mac 及 Android 上的玩家同榜比拼你的最佳成績。取一個暱稱——別人只會看到它。</string>
+    <string name="worldwide_nickname">暱稱</string>
+    <string name="worldwide_nickname_hint">3 到 16 個字母或數字</string>
+    <string name="worldwide_join">加入</string>
+    <string name="worldwide_privacy">只顯示你的暱稱、分數和裝置類型。不需要帳號或電郵。隨時可以退出，所有資料都會刪除。</string>
+    <string name="worldwide_all_time">總榜</string>
+    <string name="worldwide_this_week">本週</string>
+    <string name="worldwide_week_resets">每週一開始新的一週。</string>
+    <string name="worldwide_your_rank">你排第 %1$s 名</string>
+    <string name="worldwide_not_ranked">完成一局就能上榜。</string>
+    <string name="worldwide_empty">還沒有分數。你可能是第一名！</string>
+    <string name="worldwide_offline">無法連上排行榜。請檢查網路。</string>
+    <string name="worldwide_try_again">再試一次</string>
+    <string name="worldwide_playing_as">目前暱稱：%1$s</string>
+    <string name="worldwide_change_nickname">更改暱稱</string>
+    <string name="worldwide_save">儲存</string>
+    <string name="worldwide_leave">退出排行榜</string>
+    <string name="worldwide_leave_title">要退出全球榜嗎？</string>
+    <string name="worldwide_leave_body">你的暱稱和傳送過的所有分數都會刪除。這部裝置上的遊戲不受影響。</string>
+    <string name="worldwide_leave_confirm">退出</string>
+    <string name="worldwide_not_allowed">這個暱稱不能使用。換一個試試。</string>
+    <string name="worldwide_bad_characters">只能使用字母、數字、空格、_、- 或 .。</string>
+    <string name="worldwide_too_many">嘗試次數太多。請稍候再試。</string>
+    <string name="worldwide_unverified">無法驗證這部裝置，所以它的分數暫時不能上榜。</string>
+    <string name="worldwide_you">你</string>
+</resources>

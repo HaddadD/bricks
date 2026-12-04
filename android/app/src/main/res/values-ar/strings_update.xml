@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">صدرت نسخة جديدة</string>
+    <string name="update_open_google_play">افتح Google Play</string>
+    <string name="update_open_download_page">افتح صفحة التنزيل</string>
+    <string name="update_allow_installs">ليحدّث BRICKS! نفسه، يحتاج إلى إذن بتثبيت التطبيقات. اسمح بذلك في الإعدادات، ثم عُد إلى هنا.</string>
+    <string name="update_open_settings">افتح الإعدادات</string>
+    <string name="update_downloading">جارٍ التنزيل…</string>
+    <string name="update_installing">جارٍ التثبيت…</string>
+    <string name="update_failed">لم يكتمل التحديث. حاول مرة أخرى.</string>
+    <string name="update_play_title">BRICKS! متوفرة الآن على Google Play</string>
+    <string name="update_play_why">لتواصل اللعب، انتقل إلى نسخة Google Play.</string>
+    <string name="update_play_step_uninstall">أزِل هذه النسخة</string>
+    <string name="update_play_step_get">نزّلها من Google Play</string>
+    <string name="update_play_progress">إذا كنت تستخدم ألعاب Play، تعود لعبتك وأفضل نتيجة لك. وإلا فستبدأ من جديد.</string>
+</resources>

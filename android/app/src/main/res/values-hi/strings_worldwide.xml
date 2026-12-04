@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worldwide">दुनिया भर</string>
+    <string name="worldwide_subtitle">सभी खिलाड़ियों के लिए एक हाई-स्कोर बोर्ड</string>
+    <string name="worldwide_join_body">अपने सबसे अच्छे गेम iPhone, iPad, Mac और Android के खिलाड़ियों के साथ एक बोर्ड पर रखें। एक उपनाम चुनें — दूसरों को बस वही दिखेगा।</string>
+    <string name="worldwide_nickname">उपनाम</string>
+    <string name="worldwide_nickname_hint">3 से 16 अक्षर या अंक</string>
+    <string name="worldwide_join">जुड़ें</string>
+    <string name="worldwide_privacy">सिर्फ़ आपका उपनाम, स्कोर और डिवाइस का प्रकार दिखता है। कोई खाता या ईमेल नहीं चाहिए। कभी भी छोड़ें, सब कुछ मिट जाएगा।</string>
+    <string name="worldwide_all_time">अब तक</string>
+    <string name="worldwide_this_week">इस हफ़्ते</string>
+    <string name="worldwide_week_resets">हर सोमवार नया हफ़्ता शुरू होता है।</string>
+    <string name="worldwide_your_rank">आप नंबर %1$s पर हैं</string>
+    <string name="worldwide_not_ranked">इस बोर्ड पर आने के लिए एक गेम पूरा करें।</string>
+    <string name="worldwide_empty">अभी कोई स्कोर नहीं। आपका पहला हो सकता है!</string>
+    <string name="worldwide_offline">बोर्ड तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।</string>
+    <string name="worldwide_try_again">फिर कोशिश करें</string>
+    <string name="worldwide_playing_as">%1$s के रूप में खेल रहे हैं</string>
+    <string name="worldwide_change_nickname">उपनाम बदलें</string>
+    <string name="worldwide_save">सहेजें</string>
+    <string name="worldwide_leave">बोर्ड छोड़ें</string>
+    <string name="worldwide_leave_title">दुनिया भर का बोर्ड छोड़ें?</string>
+    <string name="worldwide_leave_body">आपका उपनाम और भेजे गए सभी स्कोर मिट जाएँगे। इस डिवाइस पर आपके गेम बने रहेंगे।</string>
+    <string name="worldwide_leave_confirm">छोड़ें</string>
+    <string name="worldwide_not_allowed">यह उपनाम मान्य नहीं है। कोई दूसरा आज़माएँ।</string>
+    <string name="worldwide_bad_characters">सिर्फ़ अक्षर, अंक, स्पेस, _ - या . इस्तेमाल करें।</string>
+    <string name="worldwide_too_many">बहुत ज़्यादा कोशिशें। थोड़ा रुककर फिर कोशिश करें।</string>
+    <string name="worldwide_unverified">इस डिवाइस की जाँच नहीं हो सकी, इसलिए इसके स्कोर अभी बोर्ड पर नहीं जा सकते।</string>
+    <string name="worldwide_you">आप</string>
+</resources>

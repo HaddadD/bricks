@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_new_version_is_out">Вышла новая версия</string>
+    <string name="update_open_google_play">Открыть Google Play</string>
+    <string name="update_open_download_page">Открыть страницу загрузки</string>
+    <string name="update_allow_installs">Чтобы обновиться самостоятельно, BRICKS! нужно разрешение на установку приложений. Разреши это в Настройках и вернись сюда.</string>
+    <string name="update_open_settings">Открыть Настройки</string>
+    <string name="update_downloading">Загрузка…</string>
+    <string name="update_installing">Установка…</string>
+    <string name="update_failed">Обновление не завершилось. Попробуй ещё раз.</string>
+    <string name="update_play_title">BRICKS! теперь в Google Play</string>
+    <string name="update_play_why">Чтобы играть дальше, перейди на версию из Google Play.</string>
+    <string name="update_play_step_uninstall">Удалить эту копию</string>
+    <string name="update_play_step_get">Скачать в Google Play</string>
+    <string name="update_play_progress">Если ты пользуешься Play Игры, игра и рекорд вернутся. Если нет, всё начнётся заново.</string>
+</resources>
