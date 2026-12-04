@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Uniquement des lettres, chiffres, espaces, _ - ou .</string>
     <string name="worldwide_too_many">Trop d\'essais. Attends un peu et réessaie.</string>
     <string name="worldwide_unverified">Cet appareil n\'a pas pu être vérifié, ses scores ne peuvent donc pas entrer dans le classement pour l\'instant.</string>
+    <string name="worldwide_gone">Tu n\'es plus dans le classement. Choisis un pseudo pour y revenir.</string>
     <string name="worldwide_you">Toi</string>
 </resources>

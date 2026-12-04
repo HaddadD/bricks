@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Gebruik alleen letters, cijfers, spaties, _ - of .</string>
     <string name="worldwide_too_many">Te veel pogingen. Wacht even en probeer het opnieuw.</string>
     <string name="worldwide_unverified">Dit apparaat kon niet worden gecontroleerd, dus de scores ervan kunnen nu niet op het bord.</string>
+    <string name="worldwide_gone">Je staat niet meer op het scorebord. Kies een bijnaam om weer mee te doen.</string>
     <string name="worldwide_you">Jij</string>
 </resources>

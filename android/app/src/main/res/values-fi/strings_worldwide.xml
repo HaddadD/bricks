@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Käytä vain kirjaimia, numeroita, välilyöntejä, _ - tai .</string>
     <string name="worldwide_too_many">Liian monta yritystä. Odota hetki ja yritä uudelleen.</string>
     <string name="worldwide_unverified">Tätä laitetta ei voitu tarkistaa, joten sen pisteet eivät pääse listalle juuri nyt.</string>
+    <string name="worldwide_gone">Et ole enää listalla. Valitse nimimerkki, niin pääset taas mukaan.</string>
     <string name="worldwide_you">Sinä</string>
 </resources>

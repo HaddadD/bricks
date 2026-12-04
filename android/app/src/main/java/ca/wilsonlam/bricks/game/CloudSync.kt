@@ -50,6 +50,20 @@ data class CloudSave(
             )
         }
 
+        /**
+         * How to settle two cloud versions written while apart ([mine] is the server's,
+         * [theirs] the conflicting one). Null means an empty snapshot; [mineUnreadable] and
+         * [theirsUnreadable] mark a version this build can't read — a failed read, or a save
+         * from a newer build. That version is kept exactly as it is: writing the readable
+         * one over it would throw away a game this build simply doesn't understand.
+         */
+        fun resolve(mine: CloudSave?, mineUnreadable: Boolean, theirs: CloudSave?, theirsUnreadable: Boolean): Resolution {
+            if (mineUnreadable) return Resolution.KeepMine
+            if (theirsUnreadable) return Resolution.KeepTheirs
+            val resolved = if (mine == null) theirs else merge(mine, theirs)
+            return if (resolved == null) Resolution.KeepMine else Resolution.Write(resolved)
+        }
+
         fun encode(save: CloudSave): ByteArray = json.encodeToString(serializer(), save).toByteArray(Charsets.UTF_8)
 
         /** Null for an empty snapshot (just created: there's nothing saved yet) or one this build can't read. */
@@ -57,6 +71,16 @@ data class CloudSave(
             if (bytes == null || bytes.isEmpty()) return null
             return runCatching { json.decodeFromString(serializer(), bytes.toString(Charsets.UTF_8)) }.getOrNull()
         }
+    }
+
+    /** What [resolve] settles a Saved Games conflict with. */
+    sealed interface Resolution {
+        /** The server's version, unchanged. */
+        data object KeepMine : Resolution
+        /** The conflicting version, unchanged. */
+        data object KeepTheirs : Resolution
+        /** Both versions merged into a new one. */
+        data class Write(val save: CloudSave) : Resolution
     }
 }
 

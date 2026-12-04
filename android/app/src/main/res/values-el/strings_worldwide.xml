@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Μόνο γράμματα, αριθμοί, κενά, _ - ή .</string>
     <string name="worldwide_too_many">Πάρα πολλές προσπάθειες. Περίμενε λίγο και δοκίμασε ξανά.</string>
     <string name="worldwide_unverified">Δεν ήταν δυνατός ο έλεγχος αυτής της συσκευής, οπότε οι βαθμοί της δεν μπαίνουν στον πίνακα προς το παρόν.</string>
+    <string name="worldwide_gone">Δεν είσαι πια στον πίνακα. Διάλεξε ψευδώνυμο για να μπεις ξανά.</string>
     <string name="worldwide_you">Εσύ</string>
 </resources>

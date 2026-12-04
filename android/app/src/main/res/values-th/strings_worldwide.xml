@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">ใช้ได้เฉพาะตัวอักษร ตัวเลข ช่องว่าง _ - หรือ .</string>
     <string name="worldwide_too_many">ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่</string>
     <string name="worldwide_unverified">ตรวจสอบอุปกรณ์นี้ไม่ได้ คะแนนจากอุปกรณ์นี้จึงขึ้นกระดานไม่ได้ในตอนนี้</string>
+    <string name="worldwide_gone">คุณไม่ได้อยู่บนกระดานแล้ว เลือกชื่อเล่นเพื่อเข้าร่วมอีกครั้ง</string>
     <string name="worldwide_you">คุณ</string>
 </resources>

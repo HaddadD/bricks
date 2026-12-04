@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">使えるのは文字、数字、スペース、_ - . だけです。</string>
     <string name="worldwide_too_many">試行回数が多すぎます。少し待ってからもう一度どうぞ。</string>
     <string name="worldwide_unverified">このデバイスを確認できなかったため、今はスコアをボードに載せられません。</string>
+    <string name="worldwide_gone">ワールドボードへの登録がなくなりました。ニックネームを決めて、もう一度参加してください。</string>
     <string name="worldwide_you">あなた</string>
 </resources>

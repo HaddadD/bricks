@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Gunakan huruf, nombor, ruang, _ - atau . sahaja.</string>
     <string name="worldwide_too_many">Terlalu banyak cubaan. Tunggu sebentar dan cuba lagi.</string>
     <string name="worldwide_unverified">Peranti ini tidak dapat disemak, jadi skornya tidak boleh masuk papan buat masa ini.</string>
+    <string name="worldwide_gone">Anda sudah tiada dalam papan. Pilih nama samaran untuk menyertai semula.</string>
     <string name="worldwide_you">Anda</string>
 </resources>

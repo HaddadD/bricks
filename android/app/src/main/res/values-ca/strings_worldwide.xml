@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Fes servir només lletres, números, espais, _ - o .</string>
     <string name="worldwide_too_many">Massa intents. Espera una mica i torna-ho a provar.</string>
     <string name="worldwide_unverified">No s\'ha pogut verificar aquest dispositiu, així que ara les seves puntuacions no poden sortir al rànquing.</string>
+    <string name="worldwide_gone">Ja no ets al rànquing. Tria un sobrenom per tornar-hi.</string>
     <string name="worldwide_you">Tu</string>
 </resources>
