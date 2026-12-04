@@ -159,7 +159,8 @@ struct WorldwideView: View {
                 .padding(.vertical, 24)
         } else {
             LazyVStack(spacing: 4) {
-                ForEach(entries) { entry in row(entry) }
+                // By position: nicknames aren't unique, so two rows can look the same.
+                ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in row(entry) }
             }
         }
     }
