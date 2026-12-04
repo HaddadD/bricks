@@ -30,5 +30,6 @@
     <string name="worldwide_bad_characters">Use letters, numbers, spaces, _ - or . only.</string>
     <string name="worldwide_too_many">Too many tries. Wait a bit and try again.</string>
     <string name="worldwide_unverified">This device couldn\'t be checked, so its scores can\'t go on the board right now.</string>
+    <string name="worldwide_gone">You\'re no longer on the board. Pick a nickname to join again.</string>
     <string name="worldwide_you">You</string>
 </resources>

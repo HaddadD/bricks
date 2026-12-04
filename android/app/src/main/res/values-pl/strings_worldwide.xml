@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Używaj tylko liter, cyfr, spacji, _ - lub .</string>
     <string name="worldwide_too_many">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>
     <string name="worldwide_unverified">Nie udało się sprawdzić tego urządzenia, więc jego wyniki nie mogą teraz trafić na tablicę.</string>
+    <string name="worldwide_gone">Nie ma cię już na tablicy. Wybierz pseudonim, żeby dołączyć ponownie.</string>
     <string name="worldwide_you">Ty</string>
 </resources>

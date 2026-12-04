@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">글자, 숫자, 공백, _ - . 만 쓸 수 있어요.</string>
     <string name="worldwide_too_many">시도가 너무 많아요. 잠시 후 다시 시도하세요.</string>
     <string name="worldwide_unverified">이 기기를 확인할 수 없어서 지금은 점수를 점수판에 올릴 수 없어요.</string>
+    <string name="worldwide_gone">이제 점수판에 없어요. 다시 참여하려면 닉네임을 정해 주세요.</string>
     <string name="worldwide_you">나</string>
 </resources>

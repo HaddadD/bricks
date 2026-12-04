@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Brug kun bogstaver, tal, mellemrum, _ - eller .</string>
     <string name="worldwide_too_many">For mange forsøg. Vent lidt, og prøv igen.</string>
     <string name="worldwide_unverified">Denne enhed kunne ikke kontrolleres, så dens point kan ikke komme på listen lige nu.</string>
+    <string name="worldwide_gone">Du er ikke længere på listen. Vælg et kaldenavn for at være med igen.</string>
     <string name="worldwide_you">Dig</string>
 </resources>

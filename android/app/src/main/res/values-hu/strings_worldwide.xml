@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Csak betűk, számok, szóközök, _ - vagy . használható.</string>
     <string name="worldwide_too_many">Túl sok próbálkozás. Várj egy kicsit, és próbáld újra.</string>
     <string name="worldwide_unverified">Ezt az eszközt nem sikerült ellenőrizni, ezért a pontszámai most nem kerülhetnek a ranglistára.</string>
+    <string name="worldwide_gone">Már nem szerepelsz a ranglistán. Válassz becenevet, hogy újra csatlakozz.</string>
     <string name="worldwide_you">Te</string>
 </resources>

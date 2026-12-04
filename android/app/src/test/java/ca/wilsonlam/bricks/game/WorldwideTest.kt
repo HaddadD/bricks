@@ -146,8 +146,11 @@ class WorldwideTest : Checks() {
     }
 
     private object Inline : WorldwideWorker {
+        /** Every wait asked for, in milliseconds; the wait itself is skipped. */
+        val waits = ArrayList<Long>()
         override fun background(work: () -> Unit) = work()
         override fun main(action: () -> Unit) = action()
+        override fun mainAfter(delayMillis: Long, action: () -> Unit) { waits.add(delayMillis); action() }
     }
 
     private val id = "Zq3k9V0b0x2WmS8pQf1aLg"
@@ -268,6 +271,52 @@ class WorldwideTest : Checks() {
         server.replies.add(HttpReply(404, """{"error":"unknown_player"}"""))
         w.submit(game(10))
         check(!w.joined, "unknown_player: the id is forgotten")
+        check(w.notice == WorldwideNotice.GONE, "and the join screen says why it's back")
+
+        // A rename that finds the player gone says so, rather than "check your connection".
+        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Again"}"""))
+        w.join("Again") {}
+        check(w.joined && w.notice == null, "joining again clears the note")
+        server.replies.add(HttpReply(404, """{"error":"unknown_player"}"""))
+        w.rename("Renamed") { result = it }
+        check(result == NicknameResult.GONE, "a rename answered 404 is GONE, not OFFLINE ($result)")
+        check(!w.joined && w.notice == WorldwideNotice.GONE, "and the player is forgotten, with the note")
+    }
+
+    @Test
+    fun aQueueWaitsOutTooSoon() {
+        val server = FakeServer()
+        val w = client(server)
+        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Saver"}"""))
+        w.join("Saver") {}
+        // Three games played offline.
+        for (n in 1..3) w.submit(game(20 + n))
+        check(w.pendingCount == 3, "three games wait")
+
+        // Back online: the first goes, the second is too soon, then waits and goes, and so on.
+        Inline.waits.clear()
+        server.replies.addAll(listOf(
+            HttpReply(201, """{"accepted":true,"verified":true}"""),
+            HttpReply(429, """{"error":"too_soon","retryAfter":5}""", 5),
+            HttpReply(201, """{"accepted":true,"verified":true}"""),
+            HttpReply(429, """{"error":"too_soon","retryAfter":60}""", 60),
+            HttpReply(201, """{"accepted":true,"verified":true}"""),
+        ))
+        w.flush()
+        check(w.pendingCount == 0, "every waiting game goes in one go (${w.pendingCount} left)")
+        check(Inline.waits == listOf(5_000L, Worldwide.MAX_WAIT_SECONDS * 1000),
+            "waiting as asked, but never more than ${Worldwide.MAX_WAIT_SECONDS} s (${Inline.waits})")
+
+        // Too soon again and again (another device posting too): the rest waits for next time.
+        w.submit(game(30))   // offline: waits
+        Inline.waits.clear()
+        repeat(Worldwide.MAX_TOO_SOON + 1) { server.replies.add(HttpReply(429, """{"error":"too_soon"}""", 5)) }
+        server.replies.add(HttpReply(201, """{"accepted":true,"verified":true}"""))
+        w.flush()
+        check(w.pendingCount == 1 && Inline.waits.size == Worldwide.MAX_TOO_SOON,
+            "gives up after ${Worldwide.MAX_TOO_SOON} waits (${Inline.waits.size}), keeping the game")
+        w.flush()
+        check(w.pendingCount == 0, "and sends it on the next flush")
     }
 
     @Test

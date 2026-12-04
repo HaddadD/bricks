@@ -119,6 +119,16 @@ private fun Join(worldwide: Worldwide) {
             if (result != NicknameResult.OK) problem = result
         }
     }
+    if (worldwide.notice == WorldwideNotice.GONE) {
+        // Back here because the server no longer has this player (left on another
+        // device, or removed): say so, rather than just showing the join screen again.
+        Text(
+            stringResource(R.string.worldwide_gone),
+            style = rounded(13f, FontWeight.Bold, Bricks.urgent),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("worldwide-gone"),
+        )
+    }
     Text(
         stringResource(R.string.worldwide_join_body),
         style = rounded(15f, FontWeight.SemiBold, colors.inkSoft),
@@ -169,6 +179,7 @@ private fun Problem(result: NicknameResult) {
         NicknameResult.TOO_MANY -> R.string.worldwide_too_many
         NicknameResult.UNVERIFIED -> R.string.worldwide_unverified
         NicknameResult.OFFLINE -> R.string.worldwide_offline
+        NicknameResult.GONE -> R.string.worldwide_gone
     }
     Text(
         stringResource(text),

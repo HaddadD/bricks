@@ -111,4 +111,5 @@ class AndroidWorker : WorldwideWorker {
     private val main = Handler(Looper.getMainLooper())
     override fun background(work: () -> Unit) { executor.execute(work) }
     override fun main(action: () -> Unit) { main.post(action) }
+    override fun mainAfter(delayMillis: Long, action: () -> Unit) { main.postDelayed(action, delayMillis) }
 }

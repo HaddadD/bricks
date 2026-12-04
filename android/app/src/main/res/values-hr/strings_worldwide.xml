@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Koristi samo slova, brojeve, razmake, _ - ili .</string>
     <string name="worldwide_too_many">Previše pokušaja. Pričekaj malo i pokušaj ponovno.</string>
     <string name="worldwide_unverified">Ovaj uređaj nije bilo moguće provjeriti pa njegovi bodovi zasad ne mogu na ljestvicu.</string>
+    <string name="worldwide_gone">Više nisi na ljestvici. Odaberi nadimak da se ponovno pridružiš.</string>
     <string name="worldwide_you">Ti</string>
 </resources>

@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">استخدم الحروف والأرقام والمسافات و_ و- و. فقط.</string>
     <string name="worldwide_too_many">محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.</string>
     <string name="worldwide_unverified">تعذّر التحقق من هذا الجهاز، لذا لا يمكن وضع نتائجه على اللوحة الآن.</string>
+    <string name="worldwide_gone">لم تعد على اللوحة. اختر اسمًا مستعارًا لتنضم من جديد.</string>
     <string name="worldwide_you">أنت</string>
 </resources>

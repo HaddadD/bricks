@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Yalnızca harf, rakam, boşluk, _ - veya . kullan.</string>
     <string name="worldwide_too_many">Çok fazla deneme. Biraz bekleyip tekrar dene.</string>
     <string name="worldwide_unverified">Bu cihaz doğrulanamadı, bu yüzden puanları şu anda tabloya giremiyor.</string>
+    <string name="worldwide_gone">Artık tabloda değilsin. Yeniden katılmak için bir takma ad seç.</string>
     <string name="worldwide_you">Sen</string>
 </resources>

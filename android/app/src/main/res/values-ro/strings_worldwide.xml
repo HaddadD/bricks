@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Folosește doar litere, cifre, spații, _ - sau .</string>
     <string name="worldwide_too_many">Prea multe încercări. Așteaptă puțin și încearcă din nou.</string>
     <string name="worldwide_unverified">Dispozitivul nu a putut fi verificat, așa că scorurile lui nu pot intra acum în clasament.</string>
+    <string name="worldwide_gone">Nu mai ești în clasament. Alege un pseudonim ca să revii.</string>
     <string name="worldwide_you">Tu</string>
 </resources>

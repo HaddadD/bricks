@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">只能使用字母、数字、空格、_、- 或 .。</string>
     <string name="worldwide_too_many">尝试次数过多。请稍等后再试。</string>
     <string name="worldwide_unverified">无法验证这台设备，所以它的分数暂时不能上榜。</string>
+    <string name="worldwide_gone">你已不在全球榜上。选个昵称重新加入吧。</string>
     <string name="worldwide_you">你</string>
 </resources>
