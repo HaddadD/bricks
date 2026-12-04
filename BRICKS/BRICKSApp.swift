@@ -30,6 +30,7 @@ struct BRICKSApp: App {
                     if phase == .active {
                         Task { await updates.check() }
                         GameSync.shared.refresh()
+                        Task { await Worldwide.shared.sendPending() }
                     }
                     if phase == .background { progress.checkpoint() }
                 }
@@ -52,6 +53,8 @@ struct BRICKSApp: App {
         // Every device on the same iCloud account carries on the same game.
         GameSync.shared.attach(to: model)
         progress.attach(to: model)
+        // Games that end here go on the Worldwide board, if the player has joined it.
+        model.onRunEnded = { run in Worldwide.shared.record(run) }
         // The Games app's Play button: carry on, or start over if the game has ended.
         GameCenter.shared.onWantsToPlay = { [model] in if model.isGameOver { model.newGame() } }
         GameCenter.shared.signIn()

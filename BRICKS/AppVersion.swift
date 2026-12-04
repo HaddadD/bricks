@@ -12,6 +12,16 @@ enum AppVersion {
         return false
     }
 
+    /// Whether the App Store copy must be updated before play: only when the store has a
+    /// newer version that this device can actually install. A store version that needs a
+    /// newer OS than the device runs never blocks, since the player couldn't get it.
+    static func mustUpdate(installed: String, store: String,
+                           storeMinimumOS: String?, deviceOS: String) -> Bool {
+        guard isOlder(installed, than: store) else { return false }
+        if let storeMinimumOS, isOlder(deviceOS, than: storeMinimumOS) { return false }
+        return true
+    }
+
     private static func parts(_ version: String) -> [Int] {
         version.split(separator: ".").map { Int($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
     }

@@ -54,7 +54,7 @@ enum Achievement: String, CaseIterable {
     // Power-ups
     case hammer = "power.hammer", bomb = "power.bomb", shuffle = "power.shuffle"
     case rotate = "power.rotate", undo = "power.undo"
-    case toolbox = "toolbox", directHit = "direct_hit", purist = "purist"
+    case toolbox = "toolbox", purist = "purist"
     // Celebrations
     case lightShow = "light_show"
     // Every device
@@ -141,7 +141,6 @@ enum Achievement: String, CaseIterable {
         case .rotate:    return i("Twist", "Use a rotate.", "Turned your pieces around.", 5, "arrow.clockwise", "mint")
         case .undo:      return i("Second Thoughts", "Use an undo.", "Took a move back.", 5, "arrow.uturn.backward", "lilac")
         case .toolbox:   return i("Toolbox", "Use all five power-ups in one game.", "All five power-ups in one game.", 15, "wrench.and.screwdriver.fill", "apricot")
-        case .directHit: return i("Direct Hit", "Blow up 9 bricks with one bomb.", "Nine bricks, one bomb.", 10, "scope", "blush", hidden: true)
         case .purist:    return i("Purist", "Score 2,500 in a game without using a power-up.", "2,500 points, no power-ups.", 30, "hand.raised.fill", "cornflower")
 
         case .lightShow: return i("Light Show", "See every celebration colour.", "You've seen every celebration colour.", 20, "rainbow", "lilac")
@@ -196,7 +195,7 @@ enum Achievement: String, CaseIterable {
         case .iPhone, .iPad, .mac, .tv, .vision:
             return flag(s.devices.contains(String(rawValue.dropFirst("device.".count))))
         case .fullSet, .crossroads, .cleanSlate, .closeCall, .fullyStocked,
-             .toolbox, .directHit, .purist:
+             .toolbox, .purist:
             return flag(s.feats.contains(rawValue))
         }
     }
@@ -346,7 +345,6 @@ struct PlayerStats: Codable, Equatable {
             powerUpsUsed.insert(name)
             game.powerUps.insert(name)
             if game.powerUps.count >= 5 { feats.insert(Achievement.toolbox.rawValue) }
-            if name == "bomb" && bricks >= 9 { feats.insert(Achievement.directHit.rawValue) }
 
         case .celebration(let index):
             celebrations.insert(index)

@@ -21,11 +21,18 @@ change committed ──► TestFlight (always, without asking) ──► ask: Ap
 3. **Never attach a build to an App Store version, or submit one for App Review,
    without a yes for that release.** A yes for one release doesn't carry over to the
    next.
-4. **Every platform goes to the App Store together, iOS last.** The in-app update check
-   (`BRICKS/UpdateCheck.swift`) compares every platform against the iPhone listing's
-   version. If iOS goes live with a version the Mac doesn't have, Mac players are told
-   to update to something they can't download.
-5. **Keep secrets out of this public repo:** API key and issuer IDs, the `.p8`,
+4. **Every platform goes to the App Store together, iOS last.** From 1.7.2 the in-app
+   update check (`BRICKS/UpdateCheck.swift`) compares each platform with its own listing,
+   but copies up to 1.7.1 compare every platform with the iPhone listing. Until those
+   are gone, an iPhone release ahead of the Mac tells Mac players on 1.7.1 or older to
+   update to something they can't download. Release with the MANUAL release type and
+   don't release iOS from App Store Connect by hand ahead of the others.
+5. **The Mac and Android also go out on GitHub releases** (HaddadD/bricks), since
+   neither needs a store. With every Mac TestFlight build, run
+   `appstore/tools/mac-github.sh --publish` (see [GitHub releases](#github-releases-mac-and-android));
+   with every Android build, attach the GitHub-flavor APK as `android-<version>`.
+   GitHub copies update themselves; store copies only update from their store.
+6. **Keep secrets out of this public repo:** API key and issuer IDs, the `.p8`,
    profiles, and phone numbers.
 
 **What counts as an app change:** anything that changes what's built: `BRICKS/`,
@@ -102,6 +109,32 @@ If a step fails halfway, the script says which platform and step failed. Fix the
 cause and finish by hand. Don't rerun the whole script, because it would bump the build
 number again. Use `--no-bump` to upload a platform that failed, or the commands in
 [Finishing by hand](#finishing-a-testflight-build-by-hand).
+
+## GitHub releases (Mac and Android)
+
+Every platform that doesn't need an app store is also released on GitHub, and those
+copies update themselves. Store copies only ever update from their store.
+
+| | Mac | Android |
+|---|---|---|
+| Tag and file | `mac-<version>`, `BRICKS-<version>-mac.zip` | `android-<version>`, `BRICKS-<version>.apk` |
+| Built by | `appstore/tools/mac-github.sh --publish` | `android/tools/play.sh` (github flavor; see android/README.md) |
+| Signed with | Developer ID, notarized by Apple | the upload key |
+| Updates through | Sparkle, from `www.wilsonlam.ca/bricks/appcast.xml` | the GitHub releases API |
+| Missing | Game Center (Apple doesn't allow it outside the App Store) | nothing |
+
+The Mac script builds the version and build number already in the project, so run it
+right after `testflight.sh` and commit; the GitHub copy of a commit then matches its
+TestFlight build. It archives with `DIRECT` and Sparkle, signs, notarizes, staples,
+creates or updates the release, and adds the build to the feed in the website repo
+(`../wilsonlam.ca`, pushed straight to its `main` and published with its `deploy.sh` to
+the Cloudflare Worker that serves www.wilsonlam.ca). The feed's `pubDate` starts the
+same 24-hour grace as the App Store check: after that, older GitHub copies show the
+update screen, and its button installs the update in place.
+
+Like App Store copies, a GitHub copy is told to update only a day after the release, so
+a bad release can be replaced inside that day. To pull one, delete its `<item>` from
+`bricks/appcast.xml` in the website repo and push.
 
 ## 2. Ask about the App Store
 
@@ -270,5 +303,8 @@ TestFlight builds expire after 90 days.
 | "Cloud signing permission error" | Export tried automatic signing; the export plists must stay `signingStyle = manual`. |
 | A profile is `INVALID` in `asc profiles list` | A capability changed. Regenerate and install it, and put the new UUID in `appstore/export/<platform>.plist` (PUBLISHING.md, Signing). |
 | "Another build is in review" on beta review | Apple reviews one build per version at a time. Internal testers already have the new build; submit it for Friends & Family once the earlier review finishes. The script prints the command. |
+| "2 app infos match app" from `asc metadata push` or `asc validate` | One app info is live and one is editable (Apple TV's rejected 1.6 left it in `REJECTED`, which is still editable). Push with `--app-info` set to the editable one (`asc apps info list --app 6828698183`). `asc validate` has no such flag: check the age rating with `asc age-rating view --app-info-id ID` and rely on `asc review submit --dry-run`. |
+| Challenge or activity text: "cannot be modified in its current state" | A live challenge or activity version is locked. New text needs a new version (`asc game-center challenges versions create`) with its own default image, then it rides on the next iOS submission. As of 1.7 the two challenges and the activity are English only. |
+| Apple TV rejected under 4.3(a), Spam | That is 1.6 on Apple TV (2026-11-13). Apple warned that repeat submissions with the same issue can lead to account action, so Apple TV is left out of releases until the user decides how to answer it (`asc web review show --app 6828698183`). |
 | Build stuck in processing over an hour | Check `asc builds list --app 6828698183 --platform P`; an `INVALID` build has an email from Apple saying why. |
 | App Review "Information Needed" (Guideline 2.1) | Update `metadata/review-notes/<platform>.txt` and the version's notes; attach a device screen recording if asked. |

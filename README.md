@@ -142,33 +142,6 @@ The gear in the top right opens a sheet with:
   hardware (iPad, Mac).
 - **Float pieces** — see The game, above. Everywhere pieces are dragged; not Apple TV or Apple Watch, which place pieces with the remote or taps.
 - **Widget** — iPhone and iPad.
-- **Sensory enhancement** — iPhone and iPad, off by default. Something to watch in a 16:9
-  strip under the board (the board gets a little smaller to make room; on a landscape
-  iPad it sits under the power-ups), which can float in Picture in Picture and be moved,
-  resized or tucked away; while it floats, the board goes back to its usual size. It's live
-  video, so there's nothing to pause or scrub. Its
-  choices sit together under the switch:
-  - **Runner**: an original endless runner that plays itself. An autopilot reads the
-    track and jumps, slides and changes lanes; collisions are real, but a miss only
-    stumbles, so a run never ends. Two worlds: **Trail**, a winding brick causeway above
-    the clouds with corners, gaps, hurdles and arches, and **Street**, three lanes of
-    toy-town traffic with barriers, parked carts and oncoming ones (`Runner.swift`).
-  - **Oddly Satisfying**: 3D clips of kinetic sand sliced and crumbling, soap cut into
-    bars, glittering slime kneaded, grime pressure-washed off a patio, and a rusty gear
-    wire-brushed to chrome.
-  - **Impossible Satisfying**: glass fruit sliced open, keyboards of jelly, glass and
-    liquid chrome being typed on, and bars of crystal, chrome and opal eaten square by
-    square.
-
-  The shows are SceneKit scenes lit like a product studio: physically based materials,
-  reflections from a soft-box environment, soft shadows, ambient occlusion and bloom,
-  rendered off screen each frame (`Satisfying.swift`). Every frame, runner or show, is
-  drawn on a background queue into a sample-buffer layer, the one Picture in Picture
-  plays (`SensoryPlayer.swift`). Picture in Picture needs the Audio, AirPlay and Picture
-  in Picture background mode (`BRICKS/Info-iOS.plist`, iPhone and iPad only), though
-  nothing makes a sound, and the iOS Simulator doesn't offer it: there it plays under
-  the board only. Outside the app a floating show holds its last frame, since an app in
-  the background can't use the GPU; the runner, drawn on the CPU, keeps running.
 - **Sounds** — gates every call in `Sound`. Switching it on plays the clear sound, so
   you hear what you just turned on.
 - **Reset game** — asks for confirmation first.
@@ -308,13 +281,13 @@ else.
 
 BRICKS! shows up in the Games app with:
 
-- **52 achievements** worth 960 of Game Center's 1,000 points: score in a game (100 up to
+- **49 achievements** worth 920 of Game Center's 1,000 points: score in a game (100 up to
   25,000), lines ever and in one game, clearing 2–5 lines with one piece, a row and a column
   at once, an empty board, a clear from a nearly full board, clearing streaks, pieces placed,
-  every kind of piece in one game, games played, days played, gifts (including two at once
-  and holding five of everything), each power-up, all five in one game, a nine-brick bomb,
+  every kind of piece in one game, games played, days played, gifts (including holding five
+  of everything), each power-up, all five in one game,
   2,500 without power-ups, every celebration colour, and playing on each kind of device.
-  Five are hidden until earned. Progress shows as it builds (Tidy at 4% after two lines).
+  Four are hidden until earned. Progress shows as it builds (Tidy at 4% after two lines).
 - **6 leaderboards**: High Score, Today's Best and This Week (they start over daily and
   weekly), Most Lines in a Game, Biggest Move (points from one piece) and Lifetime Lines.
 - **2 challenges** players send friends from the Games app: Beat My Score and Line Showdown.
@@ -350,11 +323,11 @@ periods only.
 | `GameView.swift` | layout, drag and remote controls, menu commands |
 | `Sound.swift` | the four clips, and the synthesiser left for the milestone |
 | `SettingsView.swift` / `HowToPlayView.swift` | the gear sheet and the rules deck |
-| `Runner.swift` / `Satisfying.swift` / `SensoryPlayer.swift` | Sensory enhancement: the runner, the 3D shows, and the video they play in |
 | `WatchGameView.swift` | Apple Watch's one-screen layout and tap controls |
 | `FocusLiftStyle.swift` | the focus lift for Apple TV's remote and keyboards |
 | `Achievements.swift` / `GameCenter.swift` | Game Center's catalog and rules; signing in, reporting, its screens |
 | `UpdateCheck.swift` / `AppVersion.swift` | App Store copies must be the latest version (below) |
+| `Worldwide.swift` / `WorldwideView.swift` | The opt-in Worldwide board shared with Android: nickname, App Attest, sending finished games (server and API in `leaderboard/`) |
 | `WidgetSnapshot.swift` / `WidgetViews.swift` | what the widget shows, and how; `BRICKSWidget/` is the extension |
 | `BoardView.swift` / `TrayView.swift` / `PowerUpBar.swift` / `GameOverView.swift` | UI |
 
@@ -372,9 +345,13 @@ the store from an app, so there it says where to go). The game is saved undernea
   it. Until then players can keep going.
 - Anything that fails (offline, the lookup is down, the app isn't in the player's
   storefront) lets the player in.
-- The lookup reports one version for the whole app, so release every platform's version
-  together, or Mac, Apple TV and Vision Pro players will be told to update to a version
-  they can't get yet.
+- Each platform checks its own listing: iPhone, iPad and Apple Watch read the default
+  lookup, the Mac reads `entity=desktopSoftware`. The lookup has no listing for Apple TV
+  or Vision Pro, so they never block. (Up to 1.7.1 every platform read the iPhone
+  listing, and an iPhone release locked Mac players out a day later.)
+- A store version that needs a newer OS than the device runs (`minimumOsVersion`) never
+  blocks, since the player couldn't install it.
+- The rule itself is `AppVersion.mustUpdate`, covered by the rule tests.
 
 ### Dev affordances (DEBUG only)
 
@@ -384,8 +361,7 @@ launches without a window.
 
 `-updateRequired` shows the update screen. `-gameOver` shows the game-over card with some achievements earned, and `-gameCenterPreview` shows the Game Center buttons without signing in (`-noGameCenter`, which the UI tests use, skips Game Center entirely). `-celebrate <0-6>` seeds that board mid-celebration on the given background, for
 checking each one without playing to a milestone. `-settings` opens the settings sheet
-on launch. `-floating` lays the screen out as if Sensory enhancement were in Picture in
-Picture, which the Simulator doesn't offer. `-demo` seeds a representative board — bricks, both gift states,
+on launch. `-demo` seeds a representative board — bricks, both gift states,
 assorted power-up counts — for inspecting the UI without playing. To check the wide
 layout, rotate the iPad simulator with Device › Rotate Left (iPadOS 26 windowing refuses
 programmatic rotation, so a launch argument can't do it). `GameModel` also
@@ -395,8 +371,7 @@ exposes `testSet*` seams used by the headless rule tests:
 swiftc -D DEBUG -o /tmp/rules_test \
   BRICKS/Platform.swift BRICKS/Piece.swift BRICKS/PowerUp.swift BRICKS/Theme.swift \
   BRICKS/GameModel.swift BRICKS/DragTargeting.swift BRICKS/PlacementCursor.swift \
-  BRICKS/AppVersion.swift BRICKS/Achievements.swift BRICKS/Runner.swift \
-  BRICKS/Satisfying.swift BRICKS/Sound.swift tests/main.swift && /tmp/rules_test
+  BRICKS/AppVersion.swift BRICKS/Achievements.swift BRICKS/Sound.swift tests/main.swift && /tmp/rules_test
 ```
 
 `UITests/BRICKSUITests.swift` plays a real move on each platform with its own controls —

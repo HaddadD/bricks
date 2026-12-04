@@ -327,6 +327,52 @@ check(!m14.isGameOver && m14.score == 0, "New game starts clean")
 check(m14.count(of: .bomb) == 1, "power-ups carry over into the next game")
 check(m14.canPlaceAnywhere(bar(1)), "the new board is empty")
 
+// MARK: - The Worldwide board's record of a game
+
+print("\nWorldwide record")
+var runs: [RunRecord] = []
+let w1 = fresh()
+w1.onRunEnded = { runs.append($0) }
+// A row of five plus another five clears one line.
+w1.testSetTray([TrayPiece(shape: bar(5)), TrayPiece(shape: bar(5)), TrayPiece(shape: bar(1))])
+_ = w1.place(trayIndex: 0, atRow: 0, col: 0)
+_ = w1.place(trayIndex: 1, atRow: 0, col: 5)
+pump(0.5)
+w1.testSetPowerUp(.undo, 1)
+w1.tapPowerUp(.undo)
+pump(0.3)
+check(runs.isEmpty, "nothing is sent while the game goes on")
+// Give up for a new game: the game so far is sent, with the undone move still counted.
+w1.newGame()
+check(runs.count == 1, "a game given up part-way is sent once (got \(runs.count))")
+if let r = runs.first {
+    check(r.moves == 2, "moves count every placement, undone ones too (got \(r.moves))")
+    check(r.lines == 1, "lines count the undone clear too (got \(r.lines))")
+    check(r.durationSeconds >= 1, "play time is at least a second")
+    check(!r.gameId.isEmpty, "the game has an ID")
+}
+let firstId = runs.first?.gameId
+w1.newGame()
+check(runs.count == 1, "a new game with no moves sends nothing")
+
+// Losing sends the game once, with its final score and a fresh ID.
+let w2 = fresh()
+var lost: [RunRecord] = []
+w2.onRunEnded = { lost.append($0) }
+w2.testSetTray([TrayPiece(shape: bar(1)), nil, nil])
+_ = w2.place(trayIndex: 0, atRow: 9, col: 9)
+pump(0.3)
+for r in 0..<10 { for c in 0..<10 where !(r == 9 && c == 9) { w2.testSetCell(row: r, col: c, colorIndex: 0) } }
+w2.testSetPowerUp(.shuffle, 1)
+w2.tapPowerUp(.shuffle)
+pump(0.3)
+check(w2.isGameOver, "the board is lost")
+check(lost.count == 1, "a lost game is sent once (got \(lost.count))")
+check(lost.first?.score == w2.score && lost.first?.moves == 1, "with its score and moves")
+check(lost.first?.gameId != firstId, "each game has its own ID")
+w2.newGame()
+check(lost.count == 1, "starting again after losing doesn't send it twice")
+
 // MARK: - Dealing a playable tray
 
 print("\nDealing")
@@ -1074,7 +1120,7 @@ check(done(.fullSet), "all nine kinds of piece in one game: Full Set")
 feed([.score(2600)])
 check(done(.purist) && done(.score2500) && !done(.score5000), "2,500 without power-ups: Purist")
 feed([.usedPowerUp("bomb", bricks: 9)])
-check(done(.directHit) && done(.bomb), "nine bricks with one bomb: Direct Hit")
+check(done(.bomb), "using the bomb: Bomb")
 for p in ["hammer", "shuffle", "rotate", "undo"] { feed([.usedPowerUp(p, bricks: 1)]) }
 check(done(.toolbox), "all five power-ups in one game: Toolbox")
 feed([.giftClaimed(stock: [5, 5, 5, 5, 4])])
@@ -1120,52 +1166,16 @@ check(AppVersion.isOlder("1.9", than: "1.10"), "1.9 is older than 1.10")
 check(!AppVersion.isOlder("1.6", than: "1.6.0"), "1.6 is the same as 1.6.0")
 check(!AppVersion.isOlder("1.7", than: "1.6.9"), "1.7 is newer than 1.6.9")
 check(AppVersion.isOlder("1.6", than: "1.6.1"), "1.6 is older than 1.6.1")
-
-// MARK: - Sensory enhancement
-
-print("\nRunner")
-for style in RunnerStyle.allCases {
-    var misses = 0, distance = 0.0, stars = 0, crowded = false
-    for seed in UInt64(1)...6 {
-        let g = RunnerGame(style: style, seed: seed)
-        var frame = 0
-        // Ten minutes each, with the uneven frame times a busy device gives.
-        while g.time < 600 {
-            g.step(frame % 7 == 0 ? 1.0 / 20 : 1.0 / 30)
-            frame += 1
-            crowded = crowded || g.obstacles.count > 60 || g.coins.count > 80 || g.segments.count > 12
-        }
-        misses += g.hits
-        distance += g.s
-        stars += g.stars
-    }
-    check(misses == 0, "\(style): the autopilot clears every obstacle over an hour (\(misses) misses)")
-    check(distance > 6 * 600 * 9, "\(style): it keeps running, and speeds up (\(Int(distance)) units)")
-    check(stars > 0, "\(style): it picks up stars (\(stars))")
-    check(!crowded, "\(style): what's behind the runner is cleared away")
-}
-
-print("\nSatisfying shows")
-for kind in [SatisfyingKind.oddly, .impossible] {
-    let show = SatisfyingShow(kind: kind)
-    let size = CGSize(width: 192, height: 108)
-    let ctx = CGContext(data: nil, width: 192, height: 108, bitsPerComponent: 8, bytesPerRow: 0,
-                        space: CGColorSpaceCreateDeviceRGB(),
-                        bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!
-    var blank = 0, frames = 0
-    // Every clip, a frame a second.
-    let length = kind == .oddly ? 50.0 : 30.0
-    while show.time < length {
-        for _ in 0..<10 { show.step(0.1) }
-        show.draw(in: ctx, size: size)
-        frames += 1
-        let pixels = ctx.data!.assumingMemoryBound(to: UInt8.self)
-        var lo = 255, hi = 0
-        for i in stride(from: 0, to: 192 * 108 * 4, by: 4 * 97) { lo = min(lo, Int(pixels[i + 1])); hi = max(hi, Int(pixels[i + 1])) }
-        if hi - lo < 20 { blank += 1 }
-    }
-    check(blank <= 2, "\(kind): every clip renders a picture (\(blank) of \(frames) frames flat)")
-}
+check(AppVersion.mustUpdate(installed: "1.7", store: "1.7.1", storeMinimumOS: "13.0", deviceOS: "13.7.8"),
+      "an older copy must update when the device can run the new one")
+check(!AppVersion.mustUpdate(installed: "1.7", store: "1.7", storeMinimumOS: "13.0", deviceOS: "13.7.8"),
+      "the current version plays")
+check(!AppVersion.mustUpdate(installed: "1.7.1", store: "1.7", storeMinimumOS: nil, deviceOS: "26.0"),
+      "a copy newer than the store (store not caught up yet) plays")
+check(!AppVersion.mustUpdate(installed: "1.7", store: "1.8", storeMinimumOS: "14.0", deviceOS: "13.7.8"),
+      "a store version that needs a newer OS than the device runs never blocks")
+check(AppVersion.mustUpdate(installed: "1.7", store: "1.8", storeMinimumOS: nil, deviceOS: "13.7.8"),
+      "with no minimum OS listed, an older copy must update")
 
 print("\n\(failures.isEmpty ? "All checks passed" : "\(failures.count) FAILED: \(failures)")")
 exit(failures.isEmpty ? 0 : 1)

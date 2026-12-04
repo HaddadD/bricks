@@ -37,8 +37,9 @@ and how the app was first set up.
 
 The original `com.danielhaddad.BRICKS` bundle ID is already taken by another team, which is
 why the project now uses `ca.wilsonlam.bricks`. The support, privacy and marketing pages
-live in the `SuspectOnTheLam/wilsonlam.ca` repo under `bricks/` (GitHub Pages; the apex
-domain redirects to `www`).
+live in the `SuspectOnTheLam/wilsonlam.ca` repo under `bricks/`, published with its
+`deploy.sh` to a Cloudflare Worker (static assets) that serves `wilsonlam.ca` and
+`www.wilsonlam.ca`; a push alone publishes nothing.
 
 The project sets `DEVELOPMENT_TEAM = 76C669ZZ43` and
 `ITSAppUsesNonExemptEncryption = NO` (the app uses no encryption, so uploads skip the
@@ -73,7 +74,7 @@ Two separate logins, both stored in the macOS Keychain:
 |---|---|
 | `metadata/app-info/en-US.json` | name, subtitle, privacy policy URL, and the plain-text policy Apple TV shows (`privacyPolicyText`, required once there's a tvOS version) |
 | `metadata/version/<version>/en-US.json` | description, keywords, promo text, support and marketing URLs |
-| `metadata/privacy.json` | App Privacy declaration: **Data Not Collected** |
+| `metadata/privacy.json` | App Privacy declaration: Other User Content (the Worldwide nickname) and Gameplay Content (scores), App Functionality, not linked, no tracking. **Not applied yet**: apply with `asc web privacy plan/apply/publish` before the first App Store release with Worldwide |
 | `appstore/screenshots/iphone-6.9/` | 5 screenshots, 1320×2868 (iPhone 6.9″, scales down to every smaller iPhone) |
 | `appstore/screenshots/ipad-13/` | 5 screenshots, 2064×2752 (iPad 13″) |
 | `appstore/art/` | the generated backdrops the screenshots are built on |
@@ -161,6 +162,15 @@ well as one per localization, or App Review won't take it. TestFlight builds use
 sandbox, where everything works as soon as it's created. For the App Store, the items go
 live with the first version that includes them: in App Store Connect, add them to the
 version's Game Center section before submitting.
+
+To take an achievement out, remove it from `Achievements.swift` and both
+`metadata/gamecenter/*.json`, then archive it:
+`asc game-center achievements update --id ID --archived true`. A live achievement can't
+be deleted, and its vendor id can never be reused. Archived on 2026-11-28, both of them
+live since 1.6: `ca.wilsonlam.bricks.double_gift` (Double Delivery) and
+`ca.wilsonlam.bricks.device.watch` (On Your Wrist). Archived on 2026-11-28, while
+still in the game's code: `ca.wilsonlam.bricks.direct_hit` (Direct Hit), which can't be
+earned in practice.
 
 **iCloud (game sync):** both app IDs have the iCloud capability, and every build shares
 one key-value store, `$(TeamIdentifierPrefix)ca.wilsonlam.bricks`
@@ -257,12 +267,6 @@ no development profile to carry it. Test Game Center on a Mac through TestFlight
    `asc review attachments-upload --review-detail DETAIL_ID --file recording.mov`.
    Keep them true to the build: they name every service the app talks to.
 
-   From the version with Sensory enhancement on, the iPhone and iPad builds declare the
-   Audio, AirPlay and Picture in Picture background mode. Say why in the notes, since
-   the app makes no sound, along these lines: "Settings › Sensory enhancement (off by
-   default) plays a silent, self-playing animation under the board that can float in
-   Picture in Picture; the background mode is only for that Picture in Picture window."
-
 ## China mainland and Hong Kong
 
 BRICKS! has been on sale in both since 2026-11-03, because availability is set to every
@@ -322,6 +326,25 @@ asc profiles local install --path ~/.keys/signing/BRICKS_AppStore.mobileprovisio
 
 and put the new profile UUID in the matching `appstore/export/*.plist`. Profiles expire with
 their certificate.
+
+### Mac outside the App Store (GitHub releases)
+
+| | |
+|---|---|
+| Certificate | `PZ9V89GR82` "Developer ID Application: Wilson Lam (76C669ZZ43)", G2, expires 2027-12-31. Key in `~/.keys/signing/developer-id.key` and the login keychain |
+| Profile | "BRICKS Mac GitHub" (Developer ID), UUID `4feb8ae1-e660-4a83-abeb-1ebf46f1686f`, in `appstore/export/mac-github.plist` |
+| Entitlements | `appstore/export/mac-github.entitlements`: iCloud key-value sync, no Game Center (Developer ID profiles can't have it) |
+| Update signing | Sparkle EdDSA key, private half in the login keychain (account `bricks`); public key in `mac-github.sh` |
+| Notarization | the same App Store Connect API key as `asc`, through `xcrun notarytool` |
+
+Only the Account Holder can create a Developer ID certificate, and only on
+developer.apple.com (the API refuses). To replace it: make a key and CSR with
+`openssl req -new -newkey rsa:2048 -nodes`, upload the CSR under Certificates → + →
+Developer ID Application, import the certificate with its key (a `-legacy` PKCS#12;
+macOS can't read OpenSSL 3's default), then
+`asc profiles create --profile-type MAC_APP_DIRECT --bundle ARK93CR9HR --certificate <id>`
+and put the new profile's UUID in `appstore/export/mac-github.plist`. Losing the Sparkle
+key means existing GitHub copies can't verify updates any more, so back up the keychain item.
 
 ## TestFlight builds and App Store releases
 

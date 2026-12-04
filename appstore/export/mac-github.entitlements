@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The Mac copy from GitHub releases. Apple only gives Game Center to App Store
+	     copies, so it isn't here; iCloud sync is. Sandbox and network access come from the
+	     target's build settings, and mac-github.sh adds Sparkle's installer lookups. -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)ca.wilsonlam.bricks</string>
+</dict>
+</plist>

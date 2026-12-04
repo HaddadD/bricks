@@ -1,10 +1,23 @@
 import SwiftUI
 import StoreKit
+#if os(macOS) && DIRECT
+import Sparkle
+#endif
 
 /// Copies downloaded from the App Store must be the latest version: when the store has a
 /// newer one, `UpdateRequiredView` covers the game until the player updates. TestFlight,
 /// Xcode and DEBUG builds never check. Anything that goes wrong (offline, a failed lookup)
 /// lets the player in, so a store hiccup can't lock anyone out.
+///
+/// Each platform compares against its own App Store listing, so an iPhone release never
+/// locks out a Mac that can't get it yet. The public lookup has one listing for iPhone,
+/// iPad and Apple Watch and one for the Mac (`entity=desktopSoftware`); it has none for
+/// Apple TV or Vision Pro, so those never block. A version that needs a newer OS than the
+/// device runs never blocks either.
+///
+/// The Mac copy from GitHub releases (built with `DIRECT` by appstore/tools/mac-github.sh)
+/// has no App Store listing: it reads the Sparkle feed on wilsonlam.ca instead, with the same
+/// day of grace, and its Update button downloads and installs the new version in place.
 @MainActor
 final class UpdateCheck: ObservableObject {
     /// The App Store's version, once the installed one is found to be behind it.
@@ -17,6 +30,23 @@ final class UpdateCheck: ObservableObject {
     /// everywhere.
     private static let grace: TimeInterval = 24 * 60 * 60
 
+    /// Which listing this platform reads, or nil where the lookup can't tell (Apple TV,
+    /// Vision Pro), which turns the check off.
+    private static var listing: [URLQueryItem]? {
+        #if os(macOS)
+        return [URLQueryItem(name: "entity", value: "desktopSoftware")]
+        #elseif os(iOS) || os(watchOS)
+        return []
+        #else
+        return nil
+        #endif
+    }
+
+    private static var deviceOS: String {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+    }
+
     /// Runs on launch and whenever the app comes back to the foreground, at most hourly.
     func check() async {
         #if DEBUG
@@ -27,13 +57,24 @@ final class UpdateCheck: ObservableObject {
         if let lastCheck, Date().timeIntervalSince(lastCheck) < 60 * 60 { return }
         lastCheck = Date()
 
-        guard await Self.isFromAppStore(),
+        #if os(macOS) && DIRECT
+        guard let update = await DirectUpdater.shared.newestUpdate(),
+              update.minimumOperatingSystemVersionIsOK,
+              let released = update.date,
+              Date().timeIntervalSince(released) > Self.grace
+        else { return }
+        requiredVersion = update.displayVersionString
+        #else
+        guard let listing = Self.listing,
+              await Self.isFromAppStore(),
               let installed = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
-              let store = await Self.storeVersion(),
+              let store = await Self.storeVersion(listing: listing),
               Date().timeIntervalSince(store.released) > Self.grace,
-              AppVersion.isOlder(installed, than: store.version)
+              AppVersion.mustUpdate(installed: installed, store: store.version,
+                                    storeMinimumOS: store.minimumOS, deviceOS: Self.deviceOS)
         else { return }
         requiredVersion = store.version
+        #endif
         #endif
     }
 
@@ -49,14 +90,17 @@ final class UpdateCheck: ObservableObject {
         struct Entry: Decodable {
             let version: String
             let currentVersionReleaseDate: String?
+            let minimumOsVersion: String?
         }
         let results: [Entry]
     }
 
-    /// The live App Store version and when it was released, from the public lookup API.
-    private static func storeVersion() async -> (version: String, released: Date)? {
+    /// This platform's live App Store version, when it was released and the OS it needs,
+    /// from the public lookup API.
+    private static func storeVersion(listing: [URLQueryItem]) async
+        -> (version: String, released: Date, minimumOS: String?)? {
         var url = URLComponents(string: "https://itunes.apple.com/lookup")!
-        url.queryItems = [URLQueryItem(name: "id", value: appID)]
+        url.queryItems = [URLQueryItem(name: "id", value: appID)] + listing
         if let region = Locale.current.region?.identifier {
             url.queryItems?.append(URLQueryItem(name: "country", value: region))
         }
@@ -66,7 +110,7 @@ final class UpdateCheck: ObservableObject {
               let entry = (try? JSONDecoder().decode(Lookup.self, from: data))?.results.first,
               let released = entry.currentVersionReleaseDate.flatMap(ISO8601DateFormatter().date(from:))
         else { return nil }
-        return (entry.version, released)
+        return (entry.version, released, entry.minimumOsVersion)
     }
 }
 
@@ -95,7 +139,11 @@ struct UpdateRequiredView: View {
 
             if let url = Self.storeURL {
                 Button {
+                    #if os(macOS) && DIRECT
+                    DirectUpdater.shared.install()
+                    #else
                     openURL(url)
+                    #endif
                 } label: {
                     Text("Update")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -122,7 +170,9 @@ struct UpdateRequiredView: View {
     /// The app's App Store page. Apple TV and Apple Watch can't open the store from an
     /// app, so there the screen just says where to go.
     private static let storeURL: URL? = {
-        #if os(macOS)
+        #if os(macOS) && DIRECT
+        return URL(string: "https://github.com/HaddadD/bricks/releases")
+        #elseif os(macOS)
         return URL(string: "macappstore://apps.apple.com/app/id\(UpdateCheck.appID)")
         #elseif os(iOS) || os(visionOS)
         return URL(string: "itms-apps://apps.apple.com/app/id\(UpdateCheck.appID)")
@@ -131,3 +181,44 @@ struct UpdateRequiredView: View {
         #endif
     }()
 }
+
+#if os(macOS) && DIRECT
+/// Sparkle, for the Mac copy from GitHub releases. It checks the feed (SUFeedURL in the
+/// Info.plist that mac-github.sh writes) once a day on its own and offers each update; the
+/// app also asks it directly so a required update can cover the game.
+final class DirectUpdater: NSObject, SPUUpdaterDelegate {
+    static let shared = DirectUpdater()
+
+    private lazy var controller = SPUStandardUpdaterController(
+        startingUpdater: true, updaterDelegate: self, userDriverDelegate: nil)
+    private var waiting: CheckedContinuation<SUAppcastItem?, Never>?
+
+    /// The newest version in the feed when it's newer than this copy, without showing any
+    /// window. Nil when there's none or the check fails.
+    @MainActor
+    func newestUpdate() async -> SUAppcastItem? {
+        guard waiting == nil, controller.updater.canCheckForUpdates else { return nil }
+        return await withCheckedContinuation { continuation in
+            waiting = continuation
+            controller.updater.checkForUpdateInformation()
+        }
+    }
+
+    /// Sparkle's own window: download, verify, replace the app and relaunch it.
+    @MainActor
+    func install() {
+        controller.checkForUpdates(nil)
+    }
+
+    private func finish(_ item: SUAppcastItem?) {
+        waiting?.resume(returning: item)
+        waiting = nil
+    }
+
+    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) { finish(item) }
+    func updaterDidNotFindUpdate(_ updater: SPUUpdater) { finish(nil) }
+    func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
+        finish(nil)
+    }
+}
+#endif
