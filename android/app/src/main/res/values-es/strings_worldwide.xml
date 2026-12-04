@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Usa solo letras, números, espacios, _ - o .</string>
     <string name="worldwide_too_many">Demasiados intentos. Espera un poco y vuelve a intentarlo.</string>
     <string name="worldwide_unverified">No se pudo verificar este dispositivo, así que ahora sus puntuaciones no pueden entrar en el ranking.</string>
+    <string name="worldwide_gone">Ya no estás en el ranking. Elige un apodo para volver a unirte.</string>
     <string name="worldwide_you">Tú</string>
 </resources>

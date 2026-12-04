@@ -70,7 +70,7 @@ All bodies are JSON (`Content-Type: application/json`), at most 32 KB. Errors lo
 | 401 | `invalid_proof`, `unknown_key`, `invalid_attestation` | a proof that doesn't verify; `unknown_key` means attest the device again |
 | 403 | `attestation_required` | the platform requires a proof and none counted (`reason` may say why) |
 | 404 | `unknown_player`, `unknown_board`, `not_found` | `unknown_player`: register again |
-| 409 | `duplicate_game`, `key_exists`, `too_many_keys` | |
+| 409 | `duplicate_game`, `key_exists` | |
 | 422 | `invalid_nickname` (`reason`: `length`, `characters`, `blocked`), `implausible` (`reason` says which bound) | |
 | 429 | `too_soon`, `rate_limited` | body and `Retry-After` header give `retryAfter` seconds |
 
@@ -175,7 +175,8 @@ Apple App Attestation Root CA, the nonce extension (`1.2.840.113635.100.8.2`) =
 SHA256(authData ‖ SHA256(challenge)), SHA256(public key) = keyId = credential ID,
 rpIdHash = SHA256 of an App ID in `APPLE_APP_ID` (`76C669ZZ43.ca.wilsonlam.bricks`, or
 `76C669ZZ43.ca.wilsonlam.bricks.watchkitapp` for the Watch app), counter 0, and aaguid `appattest`
-(`appattestdevelop` only with `ALLOW_DEV_ATTESTATION=1`). Up to 20 keys per player.
+(`appattestdevelop` only with `ALLOW_DEV_ATTESTATION=1`). Up to 20 keys per player: registering one more
+drops the key used longest ago, so a player is never locked out.
 
 ### `POST /v1/scores` (signed)
 
@@ -221,8 +222,9 @@ Query: `count` 0–25 (default 5) entries either side, plus `verified` and `week
 
 `me` is null (and `entries` empty) when the player has no score on that board.
 
-Public reads are cached for 30 seconds (Cache API; the weekly key turns over at Monday
-00:00 UTC) and send `Access-Control-Allow-Origin: *`. Other methods have no CORS headers.
+Board pages are cached for 30 seconds (Cache API; the weekly key turns over at Monday
+00:00 UTC); `around` is personal and sent with `no-store`. Public reads
+send `Access-Control-Allow-Origin: *`; other methods have no CORS headers.
 Note: Cloudflare documents that Cache API operations have no effect on `*.workers.dev`
 hostnames, so this caching should only take effect once the Worker is on a custom domain
 (the `x-cache: HIT|MISS` header shows which); on workers.dev every read goes to D1, which
@@ -235,6 +237,9 @@ is fine at this scale.
 | points per move (sustained) | ≤ 36 | ≤ 24 (`UNVERIFIED_MAX_POINTS_PER_MOVE`) |
 | seconds per move | ≥ 0.25 | ≥ 0.5 (`UNVERIFIED_MIN_SECONDS_PER_MOVE`) |
 | submissions per player | 1 per 5 s | 1 per 30 s (`UNVERIFIED_SUBMIT_INTERVAL_SECONDS`) |
+
+A game turned away for its proof (401/403) or as a duplicate (409) doesn't count toward
+that interval. Clients sending a queue wait the 429's `retryAfter` and carry on.
 
 Both: `lines ≤ 6 × moves`; `endedAt` no more than 2 minutes in the future or 7 days in the
 past; each `gameId` once. Per IP per hour (`LIMIT_IP_<BUCKET>_PER_HOUR`): 10

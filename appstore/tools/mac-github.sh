@@ -209,7 +209,10 @@ tail = "  </channel>\n</rss>\n"
 items = []
 if os.path.exists(path):
     items = re.findall(r"    <item>.*?</item>\n", open(path).read(), re.S)
-items = [i for i in items if f"<sparkle:version>{build}</sparkle:version>" not in i]
+# The release keeps one zip per version (replaced with --clobber), so an earlier build of
+# this version would now point at the new zip with the old signature: drop it too.
+items = [i for i in items if f"<sparkle:version>{build}</sparkle:version>" not in i
+         and f"<sparkle:shortVersionString>{version}</sparkle:shortVersionString>" not in i]
 item = f"""    <item>
       <title>Version {version}</title>
       <pubDate>{email.utils.formatdate(usegmt=True)}</pubDate>

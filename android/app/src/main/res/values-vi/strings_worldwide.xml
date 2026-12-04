@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Chỉ dùng chữ cái, số, khoảng trắng, _ - hoặc .</string>
     <string name="worldwide_too_many">Thử quá nhiều lần. Đợi một chút rồi thử lại.</string>
     <string name="worldwide_unverified">Không kiểm tra được thiết bị này nên điểm của nó chưa thể lên bảng lúc này.</string>
+    <string name="worldwide_gone">Bạn không còn trên bảng nữa. Hãy chọn biệt danh để tham gia lại.</string>
     <string name="worldwide_you">Bạn</string>
 </resources>

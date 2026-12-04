@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Bruk bare bokstaver, tall, mellomrom, _ - eller .</string>
     <string name="worldwide_too_many">For mange forsøk. Vent litt og prøv igjen.</string>
     <string name="worldwide_unverified">Denne enheten kunne ikke sjekkes, så poengene fra den kan ikke komme på listen nå.</string>
+    <string name="worldwide_gone">Du er ikke lenger på listen. Velg et kallenavn for å bli med igjen.</string>
     <string name="worldwide_you">Deg</string>
 </resources>

@@ -102,6 +102,21 @@ describe("App Attest registration", () => {
     const r = await h.call("POST", "/v1/attest/apple", { playerId: id, keyId: d2.keyId, challenge: ch.challenge, attestationObject: again });
     expect(r.status).toBe(409);
   });
+
+  it("makes room for a new key by dropping the one used longest ago", async () => {
+    const h = await harness({ LIMIT_IP_ATTEST_PER_HOUR: "100" });
+    const id = await h.register();
+    const first = await h.appleDevice(id);
+    for (let i = 1; i < 20; i++) {
+      h.now += SEC;
+      await h.appleDevice(id);
+    }
+    h.now += SEC;
+    const latest = await h.appleDevice(id);
+    expect(await count("SELECT COUNT(*) AS n FROM attest_keys WHERE player_id = ?", id)).toBe(20);
+    expect(await count("SELECT COUNT(*) AS n FROM attest_keys WHERE key_id = ?", first.keyId)).toBe(0);
+    expect((await h.submitApple(latest, h.game(id))).status).toBe(201);
+  });
 });
 
 describe("score submission", () => {
@@ -295,6 +310,24 @@ describe("score submission", () => {
     expect((await h.call("POST", "/v1/scores", h.game(id, { platform: "macos" }))).status).toBe(201);
   });
 
+  it("doesn't hold a rejected or duplicate game against the next one", async () => {
+    const h = await harness();
+    const id = await h.register();
+    const device = await h.appleDevice(id);
+    const game = h.game(id);
+    const { signedBytes } = await import("../src/canonical");
+    const assertion = await device.assert(signedBytes(game));
+    const forged = { ...game, score: 4000, proof: { kind: "appattest", keyId: device.keyId, assertion } };
+    expect((await h.call("POST", "/v1/scores", forged)).status).toBe(401);
+    expect((await h.submitApple(device, game)).status).toBe(201);
+    h.now += 6 * SEC;
+    expect((await h.submitApple(device, game)).status).toBe(409);
+    expect((await h.submitApple(device, h.game(id))).status).toBe(201);
+    h.now += SEC;
+    const soon = await h.submitApple(device, h.game(id));
+    expect(soon).toMatchObject({ status: 429, body: { error: "too_soon", retryAfter: 4 } });
+  });
+
   it("limits submissions per IP per hour", async () => {
     const h = await harness({ LIMIT_IP_SCORES_PER_HOUR: "2" });
     const ids = [await h.register(), await h.register(), await h.register()];
@@ -360,6 +393,17 @@ describe("boards", () => {
     expect(top.body.entries.map((e: any) => e.rank)).toEqual([1, 2, 3]);
     const none = await h.call("GET", `/v1/boards/weekly/around/AAAAAAAAAAAAAAAAAAAAAA`);
     expect(none.body).toMatchObject({ me: null, entries: [] });
+  });
+
+  it("never caches a player's own position", async () => {
+    const h = await harness();
+    const a = await h.register("Alice");
+    const first = await h.request("GET", `/v1/boards/alltime/around/${a}?count=0`);
+    expect(first.headers.get("cache-control")).toBe("no-store");
+    expect((await first.json<any>()).me).toBeNull();
+    await submit(h, a, 999);
+    const second = await h.call("GET", `/v1/boards/alltime/around/${a}?count=0`);
+    expect(second.body.me).toMatchObject({ rank: 1, score: 999 });
   });
 
   it("starts a new weekly board on Monday 00:00 UTC and keeps the all-time one", async () => {
@@ -544,6 +588,13 @@ describe("admin", () => {
     expect((await h.admin("DELETE", "/v1/admin/blocklist/grumble")).body.removed).toBe(true);
     expect((await h.call("POST", "/v1/players", { nickname: "GRUMBLE.99" })).status).toBe(201);
     expect((await DB().prepare("SELECT nickname FROM players WHERE id = ?").bind(b).first())!.nickname).toBe("Nice Person");
+  });
+
+  it("removes a word containing % and answers 400 to a malformed path", async () => {
+    const h = await harness();
+    await h.admin("POST", "/v1/admin/blocklist", { word: "100%" });
+    expect((await h.admin("DELETE", "/v1/admin/blocklist/100%25")).body).toMatchObject({ word: "100%", removed: true });
+    expect((await h.admin("DELETE", "/v1/admin/blocklist/%E0%A4%A")).status).toBe(400);
   });
 
   it("deletes a player", async () => {
