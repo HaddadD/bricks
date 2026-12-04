@@ -134,6 +134,41 @@ class UpdateTest : Checks() {
     }
 
     @Test
+    fun anOlderReleasePastItsGrace() {
+        val feed = ReleaseFeed {
+            list(release("android-1.2", published = "2026-12-05T11:00:00Z"), release("android-1.1", published = "2026-12-01T00:00:00Z"))
+        }
+        val required = GitHubUpdateCheck(feed, "1.0", { now }).requiredRelease()
+        check(required?.version == "1.2",
+            "1.1 is past its day while 1.2 is an hour old: 1.0 must update, straight to the newest (${required?.version})")
+        check(GitHubUpdateCheck(feed, "1.1", { now }).requiredRelease() == null, "1.1 waits out 1.2's day")
+    }
+
+    @Test
+    fun pagesPastOtherPlatforms() {
+        val mac = (1..GitHubReleases.PER_PAGE).map { release("mac-1.$it") }
+        val pages = mapOf(
+            1 to list(*mac.toTypedArray()),
+            2 to list(release("mac-0.9"), release("android-1.1", published = "2026-12-01T00:00:00Z")),
+        )
+        val asked = ArrayList<Int>()
+        val feed = ReleaseFeed { page -> asked.add(page); pages[page] ?: "[]" }
+        check(GitHubUpdateCheck(feed, "1.0", { now }).requiredRelease()?.tag == "android-1.1",
+            "an Android release behind a full page of Mac releases is still found")
+        check(asked == listOf(1, 2), "reading stops at the page that has it ($asked)")
+
+        asked.clear()
+        val endless = ReleaseFeed { page -> asked.add(page); list(*mac.toTypedArray()) }
+        check(GitHubUpdateCheck(endless, "1.0", { now }).requiredRelease() == null, "no Android release at all lets the player in")
+        check(asked.size == GitHubReleases.MAX_PAGES, "after reading at most ${GitHubReleases.MAX_PAGES} pages (${asked.size})")
+
+        asked.clear()
+        val short = ReleaseFeed { page -> asked.add(page); list(release("mac-1.8")) }
+        GitHubUpdateCheck(short, "1.0", { now }).requiredRelease()
+        check(asked == listOf(1), "a short page is the last one ($asked)")
+    }
+
+    @Test
     fun playRule() {
         val p = UpdateRules
         check(!p.playForcesUpdate(available = true, immediateAllowed = true, stalenessDays = null, priority = 0), "Play just learned of it: not yet")
