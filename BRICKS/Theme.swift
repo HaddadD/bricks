@@ -111,8 +111,16 @@ enum Theme {
         Color(hex: 0x59A670)
     ]
 
-    static let backgroundTop = Color.adaptive(0xFDF7F2, 0x241F2E)
-    static let backgroundBottom = Color.adaptive(0xF0E8F4, 0x191622)
+    /// The screen behind everything. Christmas warms the head to blush and cools the foot
+    /// to pine, kept faint: the board, the tray and the power-up chips all sit on this and
+    /// have to stay readable, so it's a wash rather than a colour.
+    static var backgroundTop: Color {
+        festive ? Color.adaptive(0xFCF1EF, 0x2B1D22) : Color.adaptive(0xFDF7F2, 0x241F2E)
+    }
+
+    static var backgroundBottom: Color {
+        festive ? Color.adaptive(0xE6F0E7, 0x15201A) : Color.adaptive(0xF0E8F4, 0x191622)
+    }
 
     /// Backgrounds shown for 200 points after each 1000-point milestone.
     /// One is picked at random each time, never the same one twice running.
@@ -149,6 +157,14 @@ enum Theme {
 
     static let gift = Color.adaptive(0xFF7FA6, 0xFF8FB2)
     static let giftGlow = Color.adaptive(0xFFD4E2, 0x5A2F42)
+
+    /// The gift square's own two colours, which Christmas moves to holly on pine while
+    /// `gift` itself stays put — that one is the app's accent, worn by the combo pill, the
+    /// banners, the How-to-play dots and the power-up badges, and dragging all of those
+    /// into the theme would dress the whole app rather than the board.
+    static var giftMark: Color { festive ? Color.adaptive(0xC9565F, 0xEE7E86) : gift }
+
+    static var giftMarkGlow: Color { festive ? Color.adaptive(0xDCEDDD, 0x263A2C) : giftGlow }
 
     /// Outline of the cells being aimed at by remote or by tap; red when the piece won't fit.
     static let aim = Color.adaptive(0x5C5059, 0xF2EDF5)
@@ -198,7 +214,12 @@ enum Theme {
     /// Whether the Christmas theme is on. On by default, and `Settings` keeps it in step
     /// with the player's choice — a static, like `Haptics.enabled` and `Sound.enabled`,
     /// so `GameModel` can read it without owning a reference to `Settings`.
-    static var festive = true
+    ///
+    /// It starts from the App Group rather than from `true` for the widget's sake: the
+    /// extension draws the same background and gift marks but never builds a `Settings`,
+    /// so the shared value is the only thing it has to go on. In the app this is
+    /// overwritten at launch by `Settings.init`, which reads the same place.
+    static var festive = WidgetSnapshot.isFestive
 
     /// Holly and pine, alternating on `row + col` so the board reads as candy-cane
     /// diagonals — the same banding trick as `rainbowIndex`, with two colours instead
@@ -267,14 +288,14 @@ struct GiftMark: View {
         ZStack {
             if !onBrick {
                 Circle()
-                    .fill(urgent ? Color(hex: 0xFFD0D0) : Theme.giftGlow)
+                    .fill(urgent ? Color(hex: 0xFFD0D0) : Theme.giftMarkGlow)
                     .frame(width: size * 0.95, height: size * 0.95)
             }
 
             Image(systemName: "gift.fill")
                 .font(.system(size: size * (onBrick ? 0.44 : 0.5), weight: .bold))
-                .foregroundColor(onBrick ? .white : (urgent ? Color(hex: 0xE8555F) : Theme.gift))
-                .shadow(color: onBrick ? Theme.gift.opacity(0.9) : .clear, radius: size * 0.1)
+                .foregroundColor(onBrick ? .white : (urgent ? Color(hex: 0xE8555F) : Theme.giftMark))
+                .shadow(color: onBrick ? Theme.giftMark.opacity(0.9) : .clear, radius: size * 0.1)
                 .offset(y: -size * 0.09)
 
             Text("\(movesLeft)")
@@ -282,7 +303,7 @@ struct GiftMark: View {
                 .foregroundColor(.white)
                 .padding(.horizontal, size * 0.09)
                 .background(
-                    Capsule().fill(urgent ? Color(hex: 0xE8555F) : Theme.gift)
+                    Capsule().fill(urgent ? Color(hex: 0xE8555F) : Theme.giftMark)
                 )
                 .offset(y: size * 0.28)
         }

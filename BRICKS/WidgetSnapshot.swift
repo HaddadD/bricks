@@ -16,6 +16,7 @@ struct WidgetSnapshot: Codable, Equatable {
     static let appGroup = "group.ca.wilsonlam.bricks"
     private static let snapshotKey = "bricks.widgetSnapshot"
     private static let enabledKey = "bricks.widgetEnabled"
+    private static let festiveKey = "bricks.festive"
     /// Matches the widget's `kind`, so the app can ask for it to be redrawn.
     static let widgetKind = "BricksBoard"
 
@@ -28,6 +29,20 @@ struct WidgetSnapshot: Codable, Equatable {
             shared?.set(newValue, forKey: enabledKey)
             // Switching off takes back what was shared, not just future moves.
             if !newValue { shared?.removeObject(forKey: snapshotKey) }
+            reloadWidget()
+        }
+    }
+
+    /// The Christmas theme, on unless the player has switched it off.
+    ///
+    /// It lives here rather than in `UserDefaults.standard` because the widget draws the
+    /// same background and the same gift marks as the app, and the extension is a separate
+    /// process that never builds a `Settings` — the App Group is the only place both can
+    /// read. Setting it redraws the widget, so the Home Screen follows the choice at once.
+    static var isFestive: Bool {
+        get { shared?.object(forKey: festiveKey) as? Bool ?? true }
+        set {
+            shared?.set(newValue, forKey: festiveKey)
             reloadWidget()
         }
     }

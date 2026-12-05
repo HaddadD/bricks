@@ -12,15 +12,16 @@ final class Settings: ObservableObject {
         static let sensoryMode = "bricks.sensoryMode"
         static let runnerStyle = "bricks.runnerStyle"
         static let sounds = "bricks.sounds"
-        static let festive = "bricks.festive"
     }
 
-    /// The Christmas theme: every repaint dresses the board in red and green instead of
-    /// a rainbow or a single colour. On by default; switching it off puts the pastels
-    /// back. Mirrored into `Theme.festive`, which is what the board actually reads.
+    /// The Christmas theme: every repaint dresses the board in red and green instead of a
+    /// rainbow or a single colour, and the background and gift marks follow. On by
+    /// default; switching it off puts the pastels back. Stored in the App Group, like the
+    /// widget's own setting, so the widget can draw in the same colours, and mirrored into
+    /// `Theme.festive`, which is what the board and every view actually read.
     @Published var festive: Bool {
         didSet {
-            UserDefaults.standard.set(festive, forKey: Key.festive)
+            WidgetSnapshot.isFestive = festive
             Theme.festive = festive
         }
     }
@@ -91,8 +92,7 @@ final class Settings: ObservableObject {
         runnerStyle = defaults.string(forKey: Key.runnerStyle).flatMap(RunnerStyle.init) ?? .trail
         #endif
         sounds = defaults.object(forKey: Key.sounds) as? Bool ?? true
-        // Christmas is the default, so read the stored value only once one exists.
-        festive = defaults.object(forKey: Key.festive) as? Bool ?? true
+        festive = WidgetSnapshot.isFestive
         Haptics.enabled = vibrations
         Sound.enabled = sounds
         Theme.festive = festive
