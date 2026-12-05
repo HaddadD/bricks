@@ -12,6 +12,17 @@ final class Settings: ObservableObject {
         static let sensoryMode = "bricks.sensoryMode"
         static let runnerStyle = "bricks.runnerStyle"
         static let sounds = "bricks.sounds"
+        static let festive = "bricks.festive"
+    }
+
+    /// The Christmas theme: every repaint dresses the board in red and green instead of
+    /// a rainbow or a single colour. On by default; switching it off puts the pastels
+    /// back. Mirrored into `Theme.festive`, which is what the board actually reads.
+    @Published var festive: Bool {
+        didSet {
+            UserDefaults.standard.set(festive, forKey: Key.festive)
+            Theme.festive = festive
+        }
     }
 
     @Published var isDark: Bool {
@@ -80,8 +91,11 @@ final class Settings: ObservableObject {
         runnerStyle = defaults.string(forKey: Key.runnerStyle).flatMap(RunnerStyle.init) ?? .trail
         #endif
         sounds = defaults.object(forKey: Key.sounds) as? Bool ?? true
+        // Christmas is the default, so read the stored value only once one exists.
+        festive = defaults.object(forKey: Key.festive) as? Bool ?? true
         Haptics.enabled = vibrations
         Sound.enabled = sounds
+        Theme.festive = festive
     }
 
     var colorScheme: ColorScheme { isDark ? .dark : .light }

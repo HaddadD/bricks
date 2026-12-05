@@ -46,6 +46,8 @@ struct SettingsView: View {
                     // How to play leads, so it is the one row that never needs a
                     // divider above it; everything below carries its own.
                     howToPlayRow
+                    divider
+                    christmasRow
                     if Platform.supportsAppearanceChoice {
                         divider
                         themeRow
@@ -156,6 +158,32 @@ struct SettingsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    private var christmasRow: some View {
+        HStack(spacing: 12) {
+            icon("snowflake", tint: Theme.block(Theme.yearRoundCount))
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Christmas theme")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(Theme.ink)
+                Text(settings.festive ? "On" : "Off")
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(Theme.inkSoft)
+            }
+
+            Spacer()
+
+            Toggle("Christmas theme", isOn: $settings.festive)
+                .labelsHidden()
+                #if os(macOS)
+                .toggleStyle(.switch)
+                #endif
+                .tint(Theme.block(Theme.yearRoundCount + 1))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
     }
 
     private var themeRow: some View {

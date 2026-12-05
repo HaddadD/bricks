@@ -264,6 +264,7 @@ private struct WatchSettingsView: View {
     var body: some View {
         List {
             Toggle("Vibrations", isOn: $settings.vibrations)
+            Toggle("Christmas theme", isOn: $settings.festive)
             Button("Reset game", role: .destructive) { confirmingReset = true }
             Text(GameView.versionLabel)
                 .font(.footnote)

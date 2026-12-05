@@ -88,7 +88,12 @@ enum Theme {
         Color(hex: 0x8FDDE7), // aqua
         Color(hex: 0xA6BDF7), // cornflower
         Color(hex: 0xC8AEF0), // lilac
-        Color(hex: 0x7FCDCD)  // teal
+        Color(hex: 0x7FCDCD), // teal
+        // Festive pair, from `yearRoundCount` on. Deeper than the pastels above so they
+        // read as red and green rather than blush and mint, but the same soft family.
+        // No piece is ever dealt in these: only a Christmas repaint puts them on the board.
+        Color(hex: 0xEE7E86), // holly
+        Color(hex: 0x72C089)  // pine
     ]
 
     /// Slightly deeper version of each block colour, used for the bottom bevel.
@@ -101,7 +106,9 @@ enum Theme {
         Color(hex: 0x74C2CC),
         Color(hex: 0x8BA2DC),
         Color(hex: 0xAD93D5),
-        Color(hex: 0x63B0B0)
+        Color(hex: 0x63B0B0),
+        Color(hex: 0xD4656E),
+        Color(hex: 0x59A670)
     ]
 
     static let backgroundTop = Color.adaptive(0xFDF7F2, 0x241F2E)
@@ -177,9 +184,32 @@ enum Theme {
 
     /// A block colour for the whole board to take over after a multi-line clear.
     /// `avoiding` is the colour it is already wearing, so the change always shows.
+    /// Drawn from the year-round nine, never the festive pair.
     static func randomBlock(avoiding current: Int?) -> Int {
-        blocks.indices.filter { $0 != current }.randomElement() ?? 0
+        (0..<yearRoundCount).filter { $0 != current }.randomElement() ?? 0
     }
+
+    // MARK: - Christmas
+
+    /// How many of `blocks` are the year-round palette. Pieces are dealt from these and
+    /// a classic repaint picks from these; the festive colours sit after them.
+    static let yearRoundCount = 9
+
+    /// Whether the Christmas theme is on. On by default, and `Settings` keeps it in step
+    /// with the player's choice — a static, like `Haptics.enabled` and `Sound.enabled`,
+    /// so `GameModel` can read it without owning a reference to `Settings`.
+    static var festive = true
+
+    /// Holly and pine, alternating on `row + col` so the board reads as candy-cane
+    /// diagonals — the same banding trick as `rainbowIndex`, with two colours instead
+    /// of nine.
+    static func festiveIndex(row: Int, col: Int) -> Int {
+        yearRoundCount + (row + col) % 2
+    }
+
+    /// True for a colour only a Christmas repaint produces. Switching the theme off uses
+    /// this to find the bricks that have to change back.
+    static func isFestive(_ index: Int) -> Bool { index >= yearRoundCount }
 
     static func block(_ index: Int) -> Color { blocks[index % blocks.count] }
     static func shade(_ index: Int) -> Color { blockShades[index % blockShades.count] }

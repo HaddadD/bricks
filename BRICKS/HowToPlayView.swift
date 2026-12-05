@@ -19,7 +19,10 @@ struct HowToPlayView: View {
         var powers: [PowerUp] = []
     }
 
-    private static let rules: [Rule] = [
+    /// Computed, not stored, for the Combos card: what a repaint looks like depends on
+    /// the Christmas theme, and the deck is opened from the settings sheet the toggle
+    /// lives on, so the wording has to be read fresh rather than fixed at launch.
+    private static var rules: [Rule] { [
         Rule(
             id: 0,
             icon: "square.grid.3x3.fill",
@@ -51,14 +54,23 @@ struct HowToPlayView: View {
             icon: "flame.fill",
             tint: Color(hex: 0xFFB59E),
             title: "Combos",
-            blurb: """
-            Clear on one turn and clear again on the very next one and a combo \
-            starts, counting up beside your score.
+            blurb: Theme.festive
+                ? """
+                Clear on one turn and clear again on the very next one and a combo \
+                starts, counting up beside your score.
 
-            Every line counts, so breaking three at once moves it on three. Every \
-            fifth combo turns the whole board rainbow. A turn that clears nothing \
-            ends the streak.
-            """
+                Every line counts, so breaking three at once moves it on three. Break \
+                two or more at once, or pass every fifth combo, and the whole board \
+                turns red and green. A turn that clears nothing ends the streak.
+                """
+                : """
+                Clear on one turn and clear again on the very next one and a combo \
+                starts, counting up beside your score.
+
+                Every line counts, so breaking three at once moves it on three. Every \
+                fifth combo turns the whole board rainbow. A turn that clears nothing \
+                ends the streak.
+                """
         ),
         Rule(
             id: 3,
@@ -94,7 +106,7 @@ struct HowToPlayView: View {
             saved as you go, so closing the app never costs you a run.
             """
         )
-    ]
+    ] }
 
     var body: some View {
         ZStack {

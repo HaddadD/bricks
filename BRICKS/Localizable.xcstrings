@@ -6888,6 +6888,208 @@
         }
       }
     },
+    "Christmas theme" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مظهر عيد الميلاد"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema de Nadal"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vánoční téma"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juletema"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weihnachtsdesign"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χριστουγεννιάτικο θέμα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema navideño"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouluteema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thème de Noël"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ערכת חג המולד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्रिसमस थीम"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Božićna tema"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karácsonyi téma"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema Natal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema natalizio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリスマステーマ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크리스마스 테마"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema Krismas"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juletema"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kerstthema"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motyw świąteczny"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema de Natal"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema de Natal"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temă de Crăciun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рождественская тема"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vianočná téma"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jultema"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ธีมคริสต์มาส"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noel teması"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Різдвяна тема"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chủ đề Giáng sinh"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圣诞主题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聖誕主題"
+          }
+        }
+      }
+    },
     "Clean Slate" : {
       "comment" : "A Game Center achievement's name (BRICKS/Achievements.swift), shown on the game-over card.",
       "extractionState" : "manual",
@@ -7290,6 +7492,208 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "炸掉 3×3 的範圍——先瞄準，再確認"
+          }
+        }
+      }
+    },
+    "Clear on one turn and clear again on the very next one and a combo starts, counting up beside your score.\n\nEvery line counts, so breaking three at once moves it on three. Break two or more at once, or pass every fifth combo, and the whole board turns red and green. A turn that clears nothing ends the streak." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امسح في دور ثم امسح مرة أخرى في الدور الذي يليه مباشرة، فيبدأ كومبو يتصاعد بجوار نقاطك.\n\nكل صف يُحسب، فكسر ثلاثة معًا يدفع الكومبو ثلاث درجات. كسر صفّين أو أكثر معًا، أو كل كومبو خامس، يصبغ اللوح كله بالأحمر والأخضر. الدور الذي لا يمسح شيئًا ينهي السلسلة."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neteja en un torn i torna a netejar en el següent i comença un combo que va pujant al costat de la puntuació.\n\nCada línia compta, així que trencar-ne tres de cop el fa avançar tres. Trencar-ne dues o més de cop, o cada cinquè combo, pinta tot el tauler de vermell i verd. Un torn que no neteja res acaba la ratxa."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyčisti v jednom tahu a vyčisti znovu hned v dalším a začne kombo, které roste vedle tvého skóre.\n\nPočítá se každá řada, takže tři naráz posunou kombo o tři. Dvě nebo víc řad naráz i každé páté kombo obarví celou desku do červena a zelena. Tah, který nic nevyčistí, serii ukončí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ryd i et træk og ryd igen i det næste, så starter en combo, der tæller op ved siden af din score.\n\nHver linje tæller, så tre på én gang flytter combo'en tre. To eller flere linjer på én gang og hver femte combo gør hele brættet rødt og grønt. Et træk, der ikke rydder noget, afslutter serien."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Räum in einem Zug und räum im unmittelbar nächsten wieder, und eine Combo beginnt, die neben deinen Punkten mitzählt.\n\nJede Reihe zählt, drei auf einmal bringen die Combo also um drei weiter. Zwei oder mehr Reihen auf einmal und jede fünfte Combo färben das ganze Brett rot und grün. Ein Zug ohne Räumung beendet die Serie."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Καθάρισε σε μια κίνηση και καθάρισε πάλι στην αμέσως επόμενη, και ξεκινά ένα κόμπο που ανεβαίνει δίπλα στο σκορ σου.\n\nΚάθε γραμμή μετράει, οπότε τρεις μαζί το πάνε τρία μπροστά. Δύο ή περισσότερες γραμμές μαζί, όπως και κάθε πέμπτο κόμπο, βάφουν όλο το ταμπλό κόκκινο και πράσινο. Μια κίνηση που δεν καθαρίζει τίποτα κλείνει το σερί."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despeja en un turno y vuelve a despejar justo en el siguiente y empieza un combo, que va subiendo junto a tu puntuación.\n\nCada línea cuenta, así que romper tres de golpe lo avanza tres. Si rompes dos o más de golpe, o cada cinco combos, todo el tablero se vuelve rojo y verde. Un turno sin despejar nada acaba con la racha."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyhjennä yhdellä vuorolla ja tyhjennä taas heti seuraavalla, niin combo alkaa ja kasvaa pisteidesi vierellä.\n\nJoka rivi lasketaan, joten kolmen rikkominen kerralla vie comboa kolme eteenpäin. Kahden tai useamman rivin rikkominen kerralla ja joka viides combo muuttavat koko laudan punaiseksi ja vihreäksi. Vuoro, jolla ei tyhjene mitään, katkaisee sarjan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libère une ligne à un tour puis une autre au tour suivant et un combo démarre, qui s'incrémente à côté de ton score.\n\nChaque ligne compte : en casser trois d'un coup fait avancer le combo de trois. En casser deux ou plus d'un coup, comme tous les cinq combos, fait passer tout le plateau en rouge et vert. Un tour sans libération met fin à la série."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נקה בתור אחד ונקה שוב בתור שאחריו, ומתחיל קומבו שעולה לצד הניקוד שלך.\n\nכל שורה נחשבת, ולכן שבירת שלוש בבת אחת מקדמת אותו בשלוש. שבירת שתיים או יותר בבת אחת, וכן כל קומבו חמישי, צובעות את כל הלוח באדום וירוק. תור שלא מנקה דבר מסיים את הרצף."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक चाल में लाइन साफ़ करें और अगली ही चाल में फिर साफ़ करें, तो कॉम्बो शुरू हो जाता है और आपके अंकों के बगल में बढ़ता जाता है।\n\nहर लाइन गिनी जाती है, इसलिए एक साथ तीन तोड़ने पर कॉम्बो तीन आगे बढ़ता है। एक साथ दो या ज़्यादा लाइनें तोड़ने पर, और हर पाँचवें कॉम्बो पर, पूरा बोर्ड लाल और हरा हो जाता है। जिस चाल में कुछ साफ़ न हो, वह सिलसिला ख़त्म कर देती है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Očisti u jednom potezu i očisti ponovno u sljedećem i počinje kombo koji raste uz tvoje bodove.\n\nSvaki red se računa, pa tri odjednom pomiču kombo za tri. Dva ili više redova odjednom, kao i svaki peti kombo, oboje cijelu ploču u crveno i zeleno. Potez koji ništa ne očisti prekida niz."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüntess el egy sort az egyik lépésben, majd a rögtön következőben is, és elindul egy kombó, ami a pontszámod mellett számol felfelé.\n\nMinden sor számít, így három egyszerre hárommal viszi előre. Két vagy több sor egyszerre, és minden ötödik kombó, vörös-zöldre festi az egész táblát. Egy olyan lépés, ami semmit sem tüntet el, véget vet a sorozatnak."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bersihkan di satu langkah lalu bersihkan lagi di langkah berikutnya, dan kombo dimulai, naik di samping skormu.\n\nSetiap baris dihitung, jadi membersihkan tiga sekaligus memajukan kombo tiga angka. Membersihkan dua baris atau lebih sekaligus, dan setiap kombo kelima, mengubah seluruh papan jadi merah dan hijau. Satu langkah yang tidak membersihkan apa pun mengakhiri rentetan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera in un turno e libera di nuovo nel turno immediatamente successivo e parte una combo, che sale accanto al tuo punteggio.\n\nOgni riga conta, quindi romperne tre in una volta la fa avanzare di tre. Romperne due o più in una volta, come ogni cinque combo, fa diventare tutto il tabellone rosso e verde. Un turno che non libera nulla interrompe la serie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あるターンで消し、次のターンでも続けて消すとコンボが始まり、スコアの横で数が増えていきます。\n\n消した列はすべて数えるので、3列同時なら3つ進みます。2列以上を同時に消したときと5コンボごとに、盤面全体が赤と緑に変わります。何も消せなかったターンで連続は途切れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 턴에 지우고 바로 다음 턴에도 지우면 콤보가 시작되어 점수 옆에서 올라갑니다.\n\n지운 줄은 모두 세므로 세 줄을 한 번에 지우면 셋이 올라갑니다. 두 줄 이상을 한 번에 지울 때와 다섯 콤보마다 보드 전체가 빨강과 초록으로 바뀝니다. 아무것도 지우지 못한 턴에 연속이 끊깁니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bersihkan dalam satu pusingan dan bersihkan lagi dalam pusingan seterusnya, maka kombo bermula dan menaik di sebelah mata anda.\n\nSetiap baris dikira, jadi membersihkan tiga serentak memajukan kombo sebanyak tiga. Membersihkan dua baris atau lebih serentak, dan setiap kombo kelima, menukar seluruh papan menjadi merah dan hijau. Pusingan yang tidak membersihkan apa-apa menamatkan rentetan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tøm i ett trekk og tøm igjen i det neste, så starter en combo som teller oppover ved siden av poengsummen.\n\nHver linje teller, så tre på én gang flytter den tre. To eller flere linjer på én gang og hver femte combo gjør hele brettet rødt og grønt. Et trekk som ikke tømmer noe, avslutter rekken."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werk in één zet iets weg en doe dat in de zet erna weer, en er begint een combo die naast je score oploopt.\n\nElke lijn telt, dus drie in één keer brengt de combo drie verder. Twee of meer lijnen in één keer en elke vijfde combo maken het hele bord rood en groen. Een zet waarin niets wegvalt, beëindigt de reeks."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść w jednej turze i wyczyść znowu w następnej, a zaczyna się kombo, które rośnie obok wyniku.\n\nLiczy się każda linia, więc zbicie trzech naraz przesuwa kombo o trzy. Zbicie dwóch lub więcej linii naraz i co piąte kombo zamieniają całą planszę w czerwień i zieleń. Tura bez żadnego czyszczenia kończy serię."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpe em uma jogada e limpe de novo na jogada seguinte e começa um combo, que vai subindo ao lado da sua pontuação.\n\nCada linha conta, então quebrar três de uma vez avança três. Quebrar duas ou mais de uma vez, e também a cada cinco combos, deixa o tabuleiro inteiro vermelho e verde. Uma jogada que não limpa nada encerra a sequência."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpa numa jogada e limpa outra vez na jogada seguinte e começa um combo, que vai subindo ao lado da tua pontuação.\n\nCada linha conta, por isso partir três de uma vez avança três. Partir duas ou mais de uma vez, e também a cada cinco combos, deixa o tabuleiro inteiro vermelho e verde. Uma jogada que não limpa nada acaba com a série."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curăță la o mutare și curăță din nou la următoarea, și începe un combo care urcă lângă punctajul tău.\n\nFiecare linie contează, deci trei rupte dintr-o dată îl duc cu trei mai departe. Două sau mai multe linii dintr-o dată, ca și fiecare al cincilea combo, fac toată tabla roșie și verde. O mutare care nu curăță nimic încheie seria."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очисти линию за один ход и очисти снова на следующем — начнётся комбо, которое растёт рядом со счётом.\n\nСчитается каждая линия, так что три сразу продвигают комбо на три. Две линии или больше за раз, как и каждое пятое комбо, раскрашивают всё поле красным и зелёным. Ход, на котором ничего не очищено, обрывает серию."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyčisti v jednom ťahu a vyčisti znova hneď v ďalšom a začne kombo, ktoré rastie vedľa tvojho skóre.\n\nPočíta sa každý rad, takže tri naraz posunú kombo o tri. Dva alebo viac radov naraz i každé piate kombo zafarbia celú dosku do červena a zelena. Ťah, ktorý nič nevyčistí, sériu ukončí."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa i ett drag och rensa igen i nästa, så startar ett combo som räknas upp vid sidan av poängen.\n\nVarje rad räknas, så tre på en gång flyttar combot tre steg. Två eller fler rader på en gång och var femte combo gör hela brädet rött och grönt. Ett drag som inte rensar något avslutar serien."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เคลียร์ในตาหนึ่งแล้วเคลียร์อีกในตาถัดไปทันที คอมโบจะเริ่มนับขึ้นข้างคะแนนของคุณ\n\nทุกแถวนับทั้งหมด ดังนั้นเคลียร์สามแถวพร้อมกันก็ขยับคอมโบไปสาม เคลียร์สองแถวหรือมากกว่าพร้อมกัน และทุกคอมโบที่ห้า จะเปลี่ยนกระดานทั้งใบเป็นสีแดงกับเขียว ตาที่ไม่ได้เคลียร์อะไรเลยจะจบสตรีค"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir turda temizle, hemen bir sonraki turda yine temizle; kombo başlar ve puanının yanında yükselir.\n\nHer sıra sayılır, yani üçünü birden kırmak komboyu üç ileri taşır. İkisini veya daha fazlasını birden kırdığında ve her beşinci komboda tahtanın tamamı kırmızı ve yeşile döner. Hiçbir şey temizlemeyen bir tur seriyi bitirir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очисти одним ходом і очисти знову наступним — почнеться комбо, яке рахує поруч із твоїм рахунком.\n\nКожен рядок має значення, тож три одразу зсувають комбо на три. Два рядки або більше за раз, як і кожне п'яте комбо, роблять усе поле червоно-зеленим. Хід, який нічого не очищає, обриває серію."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá được ở một lượt rồi xoá tiếp ngay lượt sau là combo bắt đầu, đếm lên bên cạnh điểm của bạn.\n\nMỗi hàng đều được tính, nên xoá ba hàng một lúc thì combo nhảy ba. Xoá hai hàng trở lên trong một lượt, hoặc đến combo thứ năm, là cả bàn chuyển thành đỏ và xanh lá. Một lượt không xoá được gì sẽ ngắt chuỗi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一步有消除，紧接着下一步又有消除，连击就开始了，并在得分旁边累加。\n\n每条线都算，所以一次消三条就前进三。一次消两条以上，或每到第五次连击，整个棋盘都会变成红绿色。某一步没有消除，连击就断了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一步有消除，緊接著下一步又有消除，連擊就開始了，並在得分旁邊累加。\n\n每條線都算，所以一次消三條就前進三。一次消兩條以上，或每到第五次連擊，整個棋盤都會變成紅綠色。某一步沒有消除，連擊就斷了。"
           }
         }
       }
