@@ -18,29 +18,27 @@
 		B1000109000000000000A001 /* PowerUpBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000009000000000000A001 /* PowerUpBar.swift */; };
 		B100010A000000000000A001 /* GameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000A000000000000A001 /* GameOverView.swift */; };
 		B100010B000000000000A001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000B000000000000A001 /* Assets.xcassets */; };
-		F5000101000000000000A001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F5000001000000000000A001 /* Localizable.xcstrings */; };
-		F5000102000000000000A001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F5000001000000000000A001 /* Localizable.xcstrings */; };
-		F5000103000000000000A001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F5000001000000000000A001 /* Localizable.xcstrings */; };
 		B100010C000000000000A001 /* DragTargeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000C000000000000A001 /* DragTargeting.swift */; };
 		B100010E000000000000A001 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000E000000000000A001 /* Settings.swift */; };
 		B100010F000000000000A001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000F000000000000A001 /* SettingsView.swift */; };
+		B1000110000000000000A001 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000010000000000000A001 /* Sound.swift */; };
+		B1000111000000000000A001 /* HowToPlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000011000000000000A001 /* HowToPlayView.swift */; };
+		B1000112000000000000A001 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = B1000012000000000000A001 /* Sounds */; };
+		C200010B000000000000A001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000B000000000000A001 /* Assets.xcassets */; };
+		C200010C000000000000A001 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = B1000012000000000000A001 /* Sounds */; };
+		C2000111000000000000A001 /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000011000000000000A001 /* Platform.swift */; };
+		C2000112000000000000A001 /* PlacementCursor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000012000000000000A001 /* PlacementCursor.swift */; };
+		C2000113000000000000A001 /* FocusLiftStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000013000000000000A001 /* FocusLiftStyle.swift */; };
+		C2000114000000000000A001 /* WatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000014000000000000A001 /* WatchGameView.swift */; };
 		C2000115000000000000A001 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000015000000000000A001 /* AppVersion.swift */; };
-		C2001011000000000000A001 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000015000000000000A001 /* AppVersion.swift */; };
 		C2000116000000000000A001 /* UpdateCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000016000000000000A001 /* UpdateCheck.swift */; };
-		C2001012000000000000A001 /* UpdateCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000016000000000000A001 /* UpdateCheck.swift */; };
 		C2000117000000000000A001 /* Achievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000017000000000000A001 /* Achievements.swift */; };
-		C2001013000000000000A001 /* Achievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000017000000000000A001 /* Achievements.swift */; };
 		C2000118000000000000A001 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000018000000000000A001 /* GameCenter.swift */; };
 		C2000119000000000000A001 /* GameSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000019000000000000A001 /* GameSync.swift */; };
 		C200011A000000000000A001 /* Runner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200001A000000000000A001 /* Runner.swift */; };
 		C200011B000000000000A001 /* SensoryPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200001B000000000000A001 /* SensoryPlayer.swift */; };
 		C200011D000000000000A001 /* Satisfying.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200001D000000000000A001 /* Satisfying.swift */; };
-		C2001015000000000000A001 /* GameSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000019000000000000A001 /* GameSync.swift */; };
-		C2001014000000000000A001 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000018000000000000A001 /* GameCenter.swift */; };
-		C2000111000000000000A001 /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000011000000000000A001 /* Platform.swift */; };
-		C2000112000000000000A001 /* PlacementCursor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000012000000000000A001 /* PlacementCursor.swift */; };
-		C2000113000000000000A001 /* FocusLiftStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000013000000000000A001 /* FocusLiftStyle.swift */; };
-		C2000114000000000000A001 /* WatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000014000000000000A001 /* WatchGameView.swift */; };
+		C2000A01000000000000A001 /* BRICKS Watch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C2000000000000000000A001 /* BRICKS Watch.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C2001000000000000000A001 /* BRICKSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000001000000000000A001 /* BRICKSApp.swift */; };
 		C2001001000000000000A001 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000002000000000000A001 /* GameView.swift */; };
 		C2001002000000000000A001 /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000003000000000000A001 /* GameModel.swift */; };
@@ -58,8 +56,13 @@
 		C200100E000000000000A001 /* PlacementCursor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000012000000000000A001 /* PlacementCursor.swift */; };
 		C200100F000000000000A001 /* FocusLiftStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000013000000000000A001 /* FocusLiftStyle.swift */; };
 		C2001010000000000000A001 /* WatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000014000000000000A001 /* WatchGameView.swift */; };
-		C200010B000000000000A001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000B000000000000A001 /* Assets.xcassets */; };
-		C2000A01000000000000A001 /* BRICKS Watch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C2000000000000000000A001 /* BRICKS Watch.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C2001011000000000000A001 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000015000000000000A001 /* AppVersion.swift */; };
+		C2001012000000000000A001 /* UpdateCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000016000000000000A001 /* UpdateCheck.swift */; };
+		C2001013000000000000A001 /* Achievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000017000000000000A001 /* Achievements.swift */; };
+		C2001014000000000000A001 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000018000000000000A001 /* GameCenter.swift */; };
+		C2001015000000000000A001 /* GameSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000019000000000000A001 /* GameSync.swift */; };
+		C2001016000000000000A001 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000010000000000000A001 /* Sound.swift */; };
+		C2001017000000000000A001 /* HowToPlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000011000000000000A001 /* HowToPlayView.swift */; };
 		D3100101000000000000A001 /* BRICKSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3000001000000000000A001 /* BRICKSUITests.swift */; };
 		D3200101000000000000A001 /* BRICKSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3000001000000000000A001 /* BRICKSUITests.swift */; };
 		E4000101000000000000A001 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4000001000000000000A001 /* WidgetSnapshot.swift */; };
@@ -70,65 +73,10 @@
 		E4000106000000000000A001 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4000002000000000000A001 /* WidgetViews.swift */; };
 		E4000107000000000000A001 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000005000000000000A001 /* Theme.swift */; };
 		E4000A01000000000000A001 /* BRICKSWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E4000000000000000000A001 /* BRICKSWidgetExtension.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		B1000112000000000000A001 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = B1000012000000000000A001 /* Sounds */; };
-		B100010C000000000000A001 /* DragTargeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000C000000000000A001 /* DragTargeting.swift */; };
-		B100010E000000000000A001 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000E000000000000A001 /* Settings.swift */; };
-		B100010F000000000000A001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000F000000000000A001 /* SettingsView.swift */; };
-		B1000110000000000000A001 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000010000000000000A001 /* Sound.swift */; };
-		B1000111000000000000A001 /* HowToPlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000011000000000000A001 /* HowToPlayView.swift */; };
-		C2001016000000000000A001 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000010000000000000A001 /* Sound.swift */; };
-		C2001017000000000000A001 /* HowToPlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000011000000000000A001 /* HowToPlayView.swift */; };
-		C200010C000000000000A001 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = B1000012000000000000A001 /* Sounds */; };
+		F5000101000000000000A001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F5000001000000000000A001 /* Localizable.xcstrings */; };
+		F5000102000000000000A001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F5000001000000000000A001 /* Localizable.xcstrings */; };
+		F5000103000000000000A001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F5000001000000000000A001 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXFileReference section */
-		B1000000000000000000A001 /* BRICKS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BRICKS.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1000001000000000000A001 /* BRICKSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BRICKSApp.swift; sourceTree = "<group>"; };
-		B1000002000000000000A001 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
-		B1000003000000000000A001 /* GameModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModel.swift; sourceTree = "<group>"; };
-		B1000004000000000000A001 /* Piece.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Piece.swift; sourceTree = "<group>"; };
-		B1000005000000000000A001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		B1000006000000000000A001 /* PowerUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerUp.swift; sourceTree = "<group>"; };
-		B1000007000000000000A001 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
-		B1000008000000000000A001 /* TrayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrayView.swift; sourceTree = "<group>"; };
-		B1000009000000000000A001 /* PowerUpBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerUpBar.swift; sourceTree = "<group>"; };
-		B100000A000000000000A001 /* GameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOverView.swift; sourceTree = "<group>"; };
-		B100000B000000000000A001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		F5000001000000000000A001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		B100000C000000000000A001 /* DragTargeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragTargeting.swift; sourceTree = "<group>"; };
-		B100000E000000000000A001 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
-		B100000F000000000000A001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		C2000015000000000000A001 /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
-		C2000016000000000000A001 /* UpdateCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCheck.swift; sourceTree = "<group>"; };
-		C2000017000000000000A001 /* Achievements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Achievements.swift; sourceTree = "<group>"; };
-		C2000018000000000000A001 /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
-		C2000019000000000000A001 /* GameSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSync.swift; sourceTree = "<group>"; };
-		C200001A000000000000A001 /* Runner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Runner.swift; sourceTree = "<group>"; };
-		C200001B000000000000A001 /* SensoryPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensoryPlayer.swift; sourceTree = "<group>"; };
-		C200001D000000000000A001 /* Satisfying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Satisfying.swift; sourceTree = "<group>"; };
-		C200001C000000000000A001 /* Info-iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-iOS.plist"; sourceTree = "<group>"; };
-		C2000011000000000000A001 /* Platform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform.swift; sourceTree = "<group>"; };
-		C2000012000000000000A001 /* PlacementCursor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacementCursor.swift; sourceTree = "<group>"; };
-		C2000013000000000000A001 /* FocusLiftStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusLiftStyle.swift; sourceTree = "<group>"; };
-		C2000014000000000000A001 /* WatchGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameView.swift; sourceTree = "<group>"; };
-		C2000000000000000000A001 /* BRICKS Watch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BRICKS Watch.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		D3000001000000000000A001 /* BRICKSUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BRICKSUITests.swift; sourceTree = "<group>"; };
-		D3100000000000000000A001 /* BRICKSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "BRICKSUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		D3200000000000000000A001 /* BRICKS Watch UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "BRICKS Watch UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		E4000001000000000000A001 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
-		E4000002000000000000A001 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
-		E4000006000000000000A001 /* BRICKS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BRICKS.entitlements; sourceTree = "<group>"; };
-		E4000003000000000000A001 /* BRICKSWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BRICKSWidget.swift; sourceTree = "<group>"; };
-		E4000004000000000000A001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		E4000005000000000000A001 /* BRICKSWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BRICKSWidget.entitlements; sourceTree = "<group>"; };
-		E4000000000000000000A001 /* BRICKSWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BRICKSWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1000012000000000000A001 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Sounds; sourceTree = "<group>"; };
-		B100000C000000000000A001 /* DragTargeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragTargeting.swift; sourceTree = "<group>"; };
-		B100000E000000000000A001 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
-		B100000F000000000000A001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		B1000010000000000000A001 /* Sound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
-		B1000011000000000000A001 /* HowToPlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HowToPlayView.swift; sourceTree = "<group>"; };
-/* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
 		C2000B01000000000000A001 /* PBXContainerItemProxy */ = {
@@ -143,7 +91,7 @@
 			containerPortal = B1000800000000000000A001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = B1000400000000000000A001;
-			remoteInfo = "BRICKS";
+			remoteInfo = BRICKS;
 		};
 		D3200B01000000000000A001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -185,6 +133,52 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		B1000000000000000000A001 /* BRICKS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BRICKS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000001000000000000A001 /* BRICKSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BRICKSApp.swift; sourceTree = "<group>"; };
+		B1000002000000000000A001 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		B1000003000000000000A001 /* GameModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModel.swift; sourceTree = "<group>"; };
+		B1000004000000000000A001 /* Piece.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Piece.swift; sourceTree = "<group>"; };
+		B1000005000000000000A001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B1000006000000000000A001 /* PowerUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerUp.swift; sourceTree = "<group>"; };
+		B1000007000000000000A001 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
+		B1000008000000000000A001 /* TrayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrayView.swift; sourceTree = "<group>"; };
+		B1000009000000000000A001 /* PowerUpBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerUpBar.swift; sourceTree = "<group>"; };
+		B100000A000000000000A001 /* GameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOverView.swift; sourceTree = "<group>"; };
+		B100000B000000000000A001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B100000C000000000000A001 /* DragTargeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragTargeting.swift; sourceTree = "<group>"; };
+		B100000E000000000000A001 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		B100000F000000000000A001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B1000010000000000000A001 /* Sound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
+		B1000011000000000000A001 /* HowToPlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HowToPlayView.swift; sourceTree = "<group>"; };
+		B1000012000000000000A001 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Sounds; sourceTree = "<group>"; };
+		C2000000000000000000A001 /* BRICKS Watch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BRICKS Watch.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2000011000000000000A001 /* Platform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform.swift; sourceTree = "<group>"; };
+		C2000012000000000000A001 /* PlacementCursor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacementCursor.swift; sourceTree = "<group>"; };
+		C2000013000000000000A001 /* FocusLiftStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusLiftStyle.swift; sourceTree = "<group>"; };
+		C2000014000000000000A001 /* WatchGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameView.swift; sourceTree = "<group>"; };
+		C2000015000000000000A001 /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
+		C2000016000000000000A001 /* UpdateCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCheck.swift; sourceTree = "<group>"; };
+		C2000017000000000000A001 /* Achievements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Achievements.swift; sourceTree = "<group>"; };
+		C2000018000000000000A001 /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
+		C2000019000000000000A001 /* GameSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSync.swift; sourceTree = "<group>"; };
+		C200001A000000000000A001 /* Runner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Runner.swift; sourceTree = "<group>"; };
+		C200001B000000000000A001 /* SensoryPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensoryPlayer.swift; sourceTree = "<group>"; };
+		C200001C000000000000A001 /* Info-iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-iOS.plist"; sourceTree = "<group>"; };
+		C200001D000000000000A001 /* Satisfying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Satisfying.swift; sourceTree = "<group>"; };
+		D3000001000000000000A001 /* BRICKSUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BRICKSUITests.swift; sourceTree = "<group>"; };
+		D3100000000000000000A001 /* BRICKSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BRICKSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3200000000000000000A001 /* BRICKS Watch UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "BRICKS Watch UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E4000000000000000000A001 /* BRICKSWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BRICKSWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E4000001000000000000A001 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		E4000002000000000000A001 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
+		E4000003000000000000A001 /* BRICKSWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BRICKSWidget.swift; sourceTree = "<group>"; };
+		E4000004000000000000A001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E4000005000000000000A001 /* BRICKSWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BRICKSWidget.entitlements; sourceTree = "<group>"; };
+		E4000006000000000000A001 /* BRICKS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BRICKS.entitlements; sourceTree = "<group>"; };
+		F5000001000000000000A001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+/* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		B1000200000000000000A001 /* Frameworks */ = {
@@ -360,8 +354,8 @@
 			dependencies = (
 				D3100B02000000000000A001 /* PBXTargetDependency */,
 			);
-			name = "BRICKSUITests";
-			productName = "BRICKSUITests";
+			name = BRICKSUITests;
+			productName = BRICKSUITests;
 			productReference = D3100000000000000000A001 /* BRICKSUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
@@ -416,16 +410,16 @@
 					C2000400000000000000A001 = {
 						CreatedOnToolsVersion = 27.2;
 					};
-					E4000400000000000000A001 = {
+					D3100400000000000000A001 = {
 						CreatedOnToolsVersion = 27.2;
+						TestTargetID = B1000400000000000000A001;
 					};
 					D3200400000000000000A001 = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = C2000400000000000000A001;
 					};
-					D3100400000000000000A001 = {
+					E4000400000000000000A001 = {
 						CreatedOnToolsVersion = 27.2;
-						TestTargetID = B1000400000000000000A001;
 					};
 				};
 			};
@@ -659,21 +653,21 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletv*]" = "App Icon & Top Shelf Image";
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=xr*]" = "AppIcon Vision";
-				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "";
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = BRICKS/BRICKS.entitlements;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = BRICKS/BRICKS.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10;
-				DEVELOPMENT_TEAM = 76C669ZZ43;
 				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 76C669ZZ43;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				"INFOPLIST_FILE[sdk=iphone*]" = "BRICKS/Info-iOS.plist";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.puzzle-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -690,17 +684,17 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx appletvos appletvsimulator xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3,7";
 				TVOS_DEPLOYMENT_TARGET = 17.0;
 				XROS_DEPLOYMENT_TARGET = 1.0;
@@ -713,20 +707,20 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletv*]" = "App Icon & Top Shelf Image";
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=xr*]" = "AppIcon Vision";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = BRICKS/BRICKS.entitlements;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10;
-				DEVELOPMENT_TEAM = 76C669ZZ43;
 				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 76C669ZZ43;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				"INFOPLIST_FILE[sdk=iphone*]" = "BRICKS/Info-iOS.plist";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.puzzle-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -743,17 +737,17 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx appletvos appletvsimulator xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3,7";
 				TVOS_DEPLOYMENT_TARGET = 17.0;
 				XROS_DEPLOYMENT_TARGET = 1.0;
@@ -869,6 +863,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 76C669ZZ43;
@@ -882,8 +877,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
-				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -900,6 +894,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 76C669ZZ43;
@@ -913,8 +908,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
-				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -933,20 +927,20 @@
 				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 76C669ZZ43;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = "ca.wilsonlam.bricks.uitests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx appletvos appletvsimulator xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3,7";
+				TEST_TARGET_NAME = BRICKS;
 				TVOS_DEPLOYMENT_TARGET = 17.0;
 				XROS_DEPLOYMENT_TARGET = 1.0;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
-				TEST_TARGET_NAME = "BRICKS";
 			};
 			name = Debug;
 		};
@@ -957,20 +951,20 @@
 				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 76C669ZZ43;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = "ca.wilsonlam.bricks.uitests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx appletvos appletvsimulator xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3,7";
+				TEST_TARGET_NAME = BRICKS;
 				TVOS_DEPLOYMENT_TARGET = 17.0;
 				XROS_DEPLOYMENT_TARGET = 1.0;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
-				TEST_TARGET_NAME = "BRICKS";
 			};
 			name = Release;
 		};
@@ -981,15 +975,15 @@
 				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 76C669ZZ43;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = "ca.wilsonlam.bricks.watch-uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				SDKROOT = watchos;
 				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 				TEST_TARGET_NAME = "BRICKS Watch";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -1000,15 +994,15 @@
 				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 76C669ZZ43;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = "ca.wilsonlam.bricks.watch-uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				SDKROOT = watchos;
 				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 				TEST_TARGET_NAME = "BRICKS Watch";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
 		};
@@ -1030,7 +1024,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1062,7 +1056,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
