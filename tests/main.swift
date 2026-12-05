@@ -840,6 +840,32 @@ c5.retheme(festive: true)
 check(c5.testCell(row: 2, col: 2).colorIndex == 6,
       "switching on waits for the next clear")
 
+// The theme reaches past the bricks: the background behind everything, and the gift
+// squares, which move to holly on pine so a present stays findable on a red-and-green
+// board. The app's accent stays where it is — it dresses the combo pill, the banners and
+// the power-up badges, which are not part of the board.
+Theme.festive = true
+let festiveTop = Theme.backgroundTop
+let festiveBottom = Theme.backgroundBottom
+let festiveGift = Theme.giftMark
+Theme.festive = false
+check(Theme.backgroundTop != festiveTop && Theme.backgroundBottom != festiveBottom,
+      "Christmas changes the background behind the board")
+check(Theme.giftMark == Theme.gift && Theme.giftMarkGlow == Theme.giftGlow,
+      "off, the gift square is the ordinary pink one")
+check(festiveGift != Theme.gift,
+      "on, it is not — the accent itself never moves")
+Theme.festive = true
+
+// The widget is a separate process with no `Settings`, so the App Group is the only
+// place it can learn the theme from.
+let wasFestive = WidgetSnapshot.isFestive
+WidgetSnapshot.isFestive = false
+check(WidgetSnapshot.isFestive == false, "the theme is shared with the widget")
+WidgetSnapshot.isFestive = true
+check(WidgetSnapshot.isFestive, "and reads back on again")
+WidgetSnapshot.isFestive = wasFestive
+
 // MARK: - Sound
 
 print("\nSound")
