@@ -17,6 +17,9 @@ struct BRICKSApp: App {
                 // Switching the widget back on shows the game straight away, not after
                 // the next move.
                 .onReceive(settings.$widgetEnabled) { on in if on { model.publishWidget() } }
+                // Switching the Christmas theme off takes the red and green off the
+                // board in progress, rather than leaving it dressed until the next clear.
+                .onReceive(settings.$festive) { on in model.retheme(festive: on) }
                 // An App Store copy that's behind the store can't be played until it's
                 // updated.
                 .disabled(updates.requiredVersion != nil)
