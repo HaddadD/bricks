@@ -232,6 +232,40 @@ enum Theme {
     /// this to find the bricks that have to change back.
     static func isFestive(_ index: Int) -> Bool { index >= yearRoundCount }
 
+    /// Holly and pine taken deep enough to carry white text, for a banner filled with one
+    /// rather than outlined in it. `index` picks between them, so a given power-up always
+    /// wears the same colour and neighbours differ — the board's banding, on a capsule.
+    static func festiveBanner(_ index: Int) -> Color {
+        index % 2 == 0 ? Color(hex: 0xC9565F) : Color(hex: 0x3E8E5E)
+    }
+
+    /// What a banner wears when it has no power-up to take a colour from.
+    static var bannerTint: Color { festive ? festiveBanner(0) : gift }
+
+    /// The wordmark, in the three places it is drawn.
+    ///
+    /// Red and green sit opposite each other on the wheel, so blending straight from one
+    /// to the other passes through a muddy brown in the middle of the word. The gold stop
+    /// keeps it saturated the whole way across and reads as tinsel rather than a smudge.
+    static var logoColors: [Color] {
+        festive
+            ? [Color(hex: 0xE2606B), Color(hex: 0xE8B23A), Color(hex: 0x4FA86B)]
+            : [Color(hex: 0xF08FB4), Color(hex: 0xA6BDF7)]
+    }
+
+    /// Where each of `logoColors` sits across the word. Evenly spaced, the gold would
+    /// land dead centre and the green would only arrive on the final letter; pulling it
+    /// forward gives each of the three colours about a third of "BRICKS!".
+    private static var logoLocations: [CGFloat] { festive ? [0, 0.42, 0.92] : [0, 1] }
+
+    static var logoGradient: LinearGradient {
+        LinearGradient(
+            stops: zip(logoColors, logoLocations).map { .init(color: $0, location: $1) },
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+
     static func block(_ index: Int) -> Color { blocks[index % blocks.count] }
     static func shade(_ index: Int) -> Color { blockShades[index % blockShades.count] }
 }

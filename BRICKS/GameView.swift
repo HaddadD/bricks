@@ -109,12 +109,12 @@ struct GameView: View {
                 }
 
                 if let hint = currentHint {
-                    banner(text: hint, tint: model.activePower?.bannerTint ?? Theme.gift, wide: wide, short: rail)
+                    banner(text: hint, tint: model.activePower?.bannerTint ?? Theme.bannerTint, wide: wide, short: rail)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
                 if let toast = model.toast, model.activePower == nil, placing == nil {
-                    banner(text: toast, tint: model.toastPower?.bannerTint ?? Theme.gift, wide: wide, short: rail)
+                    banner(text: toast, tint: model.toastPower?.bannerTint ?? Theme.bannerTint, wide: wide, short: rail)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
@@ -396,13 +396,7 @@ struct GameView: View {
             VStack(alignment: .leading, spacing: -2 * scale) {
                 Text("BRICKS!")
                     .font(.system(size: 34 * scale, weight: .black, design: .rounded))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [Color(hex: 0xF08FB4), Color(hex: 0xA6BDF7)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
+                    .foregroundStyle(Theme.logoGradient)
                 Text("best \(model.best)")
                     .font(.system(size: 13 * scale, weight: .semibold, design: .rounded))
                     .foregroundColor(Theme.inkSoft)
@@ -485,8 +479,14 @@ struct GameView: View {
         .background(
             Capsule().fill(
                 LinearGradient(
+                    // The fifth combo flares in whatever the board is about to wear, so
+                    // the badge and the bricks never disagree about what just happened.
                     colors: rainbow
-                        ? (0..<5).map { Theme.block(Theme.rainbowIndex(row: 0, col: $0 * 2)) }
+                        ? (0..<5).map {
+                            Theme.block(Theme.festive
+                                ? Theme.festiveIndex(row: 0, col: $0)
+                                : Theme.rainbowIndex(row: 0, col: $0 * 2))
+                        }
                         : [Theme.gift, Theme.gift],
                     startPoint: .leading,
                     endPoint: .trailing

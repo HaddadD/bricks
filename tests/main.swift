@@ -818,6 +818,28 @@ WidgetSnapshot.isFestive = false
 check(WidgetSnapshot.isFestive == false, "the theme is shared with the widget")
 WidgetSnapshot.isFestive = true
 check(WidgetSnapshot.isFestive, "and reads back on again")
+
+// The chrome follows too: banners and toasts, and the wordmark.
+Theme.festive = true
+let festiveBanner = Theme.bannerTint
+let festiveLogo = Theme.logoColors
+let festiveHammer = PowerUp.hammer.bannerTint
+check(Set(PowerUp.allCases.map { $0.bannerTint }).count == 2,
+      "every power-up's banner lands on one of the two festive colours")
+check(PowerUp.hammer.bannerTint != PowerUp.bomb.bannerTint,
+      "and neighbours in the bar differ")
+check(PowerUp.hammer.bannerTint == festiveHammer,
+      "a power-up keeps the same festive colour every time it is asked")
+Theme.festive = false
+check(Theme.bannerTint == Theme.gift,
+      "off, an untinted banner is the ordinary accent")
+check(Theme.bannerTint != festiveBanner && Theme.logoColors != festiveLogo,
+      "on, the banner and the wordmark both change")
+check(festiveLogo.count == 3 && Theme.logoColors.count == 2,
+      "the festive wordmark takes a gold stop, to keep red-to-green out of the mud")
+check(Set(PowerUp.allCases.map { $0.bannerTint }).count == PowerUp.allCases.count,
+      "and each power-up is back to a banner colour of its own")
+Theme.festive = true
 WidgetSnapshot.isFestive = wasFestive
 
 // MARK: - Sound
