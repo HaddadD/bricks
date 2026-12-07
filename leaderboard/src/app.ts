@@ -1,9 +1,7 @@
 // The BRICKS! leaderboard API. See README.md for the reference.
 
-import { AttestError, verifyAttestation } from "./appattest";
-import { fromBase64, randomId, safeEqual, toBase64 } from "./bytes";
+import { randomId, safeEqual } from "./bytes";
 import { BUILTIN_BLOCKLIST, type BlockMode } from "./blocklist";
-import { CanonicalError, signedBytes } from "./canonical";
 import {
   around,
   boardKey,
@@ -14,18 +12,20 @@ import {
   rankOf,
   top,
 } from "./db";
-import { type AppEnv, type Deps, isPlatform, type Platform, truthy, unverifiedSettings } from "./env";
+import { type AppEnv, APPLE_PLATFORMS, bundleIds, type Deps, isPlatform, type Platform } from "./env";
 import { bad, CORS_HEADERS, errorResponse, HttpError, json, readJsonObject } from "./http";
-import { checkShape, compile, findBlocked, placeholderName, validateNickname } from "./nickname";
-import { implausible, VERIFIED_LIMITS, VERIFIED_SUBMIT_INTERVAL_SECONDS } from "./plausibility";
-import { checkProof, enforcePolicy } from "./proof";
+import {
+  IdentityRejected,
+  IdentityUnavailable,
+  parseGameCenter,
+  verifyGameCenter,
+  verifyPlayGames,
+} from "./identity";
+import { checkShape, compile, findBlocked, nicknameFromAccount, placeholderName } from "./nickname";
+import { implausible, LIMITS, SUBMIT_INTERVAL_SECONDS } from "./plausibility";
 import { allowIp, type Bucket, limitFor } from "./ratelimit";
 import { isWeekKey, weekOf } from "./week";
 
-const CHALLENGE_TTL_SECONDS = 300;
-/** Signed account requests (rename, delete) carry a timestamp that must be this fresh. */
-const ACCOUNT_TS_WINDOW_MS = 5 * 60 * 1000;
-const MAX_KEYS_PER_PLAYER = 20;
 const BOARD_CACHE_SECONDS = 30;
 
 const PLAYER_ID = /^[A-Za-z0-9_-]{22}$/;
@@ -89,166 +89,119 @@ function platformOf(body: Record<string, unknown>): Platform {
   return p;
 }
 
-function signedOrBad(body: Record<string, unknown>): void {
-  try {
-    signedBytes(body);
-  } catch (e) {
-    if (e instanceof CanonicalError) throw bad(e.message);
-    throw e;
-  }
-}
-
 async function loadPlayer(c: Ctx, id: string) {
   if (!PLAYER_ID.test(id)) throw new HttpError(404, "unknown_player", "No such player.");
   const p = await c.env.DB.prepare(
-    "SELECT id, nickname, hidden, last_submit_at FROM players WHERE id = ?",
+    "SELECT id, nickname, hidden, last_submit_at, identity FROM players WHERE id = ?",
   )
     .bind(id)
-    .first<{ id: string; nickname: string; hidden: number; last_submit_at: number | null }>();
+    .first<{ id: string; nickname: string; hidden: number; last_submit_at: number | null; identity: string | null }>();
   if (!p) throw new HttpError(404, "unknown_player", "No such player. Register again.");
   return p;
 }
 
-async function nicknameOrThrow(c: Ctx, raw: unknown): Promise<string> {
-  const r = validateNickname(raw, await extraMatchers(c.env.DB, c.deps.now()));
-  if (!r.ok) {
-    const message = {
-      length: "Nicknames are 3 to 16 characters.",
-      characters: "Nicknames use letters, digits, spaces, _ - and . only.",
-      blocked: "That nickname isn't allowed.",
-    }[r.reason];
-    throw new HttpError(422, "invalid_nickname", message, { reason: r.reason });
-  }
-  return r.nickname;
-}
-
-/** Common checks for signed account requests (rename, delete). */
-function accountBody(c: Ctx, body: Record<string, unknown>, id: string, action: string): Platform {
-  if (body.action !== action) throw bad(`action must be "${action}".`);
-  if (body.playerId !== id) throw bad("playerId in the body must match the URL.");
-  const ts = int(body, "ts") * 1000;
-  if (Math.abs(c.deps.now() - ts) > ACCOUNT_TS_WINDOW_MS) {
-    throw bad("ts must be the current Unix time in seconds (within 5 minutes).");
-  }
-  signedOrBad(body);
-  return platformOf(body);
-}
-
 // --- Players ---------------------------------------------------------------------------
 
-const registerPlayer: Handler = async (c) => {
-  const body = await readJsonObject(c.req);
-  await limitIp(c, "register");
-  const nickname = await nicknameOrThrow(c, body.nickname);
-  const id = randomId(16);
-  const now = c.deps.now();
-  await c.env.DB.prepare("INSERT INTO players (id, nickname, created_at, updated_at) VALUES (?, ?, ?, ?)")
-    .bind(id, nickname, now, now)
-    .run();
-  return json({ playerId: id, nickname }, 201);
-};
-
-const renamePlayer: Handler = async (c, { id }) => {
-  const body = await readJsonObject(c.req);
-  const platform = accountBody(c, body, id!, "rename");
-  await limitIp(c, "account");
-  await loadPlayer(c, id!);
-  const nickname = await nicknameOrThrow(c, body.nickname);
-  const outcome = await checkProof(c.env, c.deps, body, id!, platform);
-  enforcePolicy(c.env, platform, outcome);
-  await c.env.DB.prepare("UPDATE players SET nickname = ?, updated_at = ? WHERE id = ?")
-    .bind(nickname, c.deps.now(), id)
-    .run();
-  return json({ playerId: id, nickname, verified: outcome.verified });
-};
-
-// Deleting needs the playerId (the player's credential) and, when a proof is sent, a valid
-// one. It deliberately ignores REQUIRE_ATTESTATION: nobody should be unable to delete
-// their data because their device can't attest.
-const removePlayer: Handler = async (c, { id }) => {
-  const body = await readJsonObject(c.req);
-  const platform = accountBody(c, body, id!, "delete");
-  await limitIp(c, "account");
-  await loadPlayer(c, id!);
-  await checkProof(c.env, c.deps, body, id!, platform);
-  await deletePlayer(c.env.DB, id!);
-  return json({ deleted: true });
-};
-
-// --- App Attest ------------------------------------------------------------------------
-
-const attestChallenge: Handler = async (c) => {
-  await limitIp(c, "attest");
-  const challenge = randomId(32);
-  await c.env.KV.put(`ch:${challenge}`, "1", { expirationTtl: CHALLENGE_TTL_SECONDS });
-  return json({ challenge, expiresInSeconds: CHALLENGE_TTL_SECONDS });
-};
-
-const attestApple: Handler = async (c) => {
-  const body = await readJsonObject(c.req);
-  const playerId = str(body, "playerId");
-  const keyIdRaw = str(body, "keyId");
-  const challenge = str(body, "challenge", /^[A-Za-z0-9_-]{16,128}$/);
-  const attestationB64 = str(body, "attestationObject");
-  await limitIp(c, "attest");
-  await loadPlayer(c, playerId);
-
-  // One use only: burn the challenge before anything can fail.
-  const chKey = `ch:${challenge}`;
-  if (!(await c.env.KV.get(chKey))) {
-    throw new HttpError(400, "invalid_challenge", "Unknown or expired challenge; request a new one.");
+/** Checks the identity proof with Apple or Google: 'gc:<teamPlayerID>' or 'pg:<playerId>', and the account's name. */
+async function accountOf(c: Ctx, body: Record<string, unknown>, platform: Platform) {
+  const identity = body.identity;
+  if (typeof identity !== "object" || identity === null || Array.isArray(identity)) {
+    throw bad("identity is required: a Game Center or Play Games sign-in.");
   }
-  await c.env.KV.delete(chKey);
-
-  let keyId: string;
-  let attestationObject: Uint8Array;
+  const p = identity as Record<string, unknown>;
   try {
-    keyId = toBase64(fromBase64(keyIdRaw));
-    attestationObject = fromBase64(attestationB64);
-  } catch {
-    throw bad("keyId and attestationObject must be base64.");
-  }
-  let result;
-  try {
-    result = await verifyAttestation({
-      keyId,
-      attestationObject,
-      challenge,
-      appId: c.env.APPLE_APP_ID,
-      allowDevelopment: truthy(c.env.ALLOW_DEV_ATTESTATION),
-      rootsPem: c.deps.appleRootsPem,
-      now: new Date(c.deps.now()),
-    });
+    if (p.kind === "gamecenter") {
+      if (!APPLE_PLATFORMS.includes(platform)) throw bad("Game Center is for Apple platforms.");
+      const id = await verifyGameCenter(parseGameCenter(p), {
+        bundleIds: bundleIds(c.env),
+        fetch: c.deps.fetch,
+        now: c.deps.now(),
+      });
+      return { key: `gc:${id}`, name: body.nickname };
+    }
+    if (p.kind === "playgames") {
+      if (platform !== "android") throw bad("Play Games is for Android.");
+      if (typeof p.authCode !== "string" || p.authCode.length === 0 || p.authCode.length > 2048) {
+        throw bad("identity.authCode is required.");
+      }
+      const me = await verifyPlayGames(p.authCode, {
+        clientId: c.env.GOOGLE_WEB_CLIENT_ID,
+        clientSecret: c.env.GOOGLE_WEB_CLIENT_SECRET,
+        fetch: c.deps.fetch,
+      });
+      return { key: `pg:${me.playerId}`, name: me.displayName };
+    }
   } catch (e) {
-    if (e instanceof AttestError) throw new HttpError(401, "invalid_attestation", e.message);
+    if (e instanceof IdentityRejected) throw new HttpError(401, "invalid_identity", e.message);
+    if (e instanceof IdentityUnavailable) {
+      console.warn(`identity unavailable: ${e.message}`);
+      throw new HttpError(503, "identity_unavailable", "Couldn't check the sign-in right now; try again later.");
+    }
     throw e;
   }
+  throw bad('identity.kind must be "gamecenter" or "playgames".');
+}
 
-  const existing = await c.env.DB.prepare("SELECT player_id FROM attest_keys WHERE key_id = ?")
-    .bind(keyId)
-    .first<{ player_id: string }>();
-  if (existing) throw new HttpError(409, "key_exists", "This key is already registered.");
-  const count = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM attest_keys WHERE player_id = ?")
-    .bind(playerId)
-    .first<{ n: number }>();
+// Signing in is the only way onto the board: the app calls it whenever Game Center or Play
+// Games says the player is signed in. The first sign-in makes the player (or claims the
+// one the app made before accounts, when it sends that playerId); later ones return the
+// same player and follow any change to their account name.
+const signIn: Handler = async (c) => {
+  const body = await readJsonObject(c.req);
+  const platform = platformOf(body);
+  await limitIp(c, "signin");
+  const account = await accountOf(c, body, platform);
+  const nickname = await nicknameFromAccount(account.name, account.key, await extraMatchers(c.env.DB, c.deps.now()));
   const now = c.deps.now();
-  if ((count?.n ?? 0) >= MAX_KEYS_PER_PLAYER) {
-    // Keys pile up (a reinstall, a key the device lost): the one used longest ago goes,
-    // so a player is never locked out of posting.
-    await c.env.DB.prepare(
-      `DELETE FROM attest_keys WHERE key_id IN (SELECT key_id FROM attest_keys WHERE player_id = ?1
-         ORDER BY last_used_at ASC, created_at ASC LIMIT ?2)`,
-    )
-      .bind(playerId, (count?.n ?? 0) - MAX_KEYS_PER_PLAYER + 1)
-      .run();
+  const db = c.env.DB;
+
+  const existing = async () =>
+    db
+      .prepare("SELECT id, nickname, name_locked FROM players WHERE identity = ?")
+      .bind(account.key)
+      .first<{ id: string; nickname: string; name_locked: number }>();
+  const known = await existing();
+  if (known) {
+    if (!known.name_locked && known.nickname !== nickname) {
+      await db.prepare("UPDATE players SET nickname = ?, updated_at = ? WHERE id = ?").bind(nickname, now, known.id).run();
+    }
+    return json({ playerId: known.id, nickname: known.name_locked ? known.nickname : nickname });
   }
-  await c.env.DB.prepare(
-    `INSERT INTO attest_keys (key_id, player_id, public_key, counter, environment, created_at, last_used_at)
-     VALUES (?, ?, ?, 0, ?, ?, ?)`,
-  )
-    .bind(keyId, playerId, toBase64(result.publicKey), result.environment, now, now)
-    .run();
-  return json({ keyId, environment: result.environment }, 201);
+
+  // A player from before accounts: take them over, scores and all, if nobody has.
+  const legacy = body.playerId;
+  if (typeof legacy === "string" && PLAYER_ID.test(legacy)) {
+    try {
+      const r = await db
+        .prepare(
+          `UPDATE players SET identity = ?1, nickname = CASE WHEN name_locked THEN nickname ELSE ?2 END,
+             updated_at = ?3 WHERE id = ?4 AND identity IS NULL`,
+        )
+        .bind(account.key, nickname, now, legacy)
+        .run();
+      if (r.meta.changes) {
+        const row = await existing();
+        return json({ playerId: legacy, nickname: row?.nickname ?? nickname });
+      }
+    } catch (e) {
+      if (!/UNIQUE/i.test(String((e as Error).message))) throw e;
+    }
+  }
+
+  const id = randomId(16);
+  try {
+    await db
+      .prepare("INSERT INTO players (id, nickname, identity, created_at, updated_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(id, nickname, account.key, now, now)
+      .run();
+  } catch (e) {
+    // Two devices signing in at once: the other one made the player.
+    if (!/UNIQUE/i.test(String((e as Error).message))) throw e;
+    const row = await existing();
+    if (!row) throw e;
+    return json({ playerId: row.id, nickname: row.nickname });
+  }
+  return json({ playerId: id, nickname });
 };
 
 // --- Scores ----------------------------------------------------------------------------
@@ -274,22 +227,25 @@ const submitScore: Handler = async (c) => {
     durationSeconds: int(body, "durationSeconds"),
     endedAtMs: int(body, "endedAt") * 1000,
   };
-  signedOrBad(body);
   const now = c.deps.now();
 
-  // The loosest (verified) limits first: nothing that fails them is worth a proof check.
-  const why = implausible(stats, VERIFIED_LIMITS, now);
+  const why = implausible(stats, LIMITS, now);
   if (why) throw new HttpError(422, "implausible", `Score rejected: ${why}.`, { reason: why });
 
   await limitIp(c, "scores");
   const player = await loadPlayer(c, playerId);
+  // Only players signed in to Game Center or Play Games post: one from before accounts
+  // must sign in (which claims it) first.
+  if (!player.identity) {
+    throw new HttpError(403, "signin_required", "Sign in to Game Center or Play Games to post scores.");
+  }
 
   // One submission per player per 5 s, enforced with a compare-and-set in D1 (KV is
   // eventually consistent and can't do this exactly).
   const prev = player.last_submit_at;
-  if (prev !== null && now - prev < VERIFIED_SUBMIT_INTERVAL_SECONDS * 1000) {
+  if (prev !== null && now - prev < SUBMIT_INTERVAL_SECONDS * 1000) {
     throw new HttpError(429, "too_soon", "One score every 5 seconds, please.", {
-      retryAfter: Math.ceil((VERIFIED_SUBMIT_INTERVAL_SECONDS * 1000 - (now - prev)) / 1000),
+      retryAfter: Math.ceil((SUBMIT_INTERVAL_SECONDS * 1000 - (now - prev)) / 1000),
     });
   }
   const claimed = await c.env.DB.prepare(
@@ -301,33 +257,12 @@ const submitScore: Handler = async (c) => {
     throw new HttpError(429, "too_soon", "One score every 5 seconds, please.", { retryAfter: 5 });
   }
 
-  // A game that's turned away (bad proof, policy, duplicate) gives the slot back, so a
-  // retry with a fresh key, or the next game in a device's queue, isn't held up by it.
+  // A duplicate gives the slot back, so the next game in a device's queue isn't held up.
   const release = () =>
     c.env.DB.prepare("UPDATE players SET last_submit_at = ?1 WHERE id = ?2 AND last_submit_at = ?3")
       .bind(prev, playerId, now)
       .run()
       .catch(() => undefined);
-  let outcome: Awaited<ReturnType<typeof checkProof>>;
-  try {
-    outcome = await checkProof(c.env, c.deps, body, playerId, platform);
-    enforcePolicy(c.env, platform, outcome);
-  } catch (e) {
-    if (e instanceof HttpError && (e.status === 401 || e.status === 403)) await release();
-    throw e;
-  }
-
-  if (!outcome.verified) {
-    const u = unverifiedSettings(c.env);
-    if (prev !== null && now - prev < u.submitIntervalSeconds * 1000) {
-      throw new HttpError(429, "too_soon", `Unverified scores: one every ${u.submitIntervalSeconds} seconds.`, {
-        retryAfter: Math.ceil((u.submitIntervalSeconds * 1000 - (now - prev)) / 1000),
-      });
-    }
-    const whyU = implausible(stats, u, now);
-    if (whyU) throw new HttpError(422, "implausible", `Score rejected: ${whyU}.`, { reason: whyU });
-  }
-
   const dup = await c.env.DB.prepare("SELECT 1 FROM scores WHERE game_id = ?").bind(gameId).first();
   if (dup) {
     await release();
@@ -335,14 +270,15 @@ const submitScore: Handler = async (c) => {
   }
 
   const week = weekOf(stats.endedAtMs);
-  const verified = outcome.verified ? 1 : 0;
+  // Every game is from a signed-in account now, so every one counts as verified; the ':v'
+  // boards stay for clients that ask for ?verified=only.
   const best = (board: string) =>
-    c.env.DB.prepare(BEST_UPSERT).bind(board, playerId, stats.score, platform, verified, now);
+    c.env.DB.prepare(BEST_UPSERT).bind(board, playerId, stats.score, platform, 1, now);
   const statements = [
     c.env.DB.prepare(
       `INSERT INTO scores (game_id, player_id, score, lines, moves, duration_seconds, platform,
          app_version, verified, proof, verdict, week, ended_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, NULL, ?, ?, ?)`,
     ).bind(
       gameId,
       playerId,
@@ -352,17 +288,16 @@ const submitScore: Handler = async (c) => {
       stats.durationSeconds,
       platform,
       appVersion,
-      verified,
-      outcome.kind,
-      outcome.verdict ? JSON.stringify(outcome.verdict) : null,
+      player.identity.startsWith("gc:") ? "gamecenter" : "playgames",
       week,
       stats.endedAtMs,
       now,
     ),
     best("all"),
     best(`w:${week}`),
+    best("all:v"),
+    best(`w:${week}:v`),
   ];
-  if (verified) statements.push(best("all:v"), best(`w:${week}:v`));
   try {
     await c.env.DB.batch(statements);
   } catch (e) {
@@ -380,8 +315,7 @@ const submitScore: Handler = async (c) => {
   return json(
     {
       accepted: true,
-      verified: outcome.verified,
-      ...(outcome.note ? { reason: outcome.note } : {}),
+      verified: true,
       week,
       alltime: alltime && { rank: alltime.rank, best: alltime.score },
       weekly: weekly && { rank: weekly.rank, best: weekly.score },
@@ -483,7 +417,8 @@ const adminPlayers: Handler = async (c) => {
     `SELECT p.id AS playerId, p.nickname, p.hidden, p.created_at AS createdAt, p.updated_at AS updatedAt,
        p.last_submit_at AS lastSubmitAt,
        (SELECT score FROM bests WHERE board = 'all' AND player_id = p.id) AS best,
-       (SELECT COUNT(*) FROM attest_keys WHERE player_id = p.id) AS keys,
+       CASE substr(p.identity, 1, 3) WHEN 'gc:' THEN 'gamecenter' WHEN 'pg:' THEN 'playgames' END AS account,
+       p.name_locked AS nameLocked,
        (SELECT COUNT(*) FROM scores WHERE player_id = p.id) AS games
      FROM players p
      WHERE (?1 IS NULL OR p.nickname LIKE '%' || ?1 || '%' OR p.id = ?1)
@@ -519,7 +454,7 @@ const adminHide =
   };
 
 // The admin may set any well-formed name (the blocklist doesn't apply to them), or omit it
-// to give the player a neutral "Player 1234".
+// to give the player a neutral "Player 1234". Either way it sticks.
 const adminRename: Handler = async (c, { id }) => {
   const body = await readJsonObject(c.req).catch(() => ({}) as Record<string, unknown>);
   let nickname = placeholderName();
@@ -528,7 +463,8 @@ const adminRename: Handler = async (c, { id }) => {
     if (!r.ok) throw new HttpError(422, "invalid_nickname", "Malformed nickname.", { reason: r.reason });
     nickname = r.nickname;
   }
-  const r = await c.env.DB.prepare("UPDATE players SET nickname = ?, updated_at = ? WHERE id = ?")
+  // Locked, so the player's next sign-in doesn't put their account name back.
+  const r = await c.env.DB.prepare("UPDATE players SET nickname = ?, name_locked = 1, updated_at = ? WHERE id = ?")
     .bind(nickname, c.deps.now(), id)
     .run();
   if (!r.meta.changes) throw new HttpError(404, "unknown_player", "No such player.");
@@ -593,11 +529,7 @@ const adminUnblock: Handler = async (c, { word }) => {
 // --- Routing ---------------------------------------------------------------------------
 
 const ROUTES: Route[] = [
-  route("POST", "/v1/players", registerPlayer),
-  route("PATCH", "/v1/players/:id", renamePlayer),
-  route("DELETE", "/v1/players/:id", removePlayer),
-  route("POST", "/v1/attest/challenge", attestChallenge),
-  route("POST", "/v1/attest/apple", attestApple),
+  route("POST", "/v1/players", signIn),
   route("POST", "/v1/scores", submitScore),
   route("GET", "/v1/boards/:board", getBoard),
   route("GET", "/v1/boards/:board/around/:playerId", getAround),
@@ -656,7 +588,6 @@ export async function housekeeping(env: AppEnv, nowMs: number): Promise<void> {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM bests WHERE board LIKE 'w:%' AND substr(board, 3, 10) < ?").bind(oldestWeek),
     env.DB.prepare("DELETE FROM scores WHERE created_at < ?").bind(nowMs - RETENTION.scoresDays * DAY_MS),
-    env.DB.prepare(`DELETE FROM attest_keys WHERE player_id IN (${idle})`).bind(idleCutoff),
     env.DB.prepare(`DELETE FROM players WHERE id IN (${idle})`).bind(idleCutoff),
   ]);
 }
