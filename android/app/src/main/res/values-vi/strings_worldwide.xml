@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Toàn cầu</string>
     <string name="worldwide_subtitle">Một bảng điểm cao cho mọi người chơi</string>
-    <string name="worldwide_join_body">Đưa những ván hay nhất của bạn lên cùng một bảng với người chơi trên iPhone, iPad, Mac và Android. Chọn một biệt danh — người khác chỉ thấy tên đó.</string>
-    <string name="worldwide_nickname">Biệt danh</string>
-    <string name="worldwide_nickname_hint">3 đến 16 chữ cái hoặc số</string>
-    <string name="worldwide_join">Tham gia</string>
-    <string name="worldwide_privacy">Chỉ hiện biệt danh, điểm và loại thiết bị của bạn. Không cần tài khoản hay email. Rời đi bất cứ lúc nào và mọi thứ sẽ bị xóa.</string>
     <string name="worldwide_all_time">Mọi thời đại</string>
     <string name="worldwide_this_week">Tuần này</string>
     <string name="worldwide_week_resets">Tuần mới bắt đầu vào mỗi thứ Hai.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Không kết nối được với bảng. Hãy kiểm tra kết nối.</string>
     <string name="worldwide_try_again">Thử lại</string>
     <string name="worldwide_playing_as">Đang chơi với tên %1$s</string>
-    <string name="worldwide_change_nickname">Đổi biệt danh</string>
-    <string name="worldwide_save">Lưu</string>
-    <string name="worldwide_leave">Rời bảng</string>
-    <string name="worldwide_leave_title">Rời bảng toàn cầu?</string>
-    <string name="worldwide_leave_body">Biệt danh và mọi điểm bạn đã gửi sẽ bị xóa. Các ván chơi trên thiết bị này vẫn còn.</string>
-    <string name="worldwide_leave_confirm">Rời đi</string>
-    <string name="worldwide_not_allowed">Biệt danh này không được phép. Hãy thử tên khác.</string>
-    <string name="worldwide_bad_characters">Chỉ dùng chữ cái, số, khoảng trắng, _ - hoặc .</string>
-    <string name="worldwide_too_many">Thử quá nhiều lần. Đợi một chút rồi thử lại.</string>
-    <string name="worldwide_unverified">Không kiểm tra được thiết bị này nên điểm của nó chưa thể lên bảng lúc này.</string>
-    <string name="worldwide_gone">Bạn không còn trên bảng nữa. Hãy chọn biệt danh để tham gia lại.</string>
+    <string name="worldwide_signed_in_note">Tên Play Trò chơi và điểm cao nhất của bạn hiển thị trên bảng này.</string>
+    <string name="worldwide_sign_in_note">Đăng nhập vào Play Trò chơi để đưa điểm của bạn lên bảng này.</string>
+    <string name="worldwide_sign_in_failed">Không đăng nhập được vào bảng này. Sẽ thử lại vào lần tới bạn mở BRICKS!</string>
     <string name="worldwide_you">Bạn</string>
 </resources>

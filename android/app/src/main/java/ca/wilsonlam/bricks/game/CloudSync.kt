@@ -21,8 +21,6 @@ data class CloudSave(
     val stats: PlayerStats = PlayerStats(),
     /** The settings the player has chosen, by key; a missing key was never set. */
     val settings: Map<String, Boolean> = emptyMap(),
-    /** The worldwide board's player, so a reinstall keeps the same entry; the newer copy wins. */
-    val worldwide: WorldwideIdentity? = null,
 ) {
     /** Whether [other]'s game in progress is the one to keep over this one's. */
     fun loses(other: CloudSave): Boolean = other.game != null && (game == null || other.savedAt > savedAt)
@@ -46,7 +44,6 @@ data class CloudSave(
                 best = max(max(mine.best, theirs.best), max(mine.stats.bestScore, theirs.stats.bestScore)),
                 stats = mine.stats.merged(theirs.stats, otherGameWins = theirsWins),
                 settings = theirs.settings + mine.settings,
-                worldwide = WorldwideIdentity.newer(mine.worldwide, theirs.worldwide),
             )
         }
 
@@ -106,13 +103,6 @@ interface SyncedSettings {
     fun adoptMissing(values: Map<String, Boolean>)
 }
 
-/** The worldwide board's identity, as it travels in the save. */
-interface SyncedIdentity {
-    fun export(): WorldwideIdentity?
-    /** Takes [other] if it is newer than this device's. */
-    fun adopt(other: WorldwideIdentity?)
-}
-
 /**
  * Keeps the game, best score, stats and settings in the Play Games snapshot. Port of
  * GameSync.swift with Saved Games in place of iCloud: read on launch and on coming back
@@ -133,8 +123,6 @@ class CloudSync(
     private val marks: KeyValueStore,
     /** Null while signed out (or with Play Games off): nothing is read or written. */
     var cloud: CloudSaves? = null,
-    /** The worldwide board's player, or null to leave it out. */
-    private val identity: SyncedIdentity? = null,
 ) {
     companion object {
         /** Moves in quick succession go up as one write. */
@@ -166,7 +154,6 @@ class CloudSync(
         best = model.best,
         stats = progress.stats,
         settings = settings.export(),
-        worldwide = identity?.export(),
     )
 
     fun saveSoon() {
@@ -209,7 +196,6 @@ class CloudSync(
             }
             progress.adopt(merged.stats)
             settings.adoptMissing(saved.settings)
-            identity?.adopt(merged.worldwide)
         }
         marks.putBoolean(READ_KEY, true)
         val now = local()

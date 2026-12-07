@@ -1,3 +1,1 @@
-新功能：全球榜。起一个昵称加入，和 iPhone、iPad、Mac 及 Android 上的玩家同榜比拼最佳成绩，有总榜和周榜。完全自愿，只显示你的昵称、分数和设备类型。
-
-修复：消行有时会重复计分的问题；用返回键离开时，游戏也会同步到 Saved Games。
+改进：全球榜现在使用 Play Games。登录 Play Games 后，你的最佳成绩会以你的 Play Games 名称自动上榜，与 iPhone、iPad、Mac 及 Android 上的玩家同榜比拼，无需取昵称或加入。未登录也可以查看榜单。

@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Cały świat</string>
     <string name="worldwide_subtitle">Jedna tablica rekordów dla wszystkich graczy</string>
-    <string name="worldwide_join_body">Umieść swoje najlepsze gry na jednej tablicy z graczami na iPhonie, iPadzie, Macu i Androidzie. Wybierz pseudonim – tylko on jest widoczny.</string>
-    <string name="worldwide_nickname">Pseudonim</string>
-    <string name="worldwide_nickname_hint">Od 3 do 16 liter lub cyfr</string>
-    <string name="worldwide_join">Dołącz</string>
-    <string name="worldwide_privacy">Widać tylko twój pseudonim, wyniki i rodzaj urządzenia. Bez konta i e-maila. Odejdź w każdej chwili, a wszystko zostanie usunięte.</string>
     <string name="worldwide_all_time">Wszech czasów</string>
     <string name="worldwide_this_week">Ten tydzień</string>
     <string name="worldwide_week_resets">Nowy tydzień zaczyna się w każdy poniedziałek.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Nie udało się połączyć z tablicą. Sprawdź połączenie.</string>
     <string name="worldwide_try_again">Spróbuj ponownie</string>
     <string name="worldwide_playing_as">Grasz jako %1$s</string>
-    <string name="worldwide_change_nickname">Zmień pseudonim</string>
-    <string name="worldwide_save">Zapisz</string>
-    <string name="worldwide_leave">Opuść tablicę</string>
-    <string name="worldwide_leave_title">Opuścić światową tablicę?</string>
-    <string name="worldwide_leave_body">Twój pseudonim i wszystkie wysłane wyniki zostaną usunięte. Gry na tym urządzeniu zostaną.</string>
-    <string name="worldwide_leave_confirm">Opuść</string>
-    <string name="worldwide_not_allowed">Ten pseudonim jest niedozwolony. Spróbuj innego.</string>
-    <string name="worldwide_bad_characters">Używaj tylko liter, cyfr, spacji, _ - lub .</string>
-    <string name="worldwide_too_many">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>
-    <string name="worldwide_unverified">Nie udało się sprawdzić tego urządzenia, więc jego wyniki nie mogą teraz trafić na tablicę.</string>
-    <string name="worldwide_gone">Nie ma cię już na tablicy. Wybierz pseudonim, żeby dołączyć ponownie.</string>
+    <string name="worldwide_signed_in_note">Twoja nazwa w Grach Play i najlepsze wyniki są widoczne na tej tablicy.</string>
+    <string name="worldwide_sign_in_note">Zaloguj się w Grach Play, aby twoje wyniki trafiły na tę tablicę.</string>
+    <string name="worldwide_sign_in_failed">Nie udało się zalogować do tej tablicy. Kolejna próba nastąpi przy następnym otwarciu BRICKS!</string>
     <string name="worldwide_you">Ty</string>
 </resources>
