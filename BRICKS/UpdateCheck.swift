@@ -152,7 +152,7 @@ struct UpdateRequiredView: View {
                         .padding(.vertical, 13)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(LinearGradient(colors: [Color(hex: 0xF08FB4), Color(hex: 0xB39BF0)], startPoint: .leading, endPoint: .trailing))
+                                .fill(Theme.buttonGradient)
                         )
                 }
                 .buttonStyle(.plain)

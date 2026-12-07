@@ -243,27 +243,41 @@ enum Theme {
     static var bannerTint: Color { festive ? festiveBanner(0) : gift }
 
     /// The wordmark, in the three places it is drawn.
-    ///
-    /// Red and green sit opposite each other on the wheel, so blending straight from one
-    /// to the other passes through a muddy brown in the middle of the word. The gold stop
-    /// keeps it saturated the whole way across and reads as tinsel rather than a smudge.
     static var logoColors: [Color] {
         festive
-            ? [Color(hex: 0xE2606B), Color(hex: 0xE8B23A), Color(hex: 0x4FA86B)]
+            ? [Color(hex: 0xE2606B), Color(hex: 0x4FA86B)]
             : [Color(hex: 0xF08FB4), Color(hex: 0xA6BDF7)]
     }
 
-    /// Where each of `logoColors` sits across the word. Evenly spaced, the gold would
-    /// land dead centre and the green would only arrive on the final letter; pulling it
-    /// forward gives each of the three colours about a third of "BRICKS!".
-    private static var logoLocations: [CGFloat] { festive ? [0, 0.42, 0.92] : [0, 1] }
+    /// The filled buttons that carry white text — "Play again" and "Update". Christmas
+    /// hands them the deepened holly and pine the banners already wear, since the pastel
+    /// pair would not hold white at this size.
+    static var buttonColors: [Color] {
+        festive
+            ? [festiveBanner(0), festiveBanner(1)]
+            : [Color(hex: 0xF08FB4), Color(hex: 0xB39BF0)]
+    }
 
-    static var logoGradient: LinearGradient {
-        LinearGradient(
-            stops: zip(logoColors, logoLocations).map { .init(color: $0, location: $1) },
-            startPoint: .leading,
-            endPoint: .trailing
-        )
+    static var logoGradient: LinearGradient { run(logoColors) }
+    static var buttonGradient: LinearGradient { run(buttonColors) }
+
+    /// Left to right through two colours.
+    ///
+    /// Red sits opposite green on the wheel, so any blend between them averages to a
+    /// muddy brown at the halfway mark — there is no pair of a festive red and a festive
+    /// green that doesn't. Christmas therefore holds each colour flat across its own half
+    /// and trades them over a narrow band, so the brown is a seam rather than a stretch:
+    /// about half a letter in the wordmark, and a finger's width on a button, where a
+    /// wide fill would otherwise show it as a smear. The pastel pair are neighbours on
+    /// the wheel and blend clean, so they run the whole way.
+    private static let festiveSeam: (CGFloat, CGFloat) = (0.47, 0.53)
+
+    private static func run(_ colors: [Color]) -> LinearGradient {
+        let stops: [Gradient.Stop] = festive
+            ? [.init(color: colors[0], location: 0), .init(color: colors[0], location: festiveSeam.0),
+               .init(color: colors[1], location: festiveSeam.1), .init(color: colors[1], location: 1)]
+            : [.init(color: colors[0], location: 0), .init(color: colors[1], location: 1)]
+        return LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing)
     }
 
     static func block(_ index: Int) -> Color { blocks[index % blocks.count] }

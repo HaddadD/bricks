@@ -869,6 +869,7 @@ check(WidgetSnapshot.isFestive, "and reads back on again")
 Theme.festive = true
 let festiveBanner = Theme.bannerTint
 let festiveLogo = Theme.logoColors
+let festiveButton = Theme.buttonColors
 let festiveHammer = PowerUp.hammer.bannerTint
 check(Set(PowerUp.allCases.map { $0.bannerTint }).count == 2,
       "every power-up's banner lands on one of the two festive colours")
@@ -881,8 +882,12 @@ check(Theme.bannerTint == Theme.gift,
       "off, an untinted banner is the ordinary accent")
 check(Theme.bannerTint != festiveBanner && Theme.logoColors != festiveLogo,
       "on, the banner and the wordmark both change")
-check(festiveLogo.count == 3 && Theme.logoColors.count == 2,
-      "the festive wordmark takes a gold stop, to keep red-to-green out of the mud")
+check(festiveLogo.count == 2 && Theme.logoColors.count == 2,
+      "the wordmark runs through two colours either way — red to green, or pink to periwinkle")
+check(Theme.buttonColors != festiveButton,
+      "the filled buttons change with it")
+check(festiveButton == [Theme.festiveBanner(0), Theme.festiveBanner(1)],
+      "wearing the same holly and pine as the banners, deep enough to carry white text")
 check(Set(PowerUp.allCases.map { $0.bannerTint }).count == PowerUp.allCases.count,
       "and each power-up is back to a banner colour of its own")
 Theme.festive = true
