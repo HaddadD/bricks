@@ -35,8 +35,10 @@
     <string name="builder">בנאי</string>
     <string name="cancel">ביטול</string>
     <string name="challenge">אתגר</string>
+    <string name="christmas_theme">ערכת חג המולד</string>
     <string name="clean_slate">לוח נקי</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">מנקה שטח 3×3 — כוון ואשר</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">נקה בתור אחד ונקה שוב בתור שאחריו, ומתחיל קומבו שעולה לצד הניקוד שלך.\n\nכל שורה נחשבת, ולכן שבירת שלוש בבת אחת מקדמת אותו בשלוש. שבירת שתיים או יותר בבת אחת, וכן כל קומבו חמישי, צובעות את כל הלוח באדום וירוק. תור שלא מנקה דבר מסיים את הרצף.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">נקה בתור אחד ונקה שוב בתור שאחריו, ומתחיל קומבו שעולה לצד הניקוד שלך.\n\nכל שורה נחשבת, ולכן שבירת שלוש בבת אחת מקדמת אותו בשלוש. כל קומבו חמישי צובע את כל הלוח בצבעי הקשת. תור שלא מנקה דבר מסיים את הרצף.</string>
     <string name="close_call">על חוט השערה</string>
     <string name="combo_x">קומבו %d</string>

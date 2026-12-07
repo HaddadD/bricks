@@ -35,8 +35,10 @@
     <string name="builder">بنّاء</string>
     <string name="cancel">إلغاء</string>
     <string name="challenge">تحدٍ</string>
+    <string name="christmas_theme">مظهر عيد الميلاد</string>
     <string name="clean_slate">لوح نظيف</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">يمسح منطقة 3×3 — سدّد ثم أكّد</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">امسح في دور ثم امسح مرة أخرى في الدور الذي يليه مباشرة، فيبدأ كومبو يتصاعد بجوار نقاطك.\n\nكل صف يُحسب، فكسر ثلاثة معًا يدفع الكومبو ثلاث درجات. كسر صفّين أو أكثر معًا، أو كل كومبو خامس، يصبغ اللوح كله بالأحمر والأخضر. الدور الذي لا يمسح شيئًا ينهي السلسلة.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">امسح في دور ثم امسح مرة أخرى في الدور الذي يليه مباشرة، فيبدأ كومبو يتصاعد بجوار نقاطك.\n\nكل صف يُحسب، فكسر ثلاثة معًا يدفع الكومبو ثلاث درجات. كل كومبو خامس يصبغ اللوح كله بألوان قوس قزح. الدور الذي لا يمسح شيئًا ينهي السلسلة.</string>
     <string name="close_call">بشق الأنفس</string>
     <string name="combo_x">كومبو %d</string>

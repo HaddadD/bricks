@@ -37,8 +37,10 @@
     <string name="builder">Builder</string>
     <string name="cancel">Cancel</string>
     <string name="challenge">Challenge</string>
+    <string name="christmas_theme">Christmas theme</string>
     <string name="clean_slate">Clean Slate</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Clear a 3×3 area — aim it, then confirm</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Clear on one turn and clear again on the very next one and a combo starts, counting up beside your score.\n\nEvery line counts, so breaking three at once moves it on three. Break two or more at once, or pass every fifth combo, and the whole board turns red and green. A turn that clears nothing ends the streak.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Clear on one turn and clear again on the very next one and a combo starts, counting up beside your score.\n\nEvery line counts, so breaking three at once moves it on three. Every fifth combo turns the whole board rainbow. A turn that clears nothing ends the streak.</string>
     <string name="close_call">Close Call</string>
     <string name="combo_x">Combo %d</string>

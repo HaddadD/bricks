@@ -35,8 +35,10 @@
     <string name="builder">Người xây</string>
     <string name="cancel">Huỷ</string>
     <string name="challenge">Thử thách</string>
+    <string name="christmas_theme">Chủ đề Giáng sinh</string>
     <string name="clean_slate">Bàn sạch trơn</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Xoá một vùng 3×3 — ngắm rồi xác nhận</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Xoá được ở một lượt rồi xoá tiếp ngay lượt sau là combo bắt đầu, đếm lên bên cạnh điểm của bạn.\n\nMỗi hàng đều được tính, nên xoá ba hàng một lúc thì combo nhảy ba. Xoá hai hàng trở lên trong một lượt, hoặc đến combo thứ năm, là cả bàn chuyển thành đỏ và xanh lá. Một lượt không xoá được gì sẽ ngắt chuỗi.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Xoá được ở một lượt rồi xoá tiếp ngay lượt sau là combo bắt đầu, đếm lên bên cạnh điểm của bạn.\n\nMỗi hàng đều được tính, nên xoá ba hàng một lúc thì combo nhảy ba. Cứ đến combo thứ năm là cả bàn chuyển thành cầu vồng. Một lượt không xoá được gì sẽ ngắt chuỗi.</string>
     <string name="close_call">Trong gang tấc</string>
     <string name="combo_x">Combo %d</string>

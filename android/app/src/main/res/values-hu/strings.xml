@@ -35,8 +35,10 @@
     <string name="builder">Építő</string>
     <string name="cancel">Mégse</string>
     <string name="challenge">Kihívás</string>
+    <string name="christmas_theme">Karácsonyi téma</string>
     <string name="clean_slate">Tiszta tábla</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3-as területet tüntet el — célozz, majd hagyd jóvá</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Tüntess el egy sort az egyik lépésben, majd a rögtön következőben is, és elindul egy kombó, ami a pontszámod mellett számol felfelé.\n\nMinden sor számít, így három egyszerre hárommal viszi előre. Két vagy több sor egyszerre, és minden ötödik kombó, vörös-zöldre festi az egész táblát. Egy olyan lépés, ami semmit sem tüntet el, véget vet a sorozatnak.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Tüntess el egy sort az egyik lépésben, majd a rögtön következőben is, és elindul egy kombó, ami a pontszámod mellett számol felfelé.\n\nMinden sor számít, így három egyszerre hárommal viszi előre. Minden ötödik kombó szivárványszínűvé festi az egész táblát. Egy olyan lépés, ami semmit sem tüntet el, véget vet a sorozatnak.</string>
     <string name="close_call">Hajszálon múlt</string>
     <string name="combo_x">Kombó %d</string>

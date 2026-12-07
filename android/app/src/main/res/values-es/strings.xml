@@ -35,8 +35,10 @@
     <string name="builder">Constructor</string>
     <string name="cancel">Cancelar</string>
     <string name="challenge">Desafío</string>
+    <string name="christmas_theme">Tema navideño</string>
     <string name="clean_slate">Borrón y cuenta nueva</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Despeja un área de 3×3: apunta y confirma</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Despeja en un turno y vuelve a despejar justo en el siguiente y empieza un combo, que va subiendo junto a tu puntuación.\n\nCada línea cuenta, así que romper tres de golpe lo avanza tres. Si rompes dos o más de golpe, o cada cinco combos, todo el tablero se vuelve rojo y verde. Un turno sin despejar nada acaba con la racha.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Despeja en un turno y vuelve a despejar justo en el siguiente y empieza un combo, que va subiendo junto a tu puntuación.\n\nCada línea cuenta, así que romper tres de golpe lo avanza tres. Cada cinco combos, todo el tablero se vuelve arcoíris. Un turno sin despejar nada acaba con la racha.</string>
     <string name="close_call">Por los pelos</string>
     <string name="combo_x">Combo %d</string>

@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -91,7 +90,7 @@ fun GameOver(game: GameSnapshot, games: GamesUi = GamesUi(), onPlayAgain: () -> 
                     .padding(top = 4.dp)
                     .fillMaxWidth()
                     .background(
-                        Brush.horizontalGradient(listOf(Bricks.playStart, Bricks.playEnd)),
+                        horizontalRun(Bricks.buttonColors, colors.isFestive),
                         RoundedCornerShape(16.dp),
                     )
                     .clickable(onClick = onPlayAgain)

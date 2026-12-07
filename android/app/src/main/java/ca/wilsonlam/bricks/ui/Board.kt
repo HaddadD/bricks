@@ -193,7 +193,7 @@ private fun BombAim(game: GameSnapshot, cell: Dp) {
         exit = scaleOut(targetScale = 0.85f) + fadeOut(tween(150)),
     ) {
         if (shown == null) return@AnimatedVisibility
-        val tint = PowerUp.BOMB.bannerTint
+        val tint = PowerUp.BOMB.bannerTint(Bricks.colors.isFestive)
         val gap = BoardMetrics.gap(cell)
         val inner = cell - gap
         val minRow = max(0, shown.r - 1)

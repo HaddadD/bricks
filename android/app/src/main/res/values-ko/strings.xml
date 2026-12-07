@@ -35,8 +35,10 @@
     <string name="builder">건설가</string>
     <string name="cancel">취소</string>
     <string name="challenge">챌린지</string>
+    <string name="christmas_theme">크리스마스 테마</string>
     <string name="clean_slate">완전히 비움</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3 범위를 지웁니다 — 조준한 뒤 확정</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">한 턴에 지우고 바로 다음 턴에도 지우면 콤보가 시작되어 점수 옆에서 올라갑니다.\n\n지운 줄은 모두 세므로 세 줄을 한 번에 지우면 셋이 올라갑니다. 두 줄 이상을 한 번에 지울 때와 다섯 콤보마다 보드 전체가 빨강과 초록으로 바뀝니다. 아무것도 지우지 못한 턴에 연속이 끊깁니다.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">한 턴에 지우고 바로 다음 턴에도 지우면 콤보가 시작되어 점수 옆에서 올라갑니다.\n\n지운 줄은 모두 세므로 세 줄을 한 번에 지우면 셋이 올라갑니다. 다섯 콤보마다 보드 전체가 무지개색으로 바뀝니다. 아무것도 지우지 못한 턴에 연속이 끊깁니다.</string>
     <string name="close_call">가까스로</string>
     <string name="combo_x">%d 콤보</string>

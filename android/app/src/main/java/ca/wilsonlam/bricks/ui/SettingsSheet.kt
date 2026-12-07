@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.RestartAlt
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import ca.wilsonlam.bricks.Effects
 import ca.wilsonlam.bricks.R
 import ca.wilsonlam.bricks.Settings
+import ca.wilsonlam.bricks.game.Palette
 import kotlinx.coroutines.launch
 
 /** The settings sheet behind the gear icon. Port of SettingsView.swift. */
@@ -120,6 +122,13 @@ fun SettingsSheet(
                         modifier = Modifier.size(22.dp),
                     )
                 }
+                Divider()
+                ToggleRow(
+                    Icons.Filled.AcUnit, Bricks.block(Palette.YEAR_ROUND_COUNT),
+                    stringResource(R.string.christmas_theme),
+                    stringResource(if (settings.festive) R.string.on else R.string.off),
+                    settings.festive, Bricks.block(Palette.YEAR_ROUND_COUNT + 1),
+                ) { settings.festive = it }
                 if (onWorldwide != null) {
                     Divider()
                     Row(

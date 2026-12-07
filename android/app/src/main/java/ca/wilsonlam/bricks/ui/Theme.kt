@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -60,6 +61,16 @@ data class BricksColors(
     val card: Color,
     val chipBorder: Color,
     val shadow: Color,
+    /** Whether the Christmas theme is on; the colours below already account for it. */
+    val isFestive: Boolean = false,
+    /**
+     * The gift square's mark and its glow. Christmas moves them to holly on pine, which
+     * is why they are their own pair rather than a reuse of [gift] — that one is the
+     * app's accent, worn by the combo pill, the How-to-play dots and the power-up badges,
+     * and taking it along would dress the whole app rather than the board.
+     */
+    val giftMark: Color = gift,
+    val giftMarkGlow: Color = giftGlow,
 ) {
     companion object {
         val light = BricksColors(
@@ -98,14 +109,41 @@ data class BricksColors(
             chipBorder = hex(0x453D54),
             shadow = hex(0x000000),
         )
+
+        /**
+         * The same surfaces with Christmas on. The background washes blush at the head
+         * and pine at the foot, kept faint: the board, the tray and the power-up chips
+         * all sit on it and have to stay readable, so it's a wash rather than a colour.
+         */
+        fun of(isDark: Boolean, festive: Boolean): BricksColors {
+            val base = if (isDark) dark else light
+            if (!festive) return base
+            return base.copy(
+                backgroundTop = if (isDark) hex(0x2B1D22) else hex(0xFCF1EF),
+                backgroundBottom = if (isDark) hex(0x15201A) else hex(0xE6F0E7),
+                isFestive = true,
+                giftMark = if (isDark) hex(0xEE7E86) else hex(0xC9565F),
+                giftMarkGlow = if (isDark) hex(0x263A2C) else hex(0xDCEDDD),
+            )
+        }
     }
 }
+
+/**
+ * Holly and pine taken deep enough to carry white text, for a banner filled with one
+ * rather than outlined in it. `index` picks between them, so a given power-up always
+ * wears the same colour and neighbours differ — the board's banding, on a capsule.
+ */
+fun festiveBanner(index: Int): Color = if (index % 2 == 0) hex(0xC9565F) else hex(0x3E8E5E)
 
 object Bricks {
     val urgent = hex(0xE8555F)
     val urgentGlow = hex(0xFFD0D0)
-    val titleStart = hex(0xF08FB4)
-    val titleEnd = hex(0xA6BDF7)
+
+    // The year-round accent pair, worn by the Worldwide sheet and the update screen's
+    // step numbers and progress. These are Android's stand-in for `Theme.gift` on iOS,
+    // which Christmas leaves alone: it dresses the board and the chrome around it, not
+    // every accent in the app.
     val playStart = hex(0xF08FB4)
     val playEnd = hex(0xB39BF0)
 
@@ -115,12 +153,61 @@ object Bricks {
 
     val colors: BricksColors
         @Composable @ReadOnlyComposable get() = LocalBricksColors.current
+
+    /** The wordmark, in the places it is drawn. */
+    val titleColors: List<Color>
+        @Composable @ReadOnlyComposable get() =
+            if (colors.isFestive) listOf(hex(0xE2606B), hex(0x4FA86B))
+            else listOf(hex(0xF08FB4), hex(0xA6BDF7))
+
+    /**
+     * The filled buttons that carry white text — "Play again" and "Update". Christmas
+     * hands them the deepened holly and pine the banners already wear, since the pastel
+     * pair would not hold white at this size.
+     */
+    val buttonColors: List<Color>
+        @Composable @ReadOnlyComposable get() =
+            if (colors.isFestive) listOf(festiveBanner(0), festiveBanner(1))
+            else listOf(hex(0xF08FB4), hex(0xB39BF0))
+
+    /** What a banner wears when it has no power-up to take a colour from. */
+    val bannerTint: Color
+        @Composable @ReadOnlyComposable get() = if (colors.isFestive) festiveBanner(0) else colors.gift
 }
+
+/**
+ * Left to right through two colours.
+ *
+ * Red sits opposite green on the wheel, so any blend between them averages to a muddy
+ * brown at the halfway mark — there is no pair of a festive red and a festive green that
+ * doesn't. Christmas therefore holds each colour flat across its own half and trades them
+ * over a narrow seam, so the brown is a seam rather than a stretch: about half a letter in
+ * the wordmark, and a finger's width on a button, where a wide fill would otherwise show
+ * it as a smear. The pastel pair are neighbours on the wheel and blend clean, so they run
+ * the whole way.
+ */
+fun horizontalRun(colors: List<Color>, festive: Boolean): Brush =
+    if (festive) {
+        Brush.horizontalGradient(
+            0f to colors[0], 0.47f to colors[0], 0.53f to colors[1], 1f to colors[1],
+        )
+    } else {
+        Brush.horizontalGradient(colors)
+    }
 
 val PowerUp.tint: Color get() = hex(tintHex)
 
-/** The same colour taken deep enough to carry white text, for a banner filled with it. */
-val PowerUp.bannerTint: Color get() = hex(tintHex, 0.66f)
+/**
+ * The same colour taken deep enough to carry white text, for a banner filled with it.
+ *
+ * Christmas overrides it: every banner and toast goes holly or pine, chosen by the
+ * power-up's place in `entries` so each one keeps a fixed colour and the five don't all
+ * land on the same. It costs some of the signal — the banner's hue no longer says *which*
+ * power-up is armed, only that one is — which is the price of the theme reaching the
+ * chrome as well as the board.
+ */
+fun PowerUp.bannerTint(festive: Boolean): Color =
+    if (festive) festiveBanner(PowerUp.entries.indexOf(this)) else hex(tintHex, 0.66f)
 
 val LocalBricksColors = staticCompositionLocalOf { BricksColors.light }
 
@@ -156,8 +243,8 @@ fun rounded(points: Float, weight: FontWeight, color: Color = Color.Unspecified)
     )
 
 @Composable
-fun BricksTheme(dark: Boolean, content: @Composable () -> Unit) {
-    val colors = if (dark) BricksColors.dark else BricksColors.light
+fun BricksTheme(dark: Boolean, festive: Boolean, content: @Composable () -> Unit) {
+    val colors = BricksColors.of(dark, festive)
     val scheme = if (dark) {
         darkColorScheme(
             primary = colors.gift, background = colors.backgroundTop, surface = colors.card,

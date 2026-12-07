@@ -35,8 +35,10 @@
     <string name="builder">Staviteľ</string>
     <string name="cancel">Zrušiť</string>
     <string name="challenge">Výzva</string>
+    <string name="christmas_theme">Vianočná téma</string>
     <string name="clean_slate">Čistá doska</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Vyčistí oblasť 3×3 — zamier a potvrď</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Vyčisti v jednom ťahu a vyčisti znova hneď v ďalšom a začne kombo, ktoré rastie vedľa tvojho skóre.\n\nPočíta sa každý rad, takže tri naraz posunú kombo o tri. Dva alebo viac radov naraz i každé piate kombo zafarbia celú dosku do červena a zelena. Ťah, ktorý nič nevyčistí, sériu ukončí.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Vyčisti v jednom ťahu a vyčisti znova hneď v ďalšom a začne kombo, ktoré rastie vedľa tvojho skóre.\n\nPočíta sa každý rad, takže tri naraz posunú kombo o tri. Každé piate kombo zafarbí celú dosku do dúhy. Ťah, ktorý nič nevyčistí, sériu ukončí.</string>
     <string name="close_call">O vlások</string>
     <string name="combo_x">Kombo %d</string>

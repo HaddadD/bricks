@@ -35,8 +35,10 @@
     <string name="builder">Constructor</string>
     <string name="cancel">Cancel·la</string>
     <string name="challenge">Repte</string>
+    <string name="christmas_theme">Tema de Nadal</string>
     <string name="clean_slate">Tauler net</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Neteja una àrea de 3×3 — apunta i confirma</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Neteja en un torn i torna a netejar en el següent i comença un combo que va pujant al costat de la puntuació.\n\nCada línia compta, així que trencar-ne tres de cop el fa avançar tres. Trencar-ne dues o més de cop, o cada cinquè combo, pinta tot el tauler de vermell i verd. Un torn que no neteja res acaba la ratxa.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Neteja en un torn i torna a netejar en el següent i comença un combo que va pujant al costat de la puntuació.\n\nCada línia compta, així que trencar-ne tres de cop el fa avançar tres. Cada cinquè combo pinta tot el tauler d\'arc de Sant Martí. Un torn que no neteja res acaba la ratxa.</string>
     <string name="close_call">Per poc</string>
     <string name="combo_x">Combo %d</string>

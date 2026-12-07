@@ -70,6 +70,8 @@ class BricksApp : Application() {
         settings = Settings(store, isPhone, effects)
         model = GameModel(store, scheduler, effects = effects)
         model.onChange = { snapshot.value = GameSnapshot.of(model) }
+        // Switching Christmas off puts the board's holly and pine back to pastels.
+        settings.onFestiveChanged = { model.retheme(it) }
         snapshot.value = GameSnapshot.of(model)
         updates = channelUpdates(this)
 

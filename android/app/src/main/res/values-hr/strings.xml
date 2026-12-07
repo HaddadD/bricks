@@ -35,8 +35,10 @@
     <string name="builder">Graditelj</string>
     <string name="cancel">Odustani</string>
     <string name="challenge">Izazov</string>
+    <string name="christmas_theme">Božićna tema</string>
     <string name="clean_slate">Čista ploča</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Čisti područje 3×3 — naciljaj, pa potvrdi</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Očisti u jednom potezu i očisti ponovno u sljedećem i počinje kombo koji raste uz tvoje bodove.\n\nSvaki red se računa, pa tri odjednom pomiču kombo za tri. Dva ili više redova odjednom, kao i svaki peti kombo, oboje cijelu ploču u crveno i zeleno. Potez koji ništa ne očisti prekida niz.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Očisti u jednom potezu i očisti ponovno u sljedećem i počinje kombo koji raste uz tvoje bodove.\n\nSvaki red se računa, pa tri odjednom pomiču kombo za tri. Svaki peti kombo oboji cijelu ploču u duginim bojama. Potez koji ništa ne očisti prekida niz.</string>
     <string name="close_call">Za dlaku</string>
     <string name="combo_x">Kombo %d</string>

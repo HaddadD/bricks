@@ -327,7 +327,7 @@ private fun Header(game: GameSnapshot, games: GamesUi, onTap: () -> Unit, onSett
             Text(
                 stringResource(R.string.bricks),
                 style = rounded(34f, FontWeight.Black).copy(
-                    brush = Brush.horizontalGradient(listOf(Bricks.titleStart, Bricks.titleEnd)),
+                    brush = horizontalRun(Bricks.titleColors, colors.isFestive),
                 ),
             )
             Text(
@@ -435,7 +435,9 @@ private fun ScoreBoard(game: GameSnapshot) {
 private fun ComboBadge(combo: Int, rainbow: Boolean) {
     val colors = Bricks.colors
     val fill = if (rainbow) {
-        Brush.horizontalGradient((0 until 5).map { Bricks.block(Palette.rainbowIndex(0, it * 2)) })
+        Brush.horizontalGradient((0 until 5).map {
+            Bricks.block(if (colors.isFestive) Palette.festiveIndex(0, it) else Palette.rainbowIndex(0, it * 2))
+        })
     } else {
         Brush.horizontalGradient(listOf(colors.gift, colors.gift))
     }
@@ -464,10 +466,12 @@ private fun Banner(game: GameSnapshot, top: Dp) {
     val hint = game.hint
     val toast = if (game.activePower == null) game.toast else null
     val text: String? = hint?.text() ?: toast?.text()
+    val festive = colors.isFestive
+    val plain = Bricks.bannerTint
     val tint = when {
-        hint != null -> game.activePower?.bannerTint ?: colors.gift
-        toast != null -> game.toastPower?.bannerTint ?: colors.gift
-        else -> colors.gift
+        hint != null -> game.activePower?.bannerTint(festive) ?: plain
+        toast != null -> game.toastPower?.bannerTint(festive) ?: plain
+        else -> plain
     }
     val last = remember { arrayOf<Pair<String, Color>?>(null) }
     if (text != null) last[0] = text to tint

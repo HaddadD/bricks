@@ -35,8 +35,10 @@
     <string name="builder">Bâtisseur</string>
     <string name="cancel">Annuler</string>
     <string name="challenge">Défi</string>
+    <string name="christmas_theme">Thème de Noël</string>
     <string name="clean_slate">Table rase</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Libère une zone 3×3 — visez, puis confirmez</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Libère une ligne à un tour puis une autre au tour suivant et un combo démarre, qui s\'incrémente à côté de ton score.\n\nChaque ligne compte : en casser trois d\'un coup fait avancer le combo de trois. En casser deux ou plus d\'un coup, comme tous les cinq combos, fait passer tout le plateau en rouge et vert. Un tour sans libération met fin à la série.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Libère une ligne à un tour puis une autre au tour suivant et un combo démarre, qui s\'incrémente à côté de ton score.\n\nChaque ligne compte : en casser trois d\'un coup fait avancer le combo de trois. Tous les cinq combos, tout le plateau passe en arc-en-ciel. Un tour sans libération met fin à la série.</string>
     <string name="close_call">Juste à temps</string>
     <string name="combo_x">Combo %d</string>
