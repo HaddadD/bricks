@@ -110,6 +110,37 @@ cause and finish by hand. Don't rerun the whole script, because it would bump th
 number again. Use `--no-bump` to upload a platform that failed, or the commands in
 [Finishing by hand](#finishing-a-testflight-build-by-hand).
 
+## Two people releasing
+
+Wilson and Daniel both release BRICKS!, each from their own Mac. To keep either from
+breaking the other's releases:
+
+- **Each has their own App Store Connect API key** (team key, App Manager). Revoking one
+  never stops the other. Key IDs, issuer ID and `.p8` files stay out of this repo.
+- **Each has their own Apple Distribution and Mac Installer Distribution certificate**,
+  with the private key only on their own Mac. Apple allows two of each per team, so
+  that's one each: never revoke the other person's, and never make a third without
+  asking (there's no free slot).
+- **Every App Store provisioning profile carries both distribution certificates.** A
+  profile is remade, not edited, so whoever remakes one includes both certificates,
+  downloads it, commits the new UUID in `appstore/export/*.plist`, and tells the other
+  to download it too (`asc profiles download --id <id> --output x.mobileprovision`, then
+  open it). `testflight.sh` checks before it builds that every pinned profile is
+  installed and has a certificate whose private key is on that Mac, and stops with a
+  clear message if not.
+- **Build numbers:** `testflight.sh` takes one above every build ever uploaded, from
+  App Store Connect, so two Macs don't pick the same number, but don't run uploads at the
+  same time. Start from an up-to-date branch and push the "Build N of …" commit straight
+  away. Android: bump `versionCode` in a commit and push it before uploading; Play
+  refuses a code it has seen.
+- **Android shares one upload key** (`bricks-upload.jks`): Play and every GitHub APK
+  must be signed with it, so both have a copy and its password. Each has their **own
+  Play service account** for uploads, so either can be revoked alone.
+- **Wilson only:** the Mac GitHub release (`mac-github.sh`: Developer ID certificates can
+  only be made by the account holder, and it publishes to Wilson's website repo and
+  Cloudflare), the leaderboard server (`leaderboard/`, Wilson's Cloudflare account), and
+  App Store submissions (they need Wilson's yes anyway).
+
 ## GitHub releases (Mac and Android)
 
 Every platform that doesn't need an app store is also released on GitHub, and those
