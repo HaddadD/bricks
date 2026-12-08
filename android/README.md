@@ -12,9 +12,12 @@ channels, Google Play and GitHub releases, built as two flavors of the same app 
 
 ## Building
 
-You need JDK 17 and the Android SDK (platform 35, build-tools 35). On this Mac:
+You need JDK 17 and the Android SDK (platform 36, build-tools 36, to match the compile
+SDK above). On this Mac:
 
 ```bash
+# Once, if neither is installed: brew install openjdk@17 && brew install --cask android-commandlinetools
+# then: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # or put sdk.dir in local.properties
 cd android
