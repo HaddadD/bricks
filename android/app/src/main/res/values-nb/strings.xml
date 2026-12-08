@@ -35,8 +35,10 @@
     <string name="builder">Byggmester</string>
     <string name="cancel">Avbryt</string>
     <string name="challenge">Utfordring</string>
+    <string name="christmas_theme">Juletema</string>
     <string name="clean_slate">Blankt brett</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Tømmer et 3×3-område — sikt, så bekreft</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Tøm i ett trekk og tøm igjen i det neste, så starter en combo som teller oppover ved siden av poengsummen.\n\nHver linje teller, så tre på én gang flytter den tre. To eller flere linjer på én gang og hver femte combo gjør hele brettet rødt og grønt. Et trekk som ikke tømmer noe, avslutter rekken.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Tøm i ett trekk og tøm igjen i det neste, så starter en combo som teller oppover ved siden av poengsummen.\n\nHver linje teller, så tre på én gang flytter den tre. Hver femte combo gjør hele brettet til en regnbue. Et trekk som ikke tømmer noe, avslutter rekken.</string>
     <string name="close_call">På hårsbredden</string>
     <string name="combo_x">Combo %d</string>

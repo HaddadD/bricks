@@ -35,8 +35,10 @@
     <string name="builder">Pembangun</string>
     <string name="cancel">Batal</string>
     <string name="challenge">Tantangan</string>
+    <string name="christmas_theme">Tema Natal</string>
     <string name="clean_slate">Papan bersih</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Membersihkan area 3×3 — bidik, lalu konfirmasi</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Bersihkan di satu langkah lalu bersihkan lagi di langkah berikutnya, dan kombo dimulai, naik di samping skormu.\n\nSetiap baris dihitung, jadi membersihkan tiga sekaligus memajukan kombo tiga angka. Membersihkan dua baris atau lebih sekaligus, dan setiap kombo kelima, mengubah seluruh papan jadi merah dan hijau. Satu langkah yang tidak membersihkan apa pun mengakhiri rentetan.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Bersihkan di satu langkah lalu bersihkan lagi di langkah berikutnya, dan kombo dimulai, naik di samping skormu.\n\nSetiap baris dihitung, jadi membersihkan tiga sekaligus memajukan kombo tiga angka. Setiap kombo kelima mengubah seluruh papan jadi pelangi. Satu langkah yang tidak membersihkan apa pun mengakhiri rentetan.</string>
     <string name="close_call">Nyaris saja</string>
     <string name="combo_x">Kombo %d</string>

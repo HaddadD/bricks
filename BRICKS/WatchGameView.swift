@@ -73,12 +73,15 @@ struct WatchGameView: View {
         .background(background.ignoresSafeArea())
         .overlay(alignment: .top) {
             if let toast = model.toast {
+                // The watch's toast is a card rather than a tinted capsule, so Christmas
+                // fills it instead of recolouring an outline, and the text flips to white
+                // to stay legible on holly.
                 Text(toast)
                     .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.ink)
+                    .foregroundColor(Theme.festive ? .white : Theme.ink)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Capsule().fill(Theme.card))
+                    .background(Capsule().fill(Theme.festive ? Theme.bannerTint : Theme.card))
                     .padding(.top, 34)
                     .allowsHitTesting(false)
                     .transition(.opacity)
@@ -265,6 +268,7 @@ private struct WatchSettingsView: View {
     var body: some View {
         NavigationStack { List {
             Toggle("Vibrations", isOn: $settings.vibrations)
+            Toggle("Christmas theme", isOn: $settings.festive)
             NavigationLink("Worldwide") { WorldwideView() }
             Button("Reset game", role: .destructive) { confirmingReset = true }
             Text(GameView.versionLabel)

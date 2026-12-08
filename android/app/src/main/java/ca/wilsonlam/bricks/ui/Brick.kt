@@ -88,24 +88,24 @@ fun GiftMark(movesLeft: Int, size: Dp, onBrick: Boolean = false) {
     val urgent = movesLeft <= 3
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         if (!onBrick) {
-            Box(Modifier.size(size * 0.95f).background(if (urgent) Bricks.urgentGlow else colors.giftGlow, CircleShape))
+            Box(Modifier.size(size * 0.95f).background(if (urgent) Bricks.urgentGlow else colors.giftMarkGlow, CircleShape))
         }
         val glyph = size * (if (onBrick) 0.44f else 0.5f)
         Icon(
             Icons.Filled.CardGiftcard,
             contentDescription = null,
-            tint = if (onBrick) Color.White else (if (urgent) Bricks.urgent else colors.gift),
+            tint = if (onBrick) Color.White else (if (urgent) Bricks.urgent else colors.giftMark),
             modifier = Modifier
                 .offset(y = -size * 0.09f)
                 .size(glyph)
-                .then(if (onBrick) Modifier.shadow(size * 0.1f, CircleShape, ambientColor = colors.gift, spotColor = colors.gift, clip = false) else Modifier),
+                .then(if (onBrick) Modifier.shadow(size * 0.1f, CircleShape, ambientColor = colors.giftMark, spotColor = colors.giftMark, clip = false) else Modifier),
         )
         Text(
             num(movesLeft),
             style = rounded(size.value * 0.34f, FontWeight.Black, Color.White).copy(textAlign = TextAlign.Center, lineHeight = fixed(size.value * 0.4f)),
             modifier = Modifier
                 .offset(y = size * 0.28f)
-                .background(if (urgent) Bricks.urgent else colors.gift, RoundedCornerShape(50))
+                .background(if (urgent) Bricks.urgent else colors.giftMark, RoundedCornerShape(50))
                 .padding(horizontal = size * 0.09f),
         )
     }

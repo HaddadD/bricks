@@ -45,7 +45,16 @@ enum PowerUp: String, CaseIterable, Identifiable {
 
     /// The same colour taken deep enough to carry white text, for a banner filled with
     /// it rather than merely outlined in it.
-    var bannerTint: Color { Color(hex: tintHex, deepened: 0.66) }
+    ///
+    /// Christmas overrides it: every banner and toast goes holly or pine, chosen by the
+    /// power-up's place in `allCases` so each one keeps a fixed colour and the five don't
+    /// all land on the same. It costs some of the signal — the banner's hue no longer
+    /// says *which* power-up is armed, only that one is — which is the price of the
+    /// theme reaching the chrome as well as the board.
+    var bannerTint: Color {
+        guard Theme.festive else { return Color(hex: tintHex, deepened: 0.66) }
+        return Theme.festiveBanner(Self.allCases.firstIndex(of: self) ?? 0)
+    }
 
     /// Instant power-ups fire the moment they are tapped; the others wait for a target.
     var isInstant: Bool {

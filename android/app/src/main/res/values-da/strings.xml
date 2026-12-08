@@ -35,8 +35,10 @@
     <string name="builder">Bygmester</string>
     <string name="cancel">Annuller</string>
     <string name="challenge">Udfordring</string>
+    <string name="christmas_theme">Juletema</string>
     <string name="clean_slate">Rent bræt</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Rydder et 3×3-område — sigt, og bekræft så</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Ryd i et træk og ryd igen i det næste, så starter en combo, der tæller op ved siden af din score.\n\nHver linje tæller, så tre på én gang flytter combo\'en tre. To eller flere linjer på én gang og hver femte combo gør hele brættet rødt og grønt. Et træk, der ikke rydder noget, afslutter serien.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Ryd i et træk og ryd igen i det næste, så starter en combo, der tæller op ved siden af din score.\n\nHver linje tæller, så tre på én gang flytter combo\'en tre. Hver femte combo gør hele brættet til en regnbue. Et træk, der ikke rydder noget, afslutter serien.</string>
     <string name="close_call">På et hængende hår</string>
     <string name="combo_x">Combo %d</string>

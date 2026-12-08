@@ -12,9 +12,12 @@ channels, Google Play and GitHub releases, built as two flavors of the same app 
 
 ## Building
 
-You need JDK 17 and the Android SDK (platform 35, build-tools 35). On this Mac:
+You need JDK 17 and the Android SDK (platform 36, build-tools 36, to match the compile
+SDK above). On this Mac:
 
 ```bash
+# Once, if neither is installed: brew install openjdk@17 && brew install --cask android-commandlinetools
+# then: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools   # or put sdk.dir in local.properties
 cd android
@@ -48,7 +51,7 @@ adb shell am start -n ca.wilsonlam.bricks/.MainActivity --es seed demo
 | extra | values |
 |---|---|
 | `seed` | `demo` (a representative board), `gameover` (with five achievements earned), `combo:<n>`, `celebrate:<0-6>`, `toast`, `bomb` (aimed), `rotate` (armed) |
-| `dark`, `float` | `true` / `false` — sets the setting |
+| `dark`, `float`, `festive` | `true` / `false` — sets the setting |
 | `settings` | `true` opens the settings sheet |
 | `playgames` | `preview` shows the signed-in Play Games buttons without signing in (iOS's `-gameCenterPreview`); `signedout` shows the sign-in ones |
 | `update` | `required` shows the update screen without checking (iOS's `-updateRequired`) |
@@ -65,7 +68,8 @@ stats included: the piece set and
 rotation, placement and scoring (including the 1.5× multi-line rule and its rounding),
 dealing that never hands out three dead pieces, gifts and their expiry, every power-up,
 the bomb's aim-then-confirm, undo handing back the very pieces that were dealt, milestones,
-combos and the rainbow/single-colour repaint, drag targeting with Float pieces and the
+combos and the rainbow/single-colour repaint, the Christmas theme and switching it off,
+drag targeting with Float pieces and the
 settling near the bottom edge, saving and resuming, the events the model reports, the
 sound files and the synthesised milestone tone; required updates (the version comparison,
 reading GitHub's releases list and picking the newest `android-` release, the day's grace,

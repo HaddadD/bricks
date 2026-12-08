@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
                 onWorldwide = { showingWorldwide = true },
             )
             val update by app.updates.screen
-            BricksTheme(dark) {
+            BricksTheme(dark, app.settings.festive) {
                 Box(Modifier.fillMaxSize()) {
                     game?.let { GameScreen(it, app.model, app.settings, app.effects, startWithSettings, games) }
                     if (showingWorldwide) {
@@ -127,6 +127,7 @@ class MainActivity : ComponentActivity() {
         val extras = intent.extras ?: return false
         extras.getString("dark")?.let { app.settings.isDark = it == "true" }
         extras.getString("float")?.let { app.settings.floatPieces = it == "true" }
+        extras.getString("festive")?.let { app.settings.festive = it == "true" }
         val model = app.model
         extras.getString("playgames")?.let { app.playGames.preview = it }
         if (extras.getString("update") == "required") app.updates.preview()

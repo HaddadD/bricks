@@ -35,8 +35,10 @@
     <string name="builder">निर्माता</string>
     <string name="cancel">रद्द करें</string>
     <string name="challenge">चुनौती</string>
+    <string name="christmas_theme">क्रिसमस थीम</string>
     <string name="clean_slate">साफ़ बोर्ड</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3 क्षेत्र साफ़ करता है — निशाना लगाकर पुष्टि करें</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">एक चाल में लाइन साफ़ करें और अगली ही चाल में फिर साफ़ करें, तो कॉम्बो शुरू हो जाता है और आपके अंकों के बगल में बढ़ता जाता है।\n\nहर लाइन गिनी जाती है, इसलिए एक साथ तीन तोड़ने पर कॉम्बो तीन आगे बढ़ता है। एक साथ दो या ज़्यादा लाइनें तोड़ने पर, और हर पाँचवें कॉम्बो पर, पूरा बोर्ड लाल और हरा हो जाता है। जिस चाल में कुछ साफ़ न हो, वह सिलसिला ख़त्म कर देती है।</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">एक चाल में लाइन साफ़ करें और अगली ही चाल में फिर साफ़ करें, तो कॉम्बो शुरू हो जाता है और आपके अंकों के बगल में बढ़ता जाता है।\n\nहर लाइन गिनी जाती है, इसलिए एक साथ तीन तोड़ने पर कॉम्बो तीन आगे बढ़ता है। हर पाँचवें कॉम्बो पर पूरा बोर्ड इंद्रधनुषी हो जाता है। जिस चाल में कुछ साफ़ न हो, वह सिलसिला ख़त्म कर देती है।</string>
     <string name="close_call">बाल-बाल बचे</string>
     <string name="combo_x">कॉम्बो %d</string>

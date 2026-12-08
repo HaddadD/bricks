@@ -35,8 +35,10 @@
     <string name="builder">Οικοδόμος</string>
     <string name="cancel">Άκυρο</string>
     <string name="challenge">Πρόκληση</string>
+    <string name="christmas_theme">Χριστουγεννιάτικο θέμα</string>
     <string name="clean_slate">Καθαρό ταμπλό</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Καθαρίζει περιοχή 3×3 — σημάδεψε και επιβεβαίωσε</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Καθάρισε σε μια κίνηση και καθάρισε πάλι στην αμέσως επόμενη, και ξεκινά ένα κόμπο που ανεβαίνει δίπλα στο σκορ σου.\n\nΚάθε γραμμή μετράει, οπότε τρεις μαζί το πάνε τρία μπροστά. Δύο ή περισσότερες γραμμές μαζί, όπως και κάθε πέμπτο κόμπο, βάφουν όλο το ταμπλό κόκκινο και πράσινο. Μια κίνηση που δεν καθαρίζει τίποτα κλείνει το σερί.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Καθάρισε σε μια κίνηση και καθάρισε πάλι στην αμέσως επόμενη, και ξεκινά ένα κόμπο που ανεβαίνει δίπλα στο σκορ σου.\n\nΚάθε γραμμή μετράει, οπότε τρεις μαζί το πάνε τρία μπροστά. Κάθε πέμπτο κόμπο βάφει όλο το ταμπλό στο ουράνιο τόξο. Μια κίνηση που δεν καθαρίζει τίποτα κλείνει το σερί.</string>
     <string name="close_call">Παρά τρίχα</string>
     <string name="combo_x">Κόμπο %d</string>

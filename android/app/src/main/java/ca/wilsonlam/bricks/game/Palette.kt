@@ -8,7 +8,17 @@ import kotlin.random.Random
  */
 object Palette {
 
-    /** Nine pastel block colours — one per piece family. */
+    /**
+     * The Christmas theme: every repaint dresses the board in red and green instead of a
+     * rainbow or a single colour. On by default; switching it off puts the pastels back.
+     *
+     * A plain flag, like `Effects.hapticsEnabled`, so the rules can read the choice
+     * without owning a reference to `Settings`. The Compose side reads the theme from
+     * `BricksColors.isFestive` instead, so a change recomposes.
+     */
+    var festive: Boolean = true
+
+    /** Nine pastel block colours — one per piece family — then the festive pair. */
     val blocks: List<Int> = listOf(
         0xFFA8C5, // blush
         0xFFB59E, // coral
@@ -19,12 +29,31 @@ object Palette {
         0xA6BDF7, // cornflower
         0xC8AEF0, // lilac
         0x7FCDCD, // teal
+        // Festive pair, from `yearRoundCount` on. Deeper than the pastels above so they
+        // read as red and green rather than blush and mint, but the same soft family.
+        // No piece is ever dealt in these: only a Christmas repaint puts them on the board.
+        0xEE7E86, // holly
+        0x72C089, // pine
     )
 
     /** Slightly deeper version of each block colour, used for the bottom bevel. */
     val blockShades: List<Int> = listOf(
         0xE98BA9, 0xE99A82, 0xE9B482, 0xDCC46A, 0x8DCB9D, 0x74C2CC, 0x8BA2DC, 0xAD93D5, 0x63B0B0,
+        0xD4656E, 0x59A670,
     )
+
+    /** How many of `blocks` a piece can be dealt in; the rest are the festive pair. */
+    const val YEAR_ROUND_COUNT = 9
+
+    /**
+     * The two festive colours, banded on `row + col` so the board draws diagonal stripes
+     * of red and green — the same banding the rainbow uses, with two colours instead of
+     * nine.
+     */
+    fun festiveIndex(row: Int, col: Int): Int = YEAR_ROUND_COUNT + (row + col) % 2
+
+    /** Whether a colour index is one only a Christmas repaint can have put on the board. */
+    fun isFestive(index: Int): Boolean = index >= YEAR_ROUND_COUNT
 
     /**
      * Backgrounds shown for 200 points after each 1000-point milestone. One is picked at
@@ -65,5 +94,5 @@ object Palette {
      * `avoiding` is the colour it is already wearing, so the change always shows.
      */
     fun randomBlock(avoiding: Int?, random: Random = Random.Default): Int =
-        blocks.indices.filter { it != avoiding }.randomOrNull(random) ?: 0
+        (0 until YEAR_ROUND_COUNT).filter { it != avoiding }.randomOrNull(random) ?: 0
 }

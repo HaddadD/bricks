@@ -35,8 +35,10 @@
     <string name="builder">建筑工</string>
     <string name="cancel">取消</string>
     <string name="challenge">挑战</string>
+    <string name="christmas_theme">圣诞主题</string>
     <string name="clean_slate">一扫而空</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">炸掉 3×3 的范围——先瞄准，再确认</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">这一步有消除，紧接着下一步又有消除，连击就开始了，并在得分旁边累加。\n\n每条线都算，所以一次消三条就前进三。一次消两条以上，或每到第五次连击，整个棋盘都会变成红绿色。某一步没有消除，连击就断了。</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">这一步有消除，紧接着下一步又有消除，连击就开始了，并在得分旁边累加。\n\n每条线都算，所以一次消三条就前进三。每到第五次连击，整个棋盘都会变成彩虹色。某一步没有消除，连击就断了。</string>
     <string name="close_call">惊险过关</string>
     <string name="combo_x">连击 %d</string>

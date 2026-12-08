@@ -50,7 +50,7 @@ struct WidgetFace: View {
         Text("BRICKS!")
             .font(.system(size: size, weight: .black, design: .rounded))
             .foregroundStyle(
-                LinearGradient(colors: [Color(hex: 0xF08FB4), Color(hex: 0xA6BDF7)], startPoint: .leading, endPoint: .trailing)
+                Theme.logoGradient
             )
             .lineLimit(1)
     }

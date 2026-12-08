@@ -70,7 +70,7 @@ fun UpdateRequired(
             Text(
                 stringResource(R.string.bricks),
                 style = rounded(34f, FontWeight.Black).merge(
-                    TextStyle(brush = Brush.horizontalGradient(listOf(Bricks.titleStart, Bricks.titleEnd))),
+                    TextStyle(brush = horizontalRun(Bricks.titleColors, Bricks.colors.isFestive)),
                 ),
             )
             if (screen.moveToPlay) {
@@ -165,7 +165,7 @@ private fun Step(number: Int, label: String, tag: String, onClick: () -> Unit) {
             Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Brush.horizontalGradient(listOf(Bricks.playStart, Bricks.playEnd)))
+                .background(horizontalRun(Bricks.buttonColors, Bricks.colors.isFestive))
                 .clickable(onClick = onClick)
                 .padding(vertical = 16.dp, horizontal = 12.dp)
                 .testTag(tag),
@@ -190,7 +190,7 @@ private fun UpdateButton(label: String, onClick: () -> Unit, tag: String) {
             .widthIn(max = 260.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Brush.horizontalGradient(listOf(Bricks.playStart, Bricks.playEnd)))
+            .background(horizontalRun(Bricks.buttonColors, Bricks.colors.isFestive))
             .clickable(onClick = onClick)
             .padding(vertical = 13.dp)
             .testTag(tag),

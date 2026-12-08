@@ -35,8 +35,10 @@
     <string name="builder">Costruttore</string>
     <string name="cancel">Annulla</string>
     <string name="challenge">Sfida</string>
+    <string name="christmas_theme">Tema natalizio</string>
     <string name="clean_slate">Tabula rasa</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Libera un\'area 3×3: mira, poi conferma</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Libera in un turno e libera di nuovo nel turno immediatamente successivo e parte una combo, che sale accanto al tuo punteggio.\n\nOgni riga conta, quindi romperne tre in una volta la fa avanzare di tre. Romperne due o più in una volta, come ogni cinque combo, fa diventare tutto il tabellone rosso e verde. Un turno che non libera nulla interrompe la serie.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Libera in un turno e libera di nuovo nel turno immediatamente successivo e parte una combo, che sale accanto al tuo punteggio.\n\nOgni riga conta, quindi romperne tre in una volta la fa avanzare di tre. Ogni cinque combo tutto il tabellone diventa arcobaleno. Un turno che non libera nulla interrompe la serie.</string>
     <string name="close_call">Per un pelo</string>
     <string name="combo_x">Combo %d</string>
