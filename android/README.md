@@ -405,8 +405,10 @@ Secrets stay out of the repo:
   store presence permissions for BRICKS!. Its JSON key goes in `~/.keys/play-bricks.json`,
   or set `BRICKS_PLAY_KEY_PATH`.
 
-Bump `versionCode` (and `versionName` when it changes) in `app/build.gradle.kts` for every
-upload. Google Play refuses a version code it has seen before.
+The `dev` pipeline (docs/RELEASE-PLAYBOOK.md) gives every upload a new `versionCode` itself
+(`-Pbricks.versionCode`, the commit count), so don't bump it by hand; raise `versionName`
+on `dev` for a new version. By hand, pass a code above the last upload's: Google Play
+refuses a version code it has seen before.
 
 Things only the Play Console website can do:
 - create the app

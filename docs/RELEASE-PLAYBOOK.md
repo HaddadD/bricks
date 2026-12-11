@@ -1,39 +1,99 @@
 # Release playbook
 
-How every change to BRICKS! reaches testers, and then the App Store. It's written for
-the agent (or person) making the change, and assumes the one-time setup in
-[PUBLISHING.md](PUBLISHING.md) is done: accounts, signing, the `asc` login.
+How every change to BRICKS! reaches testers, and then the stores. GitHub Actions does
+the releasing (`.github/workflows`); this is written for the agent (or person) making
+the change, and for when something has to be done by hand. One-time setup (accounts,
+signing, the `asc` login) is in [PUBLISHING.md](PUBLISHING.md); the pipeline's own setup
+is [below](#pipeline-setup).
 
 ```
-change committed ──► TestFlight (always, without asking) ──► ask: App Store too?
-                                                              ├─ no  → done
-                                                              └─ yes → App Store release
+feature branch ──PR──► dev ──► TestFlight (all four) + Google Play closed test   (automatic)
+                        │
+                        └──PR──► main ──► App Review: iPhone/iPad, Mac, Vision Pro   (automatic)
+                                       ├─► Mac GitHub release + update feed
+                                       ├─► Android GitHub release (+ Play Production, once allowed)
+                                       └─► hourly: release once all three are approved, iOS last
 ```
 
 ## The rules
 
-1. **Every app change goes to TestFlight straight away.** Don't ask first. It's the
-   last step of the change.
-2. **Then always ask whether to publish to the App Store as well.** Agents ask with
-   their question tool (in Claude Code, `AskUserQuestion`), using the
-   [question below](#2-ask-about-the-app-store), every time, even if the answer was
-   no last time. No answer means no.
-3. **Never attach a build to an App Store version, or submit one for App Review,
-   without a yes for that release.** A yes for one release doesn't carry over to the
-   next.
-4. **Every platform goes to the App Store together, iOS last.** From 1.7.2 the in-app
+1. **All new code goes to `dev` first,** by pull request from a working branch. Branch
+   rules enforce it: `dev` takes pull requests whose checks pass, and `main` takes pull
+   requests from `dev` only (merge commits, no squash), so nothing reaches `main`
+   untested.
+2. **A merge into `dev` is a TestFlight release.** The `dev` pipeline builds each app
+   that changed, sends it to TestFlight (iPhone/iPad/Watch, Mac, Apple TV, Vision Pro;
+   BRICKS Team and Friends & Family, with Beta App Review) and to the Google Play closed
+   test, and tags the commit `ci/apple-<build>` / `ci/android-<versionCode>`. Its What to
+   Test notes are the commit subjects since the last build, so write subjects testers
+   can read. Report the build from the run's summary.
+3. **A merge into `main` is an App Store release.** The `main` pipeline submits the
+   builds already on TestFlight (nothing is rebuilt) for App Review on iPhone/iPad, Mac
+   and Vision Pro, with the manual release type, and the hourly release workflow
+   releases them together, **iOS last**, once Apple approves all three. Agents: **never
+   open or merge a `dev` → `main` pull request without the user's yes for that
+   release**, and ask with the question tool after each TestFlight build whether to
+   (see [below](#2-ask-about-the-app-store)). No answer means `dev` only.
+4. **The release text is part of the `dev` → `main` pull request.** `main` refuses a
+   version without What's New in every language (`metadata/version/V`,
+   `metadata/platforms/{mac,vision}/V`) and review notes under 4000 characters
+   (`appstore-ci.py check`, a required check). See
+   [App Store release](#3-app-store-release-only-after-a-yes) step 1.
+5. **Versions are bumped by hand on `dev`, build numbers never.** Once Apple approves a
+   version its build train is closed: raise `MARKETING_VERSION` (and Android's
+   `versionName`) in a pull request into `dev` before the next change ships. CI picks
+   build numbers and version codes itself and doesn't commit them.
+6. **Every platform goes to the App Store together, iOS last.** From 1.7.2 the in-app
    update check (`BRICKS/UpdateCheck.swift`) compares each platform with its own listing,
    but copies up to 1.7.1 compare every platform with the iPhone listing. Until those
    are gone, an iPhone release ahead of the Mac tells Mac players on 1.7.1 or older to
-   update to something they can't download. Release with the MANUAL release type and
-   don't release iOS from App Store Connect by hand ahead of the others.
-5. **The Mac and Android also go out on GitHub releases** (HaddadD/bricks), since
-   neither needs a store. With every Mac TestFlight build, run
-   `appstore/tools/mac-github.sh --publish` (see [GitHub releases](#github-releases-mac-and-android));
-   with every Android build, attach the GitHub-flavor APK as `android-<version>`.
-   GitHub copies update themselves; store copies only update from their store.
-6. **Keep secrets out of this public repo:** API key and issuer IDs, the `.p8`,
-   profiles, and phone numbers.
+   update to something they can't download. Don't release iOS from App Store Connect by
+   hand ahead of the others. **Apple TV** isn't submitted (its 1.6 was rejected under
+   4.3(a); see [When things go wrong](#when-things-go-wrong)).
+7. **The Mac and Android also go out on GitHub releases** (HaddadD/bricks), from `main`,
+   since neither needs a store; those copies update themselves.
+8. **Keep secrets out of this public repo:** API key and issuer IDs, the `.p8`,
+   profiles, and phone numbers. The pipeline's live in GitHub environments
+   (`testflight`: `dev` only; `app-store`: `main` only; `play`: both), which a workflow on
+   any other branch can't read.
+
+## Pipeline
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| `checks.yml` | every pull request into `dev` or `main` | translations, leaderboard tests, Android tests and build, Swift rule tests, an unsigned iOS and Mac build; into `main` also: comes from `dev`, release text ready |
+| `dev.yml` | push to `dev` | TestFlight (`testflight.sh … all`) if the Apple app changed; Play closed test (`play.sh publish --roll-out`) if Android changed; tags the builds |
+| `main.yml` | push to `main` | finds the `ci/*` builds of this code (`appstore/tools/ci-built.sh`), then `appstore-ci.py submit BUILD`, `mac-github.sh --publish`, the Android GitHub APK, and `play.sh promote --roll-out` when the variable `PLAY_PRODUCTION` is `true` |
+| `release.yml` | hourly, and by hand | `appstore-ci.py release`: releases Mac and Vision Pro, then iOS, once all three are `PENDING_DEVELOPER_RELEASE` |
+
+Rerunning is safe: a platform already in review with the same build is left alone, a
+GitHub release that already has the build is skipped, and a version in review with an
+older build is withdrawn and resubmitted with the new one. If a run fails, read its log
+(Actions tab; TestFlight logs are attached as an artifact), fix the cause on `dev`, or
+rerun the job. `main` stops with "has no TestFlight build" when it's ahead of the `dev`
+pipeline: wait for `dev`'s run, then rerun.
+
+### Pipeline setup
+
+Done once, by an admin of HaddadD/bricks, on Wilson's Mac (the keys are there):
+`appstore/tools/ci-setup.sh`. It creates `dev`, the three environments and their secrets
+(the API key, the Apple Distribution, Mac Installer and Developer ID identities, the
+Sparkle key, a write deploy key for the website repo, a Cloudflare token, the Android
+upload key and Play service account), the variables `XCODE_VERSION` (27.1) and
+`PLAY_PRODUCTION` (false), and the branch rules. Run it again after replacing any key.
+
+- **Runner:** GitHub's `macos-26` image with Xcode `XCODE_VERSION`. If App Store Connect
+  moves on, or the image drops that Xcode, set the variables `XCODE_VERSION` and
+  `MAC_RUNNER`.
+- **Certificates:** CI uses Wilson's certificates (the team has no free distribution
+  slot), so a certificate Wilson replaces must be put back with `ci-setup.sh`.
+- **Google Play Production:** set `PLAY_PRODUCTION` to `true` once Google grants it;
+  until then `main` only makes the GitHub APK.
+
+## By hand
+
+The scripts the pipeline runs still work from a Mac, for a fix when CI is down or a
+step failed halfway. The sections below are that routine.
 
 **What counts as an app change:** anything that changes what's built: `BRICKS/`,
 `BRICKSWidget/`, `BRICKS.xcodeproj`, entitlements, asset catalogs. Docs, `metadata/`,
@@ -51,7 +111,7 @@ App Store Connect only takes builds from a released Xcode. If 27.1 stops being
 accepted, install the new release with `xcodes` and pass `BRICKS_XCODE=/Applications/Xcode-X.app`
 to the script.
 
-## 1. TestFlight (every change)
+## 1. TestFlight (by hand)
 
 1. **Commit the change.** The script refuses to build uncommitted tracked files, so
    every build matches a commit.
@@ -169,21 +229,27 @@ a bad release can be replaced inside that day. To pull one, delete its `<item>` 
 
 ## 2. Ask about the App Store
 
-After every TestFlight upload, ask. Agents use the question tool, so the answer is
-a button, not a guess:
+After every TestFlight build (each `dev` pipeline run that uploaded one), ask. Agents use
+the question tool, so the answer is a button, not a guess:
 
 > **Build 9 (1.7) is in TestFlight for iPhone/iPad, Mac, Apple TV and Vision Pro. Also
 > publish 1.7 to the App Store?**
 >
-> - **TestFlight only.** Keep testing; the App Store stays on 1.6.
-> - **Submit to the App Store.** Submit 1.7 on every platform for App Review, then
->   release it everywhere together once Apple approves all of them.
+> - **TestFlight only.** Keep testing on `dev`; the App Store stays on 1.6.
+> - **Submit to the App Store.** Merge `dev` into `main`: 1.7 goes to App Review on
+>   iPhone/iPad, Mac and Vision Pro, and is released everywhere together once Apple
+>   approves all of them.
 
 Say in the question what's live now (`asc status`), and anything that makes this build a
 risky release (an untested feature, or something only testable on a device).
-"TestFlight only" is the default. On "Submit", carry on below.
+"TestFlight only" is the default. On "Submit": write the release text (step 1 below) in a
+pull request into `dev`, then open the `dev` → `main` pull request, and merge it once its
+checks pass. The pipeline does steps 2 to 8; watch its run and report what's in review.
 
 ## 3. App Store release (only after a yes)
+
+Step 1 is yours, in a pull request into `dev`; the `main` pipeline does steps 2 to 8
+(`appstore/tools/appstore-ci.py`). The commands are here for doing it by hand.
 
 `V` is the new version, `PREV` the version live now, `N` the build. Releases need
 the build processed (`VALID`) on **every** platform that's live: iOS, Mac, Vision Pro,
