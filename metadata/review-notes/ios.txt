@@ -1,27 +1,28 @@
 1. SCREEN RECORDING
-Attached to this App Review Information: an 85-second recording on a physical iPhone running the latest iOS. It starts in the App Library, launches BRICKS!, plays a typical game (dragging pieces, clearing rows and columns), opens Settings (Dark mode on and off, Vibrations, Float pieces, Widget), and ends on the Home Screen widget showing the game's score. Power-ups read 0 in the recording because they're earned during play (from gifts on the board); Game Center opens from the trophy icon. It was recorded on version 1.6; what 1.7 adds (combos, the two-tap bomb, How to play and Sounds in Settings, more languages) is described in section 3. The app has no account registration, login, account deletion, user-generated content or paid content.
+Attached: an 85-second recording on a physical iPhone (version 1.6). It launches BRICKS! from the App Library, plays a game, opens Settings and ends on the Home Screen widget. Power-ups read 0 because they're earned during play; Game Center opens from the trophy icon. Later additions are described in section 3. No registration or login of its own, no user-generated content, no paid content (Worldwide uses the Game Center identity; see 4).
 
 2. PURPOSE AND AUDIENCE
 BRICKS! is a single-player block puzzle for all ages: drop pastel pieces on a 10x10 board and clear full rows and columns. It's for anyone who wants a calm, quick game for a few spare minutes.
 The problem it solves: most casual puzzle games interrupt play with ads, timers, sign-ups and pay-to-continue prompts. BRICKS! has none of these: it opens straight into a game, is free with no purchases, and works offline.
-The value: a relaxing, skill-based puzzle you can pick up anywhere. Games carry on where you left off and follow you between your Apple devices, and Game Center adds achievements and leaderboards for players who want goals.
+The value: a relaxing, skill-based puzzle you can pick up anywhere. Games follow you between your Apple devices, and Game Center and Worldwide add goals.
 
 3. HOW TO USE IT (no login, no setup, no sample files)
 - Open the app; a game starts straight away.
 - Drag a piece from the tray below the board onto it. A row or column that fills up clears and scores. The game ends when no tray piece fits.
-- Power-ups (bar under the tray): Hammer (smash one brick): tap it, then tap the board. Bomb (clear a 3x3 area): tap it, tap the board to aim (a dashed outline shows the area), then tap the same spot again to set it off. Shuffle deals a new tray, Rotate turns the tray pieces, Undo takes back a move. A gift on the board pays out a power-up if you build over it and clear its row or column before its countdown ends.
-- Combos: clearing lines on consecutive turns builds a streak, counted beside the score; every fifth combo repaints the board in rainbow colours. A turn that clears nothing ends it.
-- Gear icon (top right): How to play (six cards explaining the rules), Dark mode, Sounds (on by default; ambient, so the player's own music keeps playing), Vibrations, Float pieces (lifts a dragged piece above your finger; on by default on iPhone, off on iPad), Widget on/off, Reset game.
-- Trophy icon (when signed in to Game Center): achievements and leaderboards.
+- Power-ups (bar under the tray): Hammer smashes one brick (tap it, then the board). Bomb clears a 3x3 area (tap it, tap the board to aim, tap the same spot again). Shuffle deals a new tray, Rotate turns the tray, Undo takes back a move. A gift on the board pays out a power-up if you clear its row or column before its countdown ends.
+- Combos: clearing lines on consecutive turns builds a streak, counted beside the score; every fifth combo repaints the board (rainbow, or red and green with the Christmas theme). A turn that clears nothing ends it.
+- Gear icon (top right): How to play (six rule cards), Dark mode, Christmas theme (on by default), Sounds (on by default; ambient, so the player's own music keeps playing), Vibrations, Float pieces (lifts a dragged piece above your finger; on by default on iPhone, off on iPad), Widget on/off, Reset game.
+- Trophy icon (when signed in to Game Center): achievements and leaderboards. Globe icon (also on the game-over card): the Worldwide leaderboard.
 - Also included: a Home Screen widget (also shown in StandBy and CarPlay; can be turned off in Settings) and an Apple Watch app (tap a piece, tap the board to aim, tap again to place).
 - iPad: landscape and resizable windows. iPhone Duo: the outer display folds the power-ups into the side column.
 
 4. EXTERNAL SERVICES
-All are Apple's; there are no third-party services, SDKs, analytics, ads or AI.
+Apple's, plus our own Worldwide leaderboard server; there are no third-party SDKs, analytics, ads or AI.
 - Game Center (optional): achievements, leaderboards, challenges and the Games app.
 - iCloud key-value storage: the game in progress and best score, so you can continue on another device signed in to the same iCloud account. Works offline without it.
 - The public App Store lookup (itunes.apple.com/lookup): checks for a newer App Store version. Nothing about the player is sent.
-No account, sign-in, server, user-generated content or in-app purchase.
+- Worldwide leaderboard (our own server, bricks-leaderboard.wilsonlam-ca.workers.dev): one high-score board for all players. Players signed in to Game Center are on it under their Game Center alias, verified with Game Center's identity signature; it receives the alias, team player ID and each game's score and stats. Signed out, nothing is sent. Names and scores are deleted on request by email.
+No account of our own, sign-up, user-generated content or in-app purchase.
 
 5. REGIONS
 The app and its content are the same in every region. The game follows the device language and is in 34 languages; the App Store listing is in English, Simplified Chinese and Traditional Chinese.
