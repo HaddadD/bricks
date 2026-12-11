@@ -148,3 +148,27 @@ export function placeholderName(): string {
   const n = crypto.getRandomValues(new Uint16Array(1))[0]! % 10000;
   return `Player ${String(n).padStart(4, "0")}`;
 }
+
+/**
+ * A Game Center alias or Play Games gamer name, made into a board name: characters the
+ * board doesn't take are dropped and it's cut to 16. If what's left is too short or
+ * blocked, the player gets a "Player 1234" that stays the same for their account (the
+ * seed), so it doesn't change at every sign-in.
+ */
+export async function nicknameFromAccount(raw: unknown, seed: string, extra: Matcher[] = []): Promise<string> {
+  if (typeof raw === "string") {
+    const kept = Array.from(raw.normalize("NFKC"))
+      .filter((ch) => /[\p{L}\p{M}\p{Nd} _.\-]/u.test(ch))
+      .join("");
+    const cleaned = cleanNickname(kept);
+    const cut = Array.from(segmenter.segment(cleaned), (s) => s.segment)
+      .slice(0, MAX_LENGTH)
+      .join("")
+      .trim();
+    const r = validateNickname(cut, extra);
+    if (r.ok) return r.nickname;
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed)));
+  const n = ((digest[0]! << 8) | digest[1]!) % 10000;
+  return `Player ${String(n).padStart(4, "0")}`;
+}

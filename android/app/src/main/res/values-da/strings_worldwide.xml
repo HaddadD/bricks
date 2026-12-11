@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Hele verden</string>
     <string name="worldwide_subtitle">Én rekordliste for alle spillere</string>
-    <string name="worldwide_join_body">Sæt dine bedste spil på én liste med spillere på iPhone, iPad, Mac og Android. Vælg et kaldenavn – det er det eneste, andre ser.</string>
-    <string name="worldwide_nickname">Kaldenavn</string>
-    <string name="worldwide_nickname_hint">3 til 16 bogstaver eller tal</string>
-    <string name="worldwide_join">Deltag</string>
-    <string name="worldwide_privacy">Kun dit kaldenavn, dine point og din type enhed vises. Ingen konto eller e-mail. Forlad listen når som helst, så slettes det hele.</string>
     <string name="worldwide_all_time">Altid</string>
     <string name="worldwide_this_week">Denne uge</string>
     <string name="worldwide_week_resets">En ny uge starter hver mandag.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Kunne ikke nå listen. Tjek din forbindelse.</string>
     <string name="worldwide_try_again">Prøv igen</string>
     <string name="worldwide_playing_as">Spiller som %1$s</string>
-    <string name="worldwide_change_nickname">Skift kaldenavn</string>
-    <string name="worldwide_save">Gem</string>
-    <string name="worldwide_leave">Forlad listen</string>
-    <string name="worldwide_leave_title">Vil du forlade verdenslisten?</string>
-    <string name="worldwide_leave_body">Dit kaldenavn og alle de point, du har sendt, bliver slettet. Dine spil på denne enhed bliver.</string>
-    <string name="worldwide_leave_confirm">Forlad</string>
-    <string name="worldwide_not_allowed">Det kaldenavn er ikke tilladt. Prøv et andet.</string>
-    <string name="worldwide_bad_characters">Brug kun bogstaver, tal, mellemrum, _ - eller .</string>
-    <string name="worldwide_too_many">For mange forsøg. Vent lidt, og prøv igen.</string>
-    <string name="worldwide_unverified">Denne enhed kunne ikke kontrolleres, så dens point kan ikke komme på listen lige nu.</string>
-    <string name="worldwide_gone">Du er ikke længere på listen. Vælg et kaldenavn for at være med igen.</string>
+    <string name="worldwide_signed_in_note">Dit navn i Play Spil og dine bedste point vises på denne liste.</string>
+    <string name="worldwide_sign_in_note">Log ind på Play Spil for at få dine point på denne liste.</string>
+    <string name="worldwide_sign_in_failed">Du kunne ikke logges ind på denne liste. Der prøves igen, næste gang du åbner BRICKS!</string>
     <string name="worldwide_you">Dig</string>
 </resources>

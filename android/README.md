@@ -216,45 +216,47 @@ anything, and plays offline exactly as before. To switch it on:
 ## Worldwide board
 
 A high-score board shared with every BRICKS! player — iPhone, iPad, Mac, Apple TV,
-Vision Pro, Apple Watch and Android — next to Play Games, which stays as it is. The
-server is the leaderboard Worker in `leaderboard/` (its README has the API); the client
-is `game/Worldwide.kt` (plain Kotlin, tested on the JVM), `WorldwideAndroid.kt` (the
-network, Play Integrity and threads) and `ui/WorldwideSheet.kt`.
+Vision Pro, Apple Watch and Android — next to Play Games' own leaderboards. The server is
+the leaderboard Worker in `leaderboard/` (its README has the API); the client is
+`game/Worldwide.kt` (plain Kotlin, tested on the JVM), `WorldwideAndroid.kt` (the network
+and threads) and `ui/WorldwideSheet.kt`.
 
-- **Opt-in.** Worldwide is on the game-over card and in Settings. Nothing is sent until
-  the player joins with a nickname (3–16 characters; the server filters it). The player ID
-  the server returns is their credential: never shown or logged.
+- **Who's on it.** A score that can go to Play Games can go on the board: a player signed
+  in to Play Games is on it, under their Play Games name, with no nickname to pick and
+  nothing to join or leave. Whenever Play Games says the player is signed in (launch,
+  coming back, the sign-in button) the app asks Play Games for a one-time server auth code
+  (`requestServerSideAccess`, for the Web client ID in `res/values/play_games_server.xml`)
+  and sends it to `POST /v1/players`; the server swaps it for the Play Games player ID and
+  name and answers with the board's player ID and nickname. Once per run, so a changed
+  Play Games name shows up on the next launch. The player ID is the player's credential:
+  never shown or logged.
+- **Signed out**, the board can still be read, with a Sign in to Play Games button, and
+  nothing is sent or kept for it. With Play Games off (placeholder `games-ids.xml`) or the
+  client ID still `REPLACE_…`, the board is read-only. Both flavors use Play Games alike.
+- **From the nickname board.** 1.2.1 and earlier joined with a nickname. That player ID is
+  sent with the first sign-in, and the server carries the entry and its scores over to the
+  Play Games account.
 - **Each game.** `GameModel` counts what the server checks, in `RunStats` inside the saved
   game: every placement (undone ones too), every line, active play time (the gap between
   actions, a break counting as two minutes at most) and a game id made at new game. A game
-  goes to the board once, at game over or when abandoned for a new one with moves made. A
-  game saved by 1.1.2 or earlier has no counters and is never sent.
-- **Proof.** Every score and rename carries a Play Integrity token from a standard
-  request (`StandardIntegrityManager`, warmed at launch) whose `requestHash` is the
-  base64url SHA-256 of the canonical JSON of the body without its proof. The server
-  refuses anything it can't verify (`REQUIRE_ATTESTATION = "all"`); the board then says
-  the device couldn't be checked, and the game is tried again later (five tries, within
-  the server's seven days).
-- **Offline.** Finished games queue in preferences and go on launch, resume and the next
-  game. 409 (already there) counts as sent; 404 (the player is gone) forgets the id.
-- **Saved Games** carries the player (`CloudSave.worldwide`, the newer copy wins, leaving
-  included), so a reinstall — or the switch from the GitHub copy to Google Play's — keeps
-  the same entry.
-- **Leave** deletes the player and every score on the server.
+  goes to the board once, at game over or when abandoned for a new one with moves made,
+  and only if the player is signed in to Play Games then. A game saved by 1.1.2 or earlier
+  has no counters and is never sent.
+- **Offline.** Finished games queue in preferences, each marked with the player it was
+  played as, and go on launch, resume and the next game. A game kept for one player is
+  never sent as another (a different Play Games account signed in): it is dropped. 409
+  (already there) counts as sent; 403 `signin_required` signs in again (offering the
+  player ID) and tries once more; 404 (the player is gone) forgets the player and signs in
+  afresh. A sign-in refused (401 or 400) waits for the next launch, and the board says so.
 - The Android-only strings are in `res/values*/strings_worldwide.xml`, hand-written in all
   34 languages; `android-strings.py` leaves them alone.
-- The main manifest now asks for `INTERNET` (the Play build had none before), for the board.
+- The main manifest asks for `INTERNET` (the Play build had none before), for the board.
 
-**Play Integrity setup.** Tokens are requested for Cloud project number
-`1017526365047` (`regal-eon-175508`, the Play Games project, `WorldwideServer.CLOUD_PROJECT_NUMBER`).
-For the server to decode them:
-1. Enable the **Google Play Integrity API** in that project
-   (console.cloud.google.com/apis/library/playintegrity.googleapis.com?project=regal-eon-175508).
-2. In Play Console › BRICKS! › Test and release › App integrity › Play Integrity API, link
-   that Cloud project.
-3. Give the Worker a service-account key from that project (no roles needed):
-   `npx wrangler secret put GOOGLE_SA_JSON < key.json` in `leaderboard/`.
-Until then every Android score is refused as unverified.
+**Server client ID.** `play_games_server_client_id` in `res/values/play_games_server.xml`
+must be a **Web application** OAuth client in the Play Games Cloud project (`regal-eon-175508`,
+project number `1017526365047`), added in Play Console › Play Games Services › Configuration
+› Credentials as a "Game server" credential. The Worker exchanges the auth codes with that
+client's secret.
 
 ## Switching the GitHub copy to Google Play
 
@@ -265,7 +267,7 @@ version." and two numbered steps, each a button — **1. Uninstall this copy** (
 Google Play page and, on top of it, the system's uninstall prompt, so the player lands on
 Install), **2. Get it on Google Play** (the Play Store app, or the page in a browser) —
 and a line about their progress: with Play Games it comes back through Saved Games
-(worldwide player included); without, it starts over.
+(and the worldwide board knows them by their Play Games account); without, it starts over.
 
 It switches on without an app update, when both are true (`update/PlayMove.kt`):
 

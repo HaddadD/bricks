@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">ワールド</string>
     <string name="worldwide_subtitle">すべてのプレイヤーのハイスコアボード</string>
-    <string name="worldwide_join_body">iPhone、iPad、Mac、Android のプレイヤーと同じボードにベストスコアを載せよう。ニックネームを決めてね。ほかの人に見えるのはそれだけです。</string>
-    <string name="worldwide_nickname">ニックネーム</string>
-    <string name="worldwide_nickname_hint">3〜16文字の文字か数字</string>
-    <string name="worldwide_join">参加する</string>
-    <string name="worldwide_privacy">表示されるのはニックネーム、スコア、デバイスの種類だけ。アカウントもメールも不要です。いつでも退会でき、すべて削除されます。</string>
     <string name="worldwide_all_time">全期間</string>
     <string name="worldwide_this_week">今週</string>
     <string name="worldwide_week_resets">毎週月曜日に新しい週が始まります。</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">ボードに接続できませんでした。接続を確認してください。</string>
     <string name="worldwide_try_again">もう一度</string>
     <string name="worldwide_playing_as">%1$s としてプレイ中</string>
-    <string name="worldwide_change_nickname">ニックネームを変更</string>
-    <string name="worldwide_save">保存</string>
-    <string name="worldwide_leave">ボードから退会</string>
-    <string name="worldwide_leave_title">ワールドボードから退会しますか？</string>
-    <string name="worldwide_leave_body">ニックネームと送信したすべてのスコアが削除されます。このデバイスのゲームはそのまま残ります。</string>
-    <string name="worldwide_leave_confirm">退会</string>
-    <string name="worldwide_not_allowed">そのニックネームは使えません。別のものを試してください。</string>
-    <string name="worldwide_bad_characters">使えるのは文字、数字、スペース、_ - . だけです。</string>
-    <string name="worldwide_too_many">試行回数が多すぎます。少し待ってからもう一度どうぞ。</string>
-    <string name="worldwide_unverified">このデバイスを確認できなかったため、今はスコアをボードに載せられません。</string>
-    <string name="worldwide_gone">ワールドボードへの登録がなくなりました。ニックネームを決めて、もう一度参加してください。</string>
+    <string name="worldwide_signed_in_note">Play ゲームの名前とベストスコアがこのボードに表示されます。</string>
+    <string name="worldwide_sign_in_note">Play ゲームにログインすると、スコアがこのボードに載ります。</string>
+    <string name="worldwide_sign_in_failed">このボードにログインできませんでした。次に BRICKS! を開いたときにもう一度試します。</string>
     <string name="worldwide_you">あなた</string>
 </resources>

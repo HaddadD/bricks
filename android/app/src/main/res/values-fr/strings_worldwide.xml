@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Monde</string>
     <string name="worldwide_subtitle">Un classement pour tous les joueurs</string>
-    <string name="worldwide_join_body">Mets tes meilleures parties dans un même classement avec des joueurs sur iPhone, iPad, Mac et Android. Choisis un pseudo : c\'est tout ce qu\'on voit.</string>
-    <string name="worldwide_nickname">Pseudo</string>
-    <string name="worldwide_nickname_hint">3 à 16 lettres ou chiffres</string>
-    <string name="worldwide_join">Rejoindre</string>
-    <string name="worldwide_privacy">Seuls ton pseudo, tes scores et ton type d\'appareil sont affichés. Ni compte ni e-mail. Pars quand tu veux et tout est effacé.</string>
     <string name="worldwide_all_time">Depuis toujours</string>
     <string name="worldwide_this_week">Cette semaine</string>
     <string name="worldwide_week_resets">Une nouvelle semaine commence chaque lundi.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Impossible de joindre le classement. Vérifie ta connexion.</string>
     <string name="worldwide_try_again">Réessayer</string>
     <string name="worldwide_playing_as">Tu joues en tant que %1$s</string>
-    <string name="worldwide_change_nickname">Changer de pseudo</string>
-    <string name="worldwide_save">Enregistrer</string>
-    <string name="worldwide_leave">Quitter le classement</string>
-    <string name="worldwide_leave_title">Quitter le classement mondial ?</string>
-    <string name="worldwide_leave_body">Ton pseudo et tous les scores que tu as envoyés seront effacés. Tes parties sur cet appareil restent.</string>
-    <string name="worldwide_leave_confirm">Quitter</string>
-    <string name="worldwide_not_allowed">Ce pseudo n\'est pas autorisé. Essaie-en un autre.</string>
-    <string name="worldwide_bad_characters">Uniquement des lettres, chiffres, espaces, _ - ou .</string>
-    <string name="worldwide_too_many">Trop d\'essais. Attends un peu et réessaie.</string>
-    <string name="worldwide_unverified">Cet appareil n\'a pas pu être vérifié, ses scores ne peuvent donc pas entrer dans le classement pour l\'instant.</string>
-    <string name="worldwide_gone">Tu n\'es plus dans le classement. Choisis un pseudo pour y revenir.</string>
+    <string name="worldwide_signed_in_note">Ton nom Play Jeux et tes meilleurs scores apparaissent dans ce classement.</string>
+    <string name="worldwide_sign_in_note">Connecte-toi à Play Jeux pour mettre tes scores dans ce classement.</string>
+    <string name="worldwide_sign_in_failed">Impossible de te connecter à ce classement. Nouvel essai à la prochaine ouverture de BRICKS!</string>
     <string name="worldwide_you">Toi</string>
 </resources>

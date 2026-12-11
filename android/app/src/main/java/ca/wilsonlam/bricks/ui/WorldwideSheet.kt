@@ -15,25 +15,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.LaptopMac
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TabletMac
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Watch
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -52,27 +48,25 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ca.wilsonlam.bricks.R
 import ca.wilsonlam.bricks.game.BoardEntry
 import ca.wilsonlam.bricks.game.BoardResult
-import ca.wilsonlam.bricks.game.NicknameResult
 import ca.wilsonlam.bricks.game.Worldwide
 import ca.wilsonlam.bricks.game.WorldwideBoardKind
-import ca.wilsonlam.bricks.game.WorldwideNotice
 
 /**
  * The worldwide board: one high-score board shared with players on iPhone, iPad, Mac and
- * Android. Joining takes a nickname; after that, the all-time and weekly top 100 with the
- * player's own row picked out, a nickname change, and leaving (which deletes everything).
- * [version] changes whenever [worldwide] does, so the sheet redraws.
+ * Android, all time and this week's top 100. Signed in to Play Games, the player is on it
+ * under their Play Games name, with their own row picked out; signed out, they can read it
+ * and sign in from here. Without Play Games it can only be read. [version] changes
+ * whenever [worldwide] does, so the sheet redraws.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorldwideSheet(worldwide: Worldwide, version: Int, onDismiss: () -> Unit) {
+fun WorldwideSheet(worldwide: Worldwide, version: Int, onSignIn: () -> Unit, onDismiss: () -> Unit) {
     val colors = Bricks.colors
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -99,94 +93,45 @@ fun WorldwideSheet(worldwide: Worldwide, version: Int, onDismiss: () -> Unit) {
                 Icon(Icons.Filled.Public, contentDescription = null, tint = Bricks.playEnd, modifier = Modifier.size(24.dp))
                 Text(stringResource(R.string.worldwide), style = rounded(22f, FontWeight.Black, colors.ink))
             }
-            if (worldwide.joined) Boards(worldwide, version) else Join(worldwide)
+            Who(worldwide, onSignIn)
+            Boards(worldwide, version)
         }
     }
 }
 
+/** Who the player is on the board, or how to get on it. */
 @Composable
-private fun Join(worldwide: Worldwide) {
+private fun Who(worldwide: Worldwide, onSignIn: () -> Unit) {
     val colors = Bricks.colors
-    var name by rememberSaveable { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var problem by remember { mutableStateOf<NicknameResult?>(null) }
-    fun submit() {
-        if (busy) return
-        busy = true
-        problem = null
-        worldwide.join(name) { result ->
-            busy = false
-            if (result != NicknameResult.OK) problem = result
-        }
-    }
-    if (worldwide.notice == WorldwideNotice.GONE) {
-        // Back here because the server no longer has this player (left on another
-        // device, or removed): say so, rather than just showing the join screen again.
+    val note = rounded(13f, FontWeight.Medium, colors.inkSoft)
+    if (worldwide.signedIn) {
         Text(
-            stringResource(R.string.worldwide_gone),
+            stringResource(R.string.worldwide_playing_as, worldwide.identity.nickname ?: ""),
+            style = rounded(14f, FontWeight.Bold, colors.inkSoft),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("worldwide-playing-as"),
+        )
+        Text(stringResource(R.string.worldwide_signed_in_note), style = note, textAlign = TextAlign.Center)
+        return
+    }
+    Text(stringResource(R.string.worldwide_subtitle), style = rounded(15f, FontWeight.SemiBold, colors.inkSoft), textAlign = TextAlign.Center)
+    when {
+        // No Play Games in this build: the board can only be read.
+        !worldwide.canSignIn -> Unit
+        // Signed in to Play Games, and the board said no (or hasn't answered yet, below).
+        worldwide.playGamesSignedIn && worldwide.signInFailed -> Text(
+            stringResource(R.string.worldwide_sign_in_failed),
             style = rounded(13f, FontWeight.Bold, Bricks.urgent),
             textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("worldwide-gone"),
+            modifier = Modifier.testTag("worldwide-sign-in-failed"),
         )
+        worldwide.playGamesSignedIn -> Text(stringResource(R.string.worldwide_signed_in_note), style = note, textAlign = TextAlign.Center)
+        else -> {
+            Text(stringResource(R.string.worldwide_sign_in_note), style = note, textAlign = TextAlign.Center)
+            GradientButton(stringResource(R.string.sign_in_to_play_games), Icons.Filled.SportsEsports, "worldwide-sign-in", onSignIn)
+        }
     }
-    Text(
-        stringResource(R.string.worldwide_join_body),
-        style = rounded(15f, FontWeight.SemiBold, colors.inkSoft),
-        textAlign = TextAlign.Center,
-    )
-    NicknameField(name, onChange = { name = it; problem = null }, onDone = ::submit)
-    problem?.let { Problem(it) }
-    GradientButton(stringResource(R.string.worldwide_join), busy, "worldwide-join", ::submit)
-    Text(
-        stringResource(R.string.worldwide_privacy),
-        style = rounded(12f, FontWeight.Medium, colors.inkSoft),
-        textAlign = TextAlign.Center,
-    )
-}
-
-@Composable
-private fun NicknameField(value: String, onChange: (String) -> Unit, onDone: () -> Unit) {
-    val colors = Bricks.colors
-    OutlinedTextField(
-        value = value,
-        onValueChange = { if (Worldwide.nicknameLength(it) <= Worldwide.MAX_NICKNAME + 4) onChange(it) },
-        modifier = Modifier.fillMaxWidth().testTag("worldwide-nickname"),
-        singleLine = true,
-        label = { Text(stringResource(R.string.worldwide_nickname), style = rounded(13f, FontWeight.SemiBold)) },
-        supportingText = { Text(stringResource(R.string.worldwide_nickname_hint), style = rounded(11f, FontWeight.Medium, colors.inkSoft)) },
-        textStyle = rounded(17f, FontWeight.Bold, colors.ink),
-        shape = RoundedCornerShape(14.dp),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Bricks.playEnd,
-            unfocusedBorderColor = colors.chipBorder,
-            focusedLabelColor = Bricks.playEnd,
-            cursorColor = Bricks.playEnd,
-            focusedContainerColor = colors.card,
-            unfocusedContainerColor = colors.card,
-        ),
-    )
-}
-
-@Composable
-private fun Problem(result: NicknameResult) {
-    val text = when (result) {
-        NicknameResult.OK -> return
-        NicknameResult.NOT_ALLOWED -> R.string.worldwide_not_allowed
-        NicknameResult.LENGTH -> R.string.worldwide_nickname_hint
-        NicknameResult.CHARACTERS -> R.string.worldwide_bad_characters
-        NicknameResult.TOO_MANY -> R.string.worldwide_too_many
-        NicknameResult.UNVERIFIED -> R.string.worldwide_unverified
-        NicknameResult.OFFLINE -> R.string.worldwide_offline
-        NicknameResult.GONE -> R.string.worldwide_gone
-    }
-    Text(
-        stringResource(text),
-        style = rounded(13f, FontWeight.Bold, Bricks.urgent),
-        textAlign = TextAlign.Center,
-        modifier = Modifier.testTag("worldwide-problem"),
-    )
 }
 
 @Composable
@@ -195,21 +140,12 @@ private fun Boards(worldwide: Worldwide, version: Int) {
     var kind by rememberSaveable { mutableStateOf(WorldwideBoardKind.ALL_TIME) }
     var result by remember { mutableStateOf<BoardResult?>(null) }
     var reload by remember { mutableStateOf(0) }
-    var renaming by remember { mutableStateOf(false) }
-    var leaving by remember { mutableStateOf(false) }
 
-    // [version] moves on when a score goes up or the nickname changes: show it.
+    // [version] moves on when a score goes up, or on signing in or out: show it.
     LaunchedEffect(kind, reload, version) {
         result = null
         worldwide.board(kind) { result = it }
     }
-
-    Text(
-        stringResource(R.string.worldwide_playing_as, worldwide.identity.nickname ?: ""),
-        style = rounded(14f, FontWeight.Bold, colors.inkSoft),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
 
     // All time | This week
     Row(
@@ -235,15 +171,6 @@ private fun Boards(worldwide: Worldwide, version: Int) {
         }
     }
 
-    if (worldwide.notice == WorldwideNotice.UNVERIFIED) {
-        Text(
-            stringResource(R.string.worldwide_unverified),
-            style = rounded(13f, FontWeight.Bold, Bricks.urgent),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("worldwide-unverified"),
-        )
-    }
-
     when (val r = result) {
         null -> Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = Bricks.playEnd, modifier = Modifier.size(28.dp))
@@ -255,13 +182,15 @@ private fun Boards(worldwide: Worldwide, version: Int) {
             }
         }
         is BoardResult.Loaded -> {
-            Text(
-                r.me?.let { stringResource(R.string.worldwide_your_rank, num(it.rank)) }
-                    ?: stringResource(R.string.worldwide_not_ranked),
-                style = rounded(16f, FontWeight.ExtraBold, colors.ink),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.testTag("worldwide-rank"),
-            )
+            if (worldwide.signedIn) {
+                Text(
+                    r.me?.let { stringResource(R.string.worldwide_your_rank, num(it.rank)) }
+                        ?: stringResource(R.string.worldwide_not_ranked),
+                    style = rounded(16f, FontWeight.ExtraBold, colors.ink),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("worldwide-rank"),
+                )
+            }
             if (kind == WorldwideBoardKind.WEEKLY) {
                 Text(stringResource(R.string.worldwide_week_resets), style = rounded(12f, FontWeight.Medium, colors.inkSoft))
             }
@@ -278,14 +207,6 @@ private fun Boards(worldwide: Worldwide, version: Int) {
             }
         }
     }
-
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SoftButton(stringResource(R.string.worldwide_change_nickname), Modifier.weight(1f), "worldwide-rename") { renaming = true }
-        SoftButton(stringResource(R.string.worldwide_leave), Modifier.weight(1f), "worldwide-leave", Bricks.urgent) { leaving = true }
-    }
-
-    if (renaming) Rename(worldwide, onDone = { renaming = false })
-    if (leaving) Leave(worldwide, onDone = { leaving = false })
 }
 
 @Composable
@@ -324,107 +245,18 @@ private fun platformIcon(platform: String): ImageVector = when (platform) {
 }
 
 @Composable
-private fun Rename(worldwide: Worldwide, onDone: () -> Unit) {
-    val colors = Bricks.colors
-    var name by rememberSaveable { mutableStateOf(worldwide.identity.nickname ?: "") }
-    var busy by remember { mutableStateOf(false) }
-    var problem by remember { mutableStateOf<NicknameResult?>(null) }
-    fun save() {
-        if (busy) return
-        busy = true
-        problem = null
-        worldwide.rename(name) { result ->
-            busy = false
-            if (result == NicknameResult.OK) onDone() else problem = result
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDone,
-        containerColor = colors.card,
-        shape = RoundedCornerShape(26.dp),
-        title = { Text(stringResource(R.string.worldwide_change_nickname), style = rounded(19f, FontWeight.Black, colors.ink)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NicknameField(name, onChange = { name = it; problem = null }, onDone = ::save)
-                problem?.let { Problem(it) }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = ::save, enabled = !busy, modifier = Modifier.testTag("worldwide-save")) {
-                Text(stringResource(R.string.worldwide_save), style = rounded(16f, FontWeight.ExtraBold, Bricks.playEnd))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDone) {
-                Text(stringResource(R.string.cancel), style = rounded(16f, FontWeight.Bold, colors.inkSoft))
-            }
-        },
-    )
-}
-
-@Composable
-private fun Leave(worldwide: Worldwide, onDone: () -> Unit) {
-    val colors = Bricks.colors
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDone,
-        containerColor = colors.card,
-        shape = RoundedCornerShape(26.dp),
-        title = { Text(stringResource(R.string.worldwide_leave_title), style = rounded(19f, FontWeight.Black, colors.ink)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.worldwide_leave_body), style = rounded(15f, FontWeight.Medium, colors.inkSoft))
-                if (failed) Text(stringResource(R.string.worldwide_offline), style = rounded(13f, FontWeight.Bold, Bricks.urgent))
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    busy = true
-                    failed = false
-                    worldwide.leave { ok -> busy = false; if (ok) onDone() else failed = true }
-                },
-                enabled = !busy,
-                modifier = Modifier.testTag("worldwide-leave-confirm"),
-            ) {
-                Text(stringResource(R.string.worldwide_leave_confirm), style = rounded(16f, FontWeight.ExtraBold, Bricks.urgent))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDone) {
-                Text(stringResource(R.string.cancel), style = rounded(16f, FontWeight.Bold, colors.inkSoft))
-            }
-        },
-    )
-}
-
-@Composable
-private fun GradientButton(label: String, busy: Boolean, tag: String, onClick: () -> Unit) {
-    Box(
+private fun GradientButton(label: String, icon: ImageVector, tag: String, onClick: () -> Unit) {
+    Row(
         Modifier
             .fillMaxWidth()
             .background(Brush.horizontalGradient(listOf(Bricks.playStart, Bricks.playEnd)), RoundedCornerShape(16.dp))
-            .clickable(enabled = !busy, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(vertical = 13.dp)
             .testTag(tag),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-        else Text(label, style = rounded(16f, FontWeight.Bold, Color.White))
-    }
-}
-
-@Composable
-private fun SoftButton(label: String, modifier: Modifier, tag: String, tint: Color = Bricks.colors.inkSoft, onClick: () -> Unit) {
-    Box(
-        modifier
-            .background(Bricks.colors.card, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 8.dp)
-            .testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = rounded(14f, FontWeight.Bold, tint), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Text(label, style = rounded(16f, FontWeight.Bold, Color.White))
     }
 }

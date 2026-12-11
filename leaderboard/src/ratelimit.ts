@@ -8,14 +8,12 @@
 
 import { sha256, toHex } from "./bytes";
 
-export type Bucket = "register" | "attest" | "scores" | "account";
+export type Bucket = "signin" | "scores";
 
 /** Requests per IP per hour. Override any with env LIMIT_IP_<BUCKET>_PER_HOUR. */
 export const IP_LIMITS_PER_HOUR: Record<Bucket, number> = {
-  register: 10, // new players
-  attest: 30, // challenges + attestations
+  signin: 60, // sign-ins: every app start, on every device behind the IP
   scores: 120, // score submissions (generous: a school's Wi-Fi shares one IP)
-  account: 30, // renames + deletes
 };
 
 const SALT_TTL_SECONDS = 2 * 24 * 3600;

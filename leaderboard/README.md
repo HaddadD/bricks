@@ -4,47 +4,40 @@ A shared high-score board for every BRICKS! player — iPhone, iPad, Mac, Apple 
 Pro, Apple Watch and Android — next to Game Center and Play Games, which stay as they are.
 It is a Cloudflare Worker (TypeScript, no framework) with a D1 database and a KV namespace.
 
-- **Opt-in**, and the only personal data is a nickname the player chooses.
+- **Everyone signed in to Game Center or Google Play Games is on it**, under their
+  Game Center alias or Play Games gamer name. No sign-up, nickname or opt-out in the app
+  (Wilson, 2026-12-06): a game that could go to Game Center or Play Games counts here.
+- **The server checks the account with Apple or Google**, not the device's word for it:
+  Game Center's identity signature, or a Play Games server auth code (`src/identity.ts`).
+- **Server-side plausibility limits** turn away impossible scores.
 - **All-time and weekly boards.** A week starts Monday 00:00 UTC.
-- **Fake scores are refused** by App Attest (Apple), Play Integrity (Android) and
-  server-side plausibility limits. Devices that can't attest may still submit, marked
-  unverified, under stricter limits — and the policy can be tightened per platform.
-- **Moderation:** a nickname filter, plus admin commands to hide a player or a name.
+- **Moderation:** a name filter, plus admin commands to hide or rename a player.
 
-Base URL: `https://bricks-leaderboard.<subdomain>.workers.dev` — see
-[Deploying](#deploying): the Cloudflare account has no workers.dev subdomain yet.
+Base URL: `https://bricks-leaderboard.wilsonlam-ca.workers.dev`.
 
 ```
 src/
   app.ts           routes and handlers
-  appattest.ts     App Attest attestation + assertion verification (Apple root CA embedded)
-  playintegrity.ts Play Integrity: service-account JWT, decodeIntegrityToken, verdict checks
-  proof.ts         turns a request's "proof" into verified / unverified / rejected
+  identity.ts      Game Center signature and Play Games auth-code checks
   plausibility.ts  every score bound, with the derivation from GameModel.swift
-  nickname.ts      nickname rules and the offensive-word filter (list in blocklist.ts)
+  nickname.ts      name rules, account name → board name, the filter (list in blocklist.ts)
   ratelimit.ts     per-IP limits in KV, salted-hash keys
-  canonical.ts     canonical JSON for signed bodies
-  db.ts, week.ts, cbor.ts, bytes.ts, http.ts, env.ts, index.ts
+  db.ts, week.ts, bytes.ts, http.ts, env.ts, index.ts
 migrations/        D1 schema
-test/              Vitest in the Workers runtime (synthetic App Attest CA, mocked Google)
+test/              Vitest in the Workers runtime (fake Apple certificate, mocked Google)
 tools/admin.sh     admin commands, token read from the macOS Keychain
-tools/smoke.sh     end-to-end check of a deployment, leaving nothing behind
+tools/smoke.sh     read-only check of a deployment
 ```
 
 ## How a client uses it
 
-1. **Opt in.** `POST /v1/players` with a nickname. Keep the returned `playerId` in the
-   synced save (iCloud key-value store / Play Games Saved Games), so the player is one
-   entry across their devices. **`playerId` is the player's credential**: never show it,
-   log it or put it anywhere public.
-2. **Apple devices, once per device:** if `DCAppAttestService.shared.isSupported`, generate
-   a key, `POST /v1/attest/challenge`, call `attestKey(keyId, clientDataHash:
-   SHA256(challenge))`, and `POST /v1/attest/apple`. Keep the `keyId` in local (not synced)
-   storage — keys belong to one device. If attestation fails, carry on unverified.
-3. **Each finished game:** build the score body, sign it (App Attest assertion, or a Play
-   Integrity token), and `POST /v1/scores`. Without a proof it is accepted as unverified
-   where the platform allows it.
-4. **Show the boards** with `GET /v1/boards/...`.
+1. **Sign in** whenever Game Center or Play Games says the player is signed in (each app
+   start): `POST /v1/players` with the account proof. Keep the returned `playerId` on the
+   device. **`playerId` is the player's credential**: never show it, log it or put it
+   anywhere public. Each sign-in also brings the board name up to date with the account.
+2. **Each finished game** while signed in: `POST /v1/scores`. Keep games that couldn't be
+   sent (offline) and send them later, oldest first.
+3. **Show the boards** with `GET /v1/boards/...`. Anyone can read them, signed in or not.
 
 Counting `moves` and `lines` (the server's bounds depend on it):
 
@@ -61,130 +54,65 @@ Counting `moves` and `lines` (the server's bounds depend on it):
 All bodies are JSON (`Content-Type: application/json`), at most 32 KB. Errors look like:
 
 ```json
-{ "error": "invalid_nickname", "message": "That nickname isn't allowed.", "reason": "blocked" }
+{ "error": "implausible", "message": "Score rejected: moves too fast.", "reason": "moves too fast" }
 ```
 
 | status | `error` | when |
 | --- | --- | --- |
-| 400 | `bad_request`, `bad_json`, `invalid_challenge` | malformed input |
-| 401 | `invalid_proof`, `unknown_key`, `invalid_attestation` | a proof that doesn't verify; `unknown_key` means attest the device again |
-| 403 | `attestation_required` | the platform requires a proof and none counted (`reason` may say why) |
-| 404 | `unknown_player`, `unknown_board`, `not_found` | `unknown_player`: register again |
-| 409 | `duplicate_game`, `key_exists` | |
-| 422 | `invalid_nickname` (`reason`: `length`, `characters`, `blocked`), `implausible` (`reason` says which bound) | |
+| 400 | `bad_request`, `bad_json` | malformed input, or no `identity` (apps from before 1.9) |
+| 401 | `invalid_identity` | Apple's signature or Google's code didn't check out |
+| 403 | `signin_required` | a score from a player made before accounts: sign in first (that claims it) |
+| 404 | `unknown_player`, `unknown_board`, `not_found` | `unknown_player`: sign in again |
+| 409 | `duplicate_game` | |
+| 422 | `implausible` (`reason` says which bound) | |
 | 429 | `too_soon`, `rate_limited` | body and `Retry-After` header give `retryAfter` seconds |
+| 503 | `identity_unavailable` | Apple or Google couldn't be reached (or the server's Google settings are missing): try later |
 
-### Canonical JSON (what gets signed)
+### `POST /v1/players` — sign in
 
-Score, rename and delete requests are signed over **SHA-256 of the canonical JSON of the
-request body without its `proof` member**:
-
-- object keys sorted by Unicode code point (all keys are ASCII, so plain byte order);
-- no whitespace;
-- strings escaped like `JSON.stringify`: only `"`, `\` and U+0000–U+001F (`\b \f \n \r \t`,
-  others `\u00xx` lowercase); `/` and non-ASCII written as raw UTF-8;
-- numbers are integers only, in plain decimal (no fractions, exponents or `-0`);
-- `true`, `false`, `null` literally; arrays in order.
-
-The server rebuilds these bytes from the parsed body, so field order and spacing in the
-request don't matter — but every value must survive the round trip exactly. In Swift,
-`JSONEncoder` with `outputFormatting = [.sortedKeys, .withoutEscapingSlashes]` produces it
-for these bodies. Example:
-
-```
-{"appVersion":"1.8 (3)","durationSeconds":600,"endedAt":1764676800,"gameId":"6F1C...","lines":40,"moves":120,"platform":"ios","playerId":"Zq3...","score":1200}
-```
-
-### Proofs
-
-The optional `proof` member of a signed body is one of:
+Game Center (any Apple platform), from `GKLocalPlayer.local.fetchItems(forIdentityVerificationSignature:)`:
 
 ```json
-{ "kind": "appattest", "keyId": "<base64 keyId>", "assertion": "<base64 assertion>" }
-{ "kind": "playintegrity", "token": "<integrity token>" }
-{ "kind": "none" }
+→ { "platform": "ios", "nickname": "<GKLocalPlayer.local.alias>", "playerId": "<old ID, optional>",
+    "identity": { "kind": "gamecenter", "teamPlayerId": "T:_8a3f...", "bundleId": "ca.wilsonlam.bricks",
+                  "publicKeyUrl": "https://static.gc.apple.com/public-key/gc-prod-10.cer",
+                  "signature": "<base64>", "salt": "<base64>", "timestamp": 1765000000000 } }
+← 200 { "playerId": "Zq3k...", "nickname": "Wilson" }
 ```
 
-- **App Attest:** `assertion = generateAssertion(keyId, clientDataHash: SHA256(canonical))`.
-  The server checks the signature with the key stored at attestation, the rpIdHash, and
-  that the counter is strictly greater than the last one it saw from that key (then
-  stores it). `keyId` must belong to `playerId`.
-- **Play Integrity:** request a standard token with `requestHash`, or a classic one with
-  `nonce`, set to `base64url(SHA256(canonical))` (no padding). The server has Google
-  decode it and requires `requestPackageName = ca.wilsonlam.bricks`, the matching
-  hash/nonce, a timestamp under 5 minutes old, and `MEETS_DEVICE_INTEGRITY` (or
-  `MEETS_STRONG_INTEGRITY`). `appRecognitionVerdict` is **recorded, not required**, so the
-  GitHub-released APK (different signing key) counts.
-- A proof that is wrong (bad signature, wrong body, another player's key, old counter, a
-  token for another request) is **rejected** with 401. A proof that is genuine but weak
-  (device below `MEETS_DEVICE_INTEGRITY`) or can't be checked (Google unreachable, no
-  service account configured) makes the request **unverified** instead, with `reason`
-  `device_integrity` or `integrity_unavailable`.
+The server fetches the certificate (only from an `https` `*.apple.com` URL; it's cached),
+checks it's in date, and verifies the RSA-SHA256 signature over `teamPlayerId ‖ bundleId ‖
+timestamp (UInt64, big-endian) ‖ salt`. `bundleId` must be in `APPLE_BUNDLE_IDS` and the
+timestamp within an hour of the server's clock. The alias comes from the app (Apple
+doesn't sign it), so it goes through the same filter as any name.
 
-### `POST /v1/players` — register
+Play Games (Android), from `GamesSignInClient.requestServerSideAccess(<web client ID>, false)`:
 
 ```json
-→ { "nickname": "Brick Layer" }
-← 201 { "playerId": "Zq3k9V0b0x2WmS8pQf1aLg", "nickname": "Brick Layer" }
+→ { "platform": "android", "playerId": "<old ID, optional>",
+    "identity": { "kind": "playgames", "authCode": "4/0Ab..." } }
+← 200 { "playerId": "Zq3k...", "nickname": "BrickFan" }
 ```
 
-Nicknames are trimmed, NFKC-normalized, with runs of spaces collapsed; 3–16 characters
-(grapheme clusters) of letters in any script, digits, space, `_`, `-`, `.`, with at least
-one letter or digit, and must pass the filter. Nicknames need not be unique.
+The server trades the one-time code at `https://oauth2.googleapis.com/token` with the web
+client's secret, then reads `https://games.googleapis.com/games/v1/players/me`: the
+player's ID and gamer name both come from Google.
 
-### `PATCH /v1/players/:id` — rename (signed)
+The account is the player (`gc:<teamPlayerId>` or `pg:<playerId>`): signing in again, on
+any device, returns the same `playerId`, renamed if the account's name changed (unless
+the admin renamed them). The board name is the account name with anything but letters,
+digits, spaces and `_ - .` dropped and cut to 16; if that's too short or blocked, the
+player is `Player 1234`, the same number every time.
 
-```json
-→ { "action": "rename", "playerId": "Zq3k...", "platform": "ios", "nickname": "New Name",
-    "ts": 1764676800, "proof": { "kind": "appattest", "keyId": "...", "assertion": "..." } }
-← 200 { "playerId": "Zq3k...", "nickname": "New Name", "verified": true }
-```
+`playerId` (optional) is the ID an older app made with a nickname. If that player has no
+account yet, this account takes it over, keeping its scores; otherwise it is ignored.
 
-`ts` is the current Unix time in seconds (±5 minutes). Authenticated like a score: a
-valid proof, or none where `platform` may submit unverified.
-
-### `DELETE /v1/players/:id` — delete everything (signed)
+### `POST /v1/scores`
 
 ```json
-→ { "action": "delete", "playerId": "Zq3k...", "platform": "macos", "ts": 1764676800 }
-← 200 { "deleted": true }
-```
-
-Removes the player, their scores, bests and App Attest keys. A proof is checked if sent,
-but deleting never *requires* attestation — possession of `playerId` is enough — so
-nobody is stuck with their data because their device can't attest.
-
-### `POST /v1/attest/challenge`
-
-```json
-← 200 { "challenge": "2zbso4vp5tzHdgFS7ZwNbNdKNcmaDC5jBCJ-mpHtOLY", "expiresInSeconds": 300 }
-```
-
-One use, 5 minutes. Attest with `clientDataHash = SHA256(UTF-8 bytes of challenge)`.
-
-### `POST /v1/attest/apple`
-
-```json
-→ { "playerId": "Zq3k...", "keyId": "<base64>", "challenge": "<from above>",
-    "attestationObject": "<base64>" }
-← 201 { "keyId": "<base64>", "environment": "production" }
-```
-
-Verified per Apple's *Validating apps that connect to your server*: the x5c chain to the
-Apple App Attestation Root CA, the nonce extension (`1.2.840.113635.100.8.2`) =
-SHA256(authData ‖ SHA256(challenge)), SHA256(public key) = keyId = credential ID,
-rpIdHash = SHA256 of an App ID in `APPLE_APP_ID` (`76C669ZZ43.ca.wilsonlam.bricks`, or
-`76C669ZZ43.ca.wilsonlam.bricks.watchkitapp` for the Watch app), counter 0, and aaguid `appattest`
-(`appattestdevelop` only with `ALLOW_DEV_ATTESTATION=1`). Up to 20 keys per player: registering one more
-drops the key used longest ago, so a player is never locked out.
-
-### `POST /v1/scores` (signed)
-
-```json
-→ { "playerId": "Zq3k...", "platform": "ios", "appVersion": "1.8 (3)", "score": 1200,
+→ { "playerId": "Zq3k...", "platform": "ios", "appVersion": "1.9 (18)", "score": 1200,
     "lines": 40, "moves": 120, "durationSeconds": 600,
-    "gameId": "6F1C2A8E-0C55-4D4C-9B7D-2B0C6E7F9A10", "endedAt": 1764676800,
-    "proof": { "kind": "appattest", "keyId": "...", "assertion": "..." } }
+    "gameId": "6F1C2A8E-0C55-4D4C-9B7D-2B0C6E7F9A10", "endedAt": 1764676800 }
 ← 201 { "accepted": true, "verified": true, "week": "2026-11-30",
         "alltime": { "rank": 3, "best": 5400 }, "weekly": { "rank": 1, "best": 1200 } }
 ```
@@ -192,7 +120,8 @@ drops the key used longest ago, so a player is never locked out.
 `platform` is one of `ios`, `ipados`, `macos`, `tvos`, `visionos`, `watchos`, `android`.
 `alltime`/`weekly` are the player's standing after this game (null if hidden). The game
 counts for the week in which it **ended** (so a game finished on Sunday night and sent on
-Monday lands on last week's board).
+Monday lands on last week's board). A `proof` member, which apps before 1.9 send, is
+ignored. `verified` is always true now: every game comes from a signed-in account.
 
 ### `GET /v1/boards/:board`
 
@@ -203,12 +132,13 @@ Monday lands on last week's board).
 ← 200 { "board": "weekly", "week": "2026-11-30", "verified": "all",
         "entries": [ { "rank": 1, "nickname": "Bob", "score": 4000, "platform": "android", "verified": true },
                      { "rank": 2, "nickname": "Alice", "score": 3000, "platform": "ios", "verified": true },
-                     { "rank": 2, "nickname": "Carol", "score": 3000, "platform": "macos", "verified": false } ] }
+                     { "rank": 2, "nickname": "Carol", "score": 3000, "platform": "macos", "verified": true } ] }
 ```
 
 Each player appears once, with their best. Ties share a rank (1, 2, 2, 4) and are listed
-in the order they got there. With `verified=only` the board holds each player's best
-*verified* game, even if their overall best was unverified.
+in the order they got there. `verified=only` is kept for older apps; since every game is
+from a signed-in account, it shows the same board (scores from before 1.9 that weren't
+attested aside).
 
 ### `GET /v1/boards/:board/around/:playerId`
 
@@ -232,18 +162,11 @@ is fine at this scale.
 
 ## Limits
 
-| | verified | unverified |
-| --- | --- | --- |
-| points per move (sustained) | ≤ 36 | ≤ 24 (`UNVERIFIED_MAX_POINTS_PER_MOVE`) |
-| seconds per move | ≥ 0.25 | ≥ 0.5 (`UNVERIFIED_MIN_SECONDS_PER_MOVE`) |
-| submissions per player | 1 per 5 s | 1 per 30 s (`UNVERIFIED_SUBMIT_INTERVAL_SECONDS`) |
-
-A game turned away for its proof (401/403) or as a duplicate (409) doesn't count toward
-that interval. Clients sending a queue wait the 429's `retryAfter` and carry on.
-
-Both: `lines ≤ 6 × moves`; `endedAt` no more than 2 minutes in the future or 7 days in the
-past; each `gameId` once. Per IP per hour (`LIMIT_IP_<BUCKET>_PER_HOUR`): 10
-registrations, 30 attestation calls, 120 score submissions, 30 renames/deletes.
+- Points per move (sustained) ≤ 36; at least 0.25 s a move; `lines ≤ 6 × moves`.
+- `endedAt` no more than 2 minutes in the future or 7 days in the past; each `gameId` once.
+- One submission per player per 5 s. A duplicate (409) doesn't count toward that; clients
+  sending a queue wait the 429's `retryAfter` and carry on.
+- Per IP per hour (`LIMIT_IP_<BUCKET>_PER_HOUR`): 60 sign-ins, 120 score submissions.
 
 **Where 36 comes from** (full derivation in `src/plausibility.ts`): a placement scores its
 cells (≤ 9); a clear scores the cells it removes, ×1.5 when it is more than one line; a
@@ -257,37 +180,16 @@ The per-player limit is a compare-and-set in D1 (KV is eventually consistent and
 it exactly). The per-IP limits live in KV, so they are approximate across Cloudflare
 locations — a brake on floods, not an exact quota. KV failures fail open.
 
-### Verified vs unverified: the trade-off
-
-Some players can't attest: Macs where `DCAppAttestService.isSupported` is false, the Mac
-copy from GitHub, simulators, Android devices without Google Play services or below
-`MEETS_DEVICE_INTEGRITY`, and anyone during an Apple or Google outage. Turning them away
-would shut honest players out; letting them in means anyone who can write an HTTP request
-can post a score as "macOS". The middle ground here:
-
-- Unverified scores are accepted (`verified: false`) under tighter bounds, so the most a
-  forger can do is a plausible-looking score at ≤ 24 points a move with ≥ 0.5 s a move —
-  still a big number over a long fake game. Plausibility can only bound, not prove.
-- Every entry says whether it was verified, so the app can badge them, and the board can
-  be read with `?verified=only` to show only attested games.
-- **Live setting: `REQUIRE_ATTESTATION = "all"`** (Wilson, 2026-12-01): every score and
-  rename must carry a proof that verifies, on every platform. Unverified games, weak
-  Play Integrity verdicts and proofs that can't be checked (Google not set up yet) are
-  refused with 403 `attestation_required`. The rest of this section describes what the
-  other settings would allow.
-- `REQUIRE_ATTESTATION` (`all`, or a comma-separated list of platforms, in `wrangler.toml`) refuses
-  unverified submissions from the listed platforms. It starts empty. Once the clients
-  have shipped and attestation is seen to work, a sensible next step is
-  `"ios,ipados,visionos,tvos,watchos,android"` — leaving `macos` open — and it needs no app
-  update: edit, `npm run deploy`.
-- Wilson can hide anyone who games it.
-
-If cheating on the open board becomes a problem, switch the app's default view to
-`verified=only` and/or tighten `REQUIRE_ATTESTATION`.
+**What this does and doesn't stop.** Like Game Center and Play Games themselves, the board
+trusts a signed-in player's app for the score: someone who writes their own requests can
+post a made-up score under their own account, within the limits above. They can't post
+as someone else, and the admin can hide them. (Until 1.9 the board required App Attest /
+Play Integrity instead, which shut out Macs and every device that couldn't attest.)
 
 ## Nicknames and moderation
 
-The filter (`src/nickname.ts`, words in `src/blocklist.ts`) folds case, accents, look-alike
+Names come from the player's Game Center or Play Games account (see sign-in above). The
+filter (`src/nickname.ts`, words in `src/blocklist.ts`) folds case, accents, look-alike
 Cyrillic/Greek letters and leetspeak (`0→o 1→i/l 3→e 4→a 5→s 7→t …`), ignores separators
 (`f.u.c.k`), and lets letters stretch (`fuuuck`). "contains" words are blocked anywhere;
 short "token" words (`ass`, `cum`, `paki`, `sb` …) only as a whole word or the whole name,
@@ -303,11 +205,11 @@ The admin token is a Worker secret and is also in the macOS Keychain (service
 
 ```sh
 export BRICKS_LEADERBOARD_URL=https://bricks-leaderboard.<subdomain>.workers.dev
-tools/admin.sh players [query] [limit]     # recent players: ID, nickname, best, games, keys, hidden
-tools/admin.sh scores [playerId] [limit]   # recent submissions, with proof and verdict
+tools/admin.sh players [query] [limit]     # recent players: ID, nickname, account, best, games, hidden
+tools/admin.sh scores [playerId] [limit]   # recent submissions, with the account kind
 tools/admin.sh hide <playerId>             # off every board (they can still submit)
 tools/admin.sh unhide <playerId>
-tools/admin.sh rename <playerId> [name]    # no name → "Player 1234"
+tools/admin.sh rename <playerId> [name]    # no name → "Player 1234"; sign-ins keep it
 tools/admin.sh delete <playerId>           # remove the player and everything about them
 tools/admin.sh blocklist                   # words added on top of the built-in list
 tools/admin.sh block <word> [contains|token] [keep]   # also renames players it catches, unless "keep"
@@ -333,52 +235,30 @@ printf %s "$T" | npx wrangler secret put ADMIN_TOKEN; unset T
 
 ## Deploying
 
-Already done: the D1 database and KV namespace exist (IDs in `wrangler.toml`), the
-migration is applied to the remote database, the Worker script is uploaded, and the
-`ADMIN_TOKEN` secret is set. **Not done:** the account has no workers.dev subdomain, so
-the Worker has no URL and its daily cron isn't registered yet.
-
-1. Create the subdomain: open **Workers & Pages** in the Cloudflare dashboard once (it is
-   created automatically), or pick one under *Account settings → workers.dev subdomain*.
-2. `cd leaderboard && npm ci && npm run deploy` — this enables the workers.dev URL and the
-   cron trigger.
-3. `tools/smoke.sh https://bricks-leaderboard.<subdomain>.workers.dev` — reads the boards,
-   gets a challenge, posts one unverified Mac game as `TEST smoke check`, sees it on the
-   weekly board, deletes it, and checks the board is empty again.
-
-Day-to-day:
-
 ```sh
 npm test                 # Vitest in the Workers runtime
 npm run typecheck        # regenerates worker-configuration.d.ts, then tsc
 npm run dev              # local Worker on :8787 with a local D1 (npm run migrate:local first)
-npm run migrate:remote   # apply new files in migrations/
+npm run migrate:remote   # apply new files in migrations/ (before deploying code that needs them)
 npm run deploy
+tools/smoke.sh https://bricks-leaderboard.wilsonlam-ca.workers.dev
 ```
 
-Settings live in `[vars]` in `wrangler.toml` (`REQUIRE_ATTESTATION`,
-`ALLOW_DEV_ATTESTATION`, and optionally the `UNVERIFIED_*` and `LIMIT_IP_*` overrides).
-Secrets go in with `npx wrangler secret put NAME`, never in the repo: `ADMIN_TOKEN` (set)
-and `GOOGLE_SA_JSON` (not set yet).
+Settings live in `[vars]` in `wrangler.toml` (`APPLE_BUNDLE_IDS`, `GOOGLE_WEB_CLIENT_ID`,
+and optionally `LIMIT_IP_*` overrides). Secrets go in with `npx wrangler secret put NAME`,
+never in the repo: `ADMIN_TOKEN` and `GOOGLE_WEB_CLIENT_SECRET`.
 
-## Google setup still needed (Play Integrity)
+## Google setup (Play Games sign-in)
 
-Until this is done, Android submissions are refused (`reason: "integrity_unavailable"`),
-since `REQUIRE_ATTESTATION` is `all`.
-
-1. In Play Console → *App integrity* → *Play Integrity API*, link a Google Cloud project
-   to the app `ca.wilsonlam.bricks`, and enable the Play Integrity API in that project.
-2. In that Cloud project, create a service account (no project roles needed) and a JSON
-   key for it.
-3. `npx wrangler secret put GOOGLE_SA_JSON < key.json`, then delete `key.json`.
-4. The Worker signs a JWT for the `https://www.googleapis.com/auth/playintegrity` scope
-   with that key and calls
-   `POST https://playintegrity.googleapis.com/v1/ca.wilsonlam.bricks:decodeIntegrityToken`.
-5. Client: standard requests are recommended (`StandardIntegrityManager`, warm the token
-   provider at launch, `requestHash = base64url(SHA256(canonical body))`). Classic
-   requests with the same value as `nonce` work too.
-6. Optional: in Play Console's integrity settings, the GitHub APK's signing certificate
-   can be added so it is recognised; the server doesn't require it either way.
+1. In Google Cloud (project `regal-eon-175508`, the one Play Games uses) → *APIs &
+   Services → Credentials*, create an **OAuth client ID** of type **Web application**
+   (no origins or redirect URIs needed). Its ID goes in `GOOGLE_WEB_CLIENT_ID` in
+   `wrangler.toml` and in the Android app's `play_games_server_client_id`; its secret goes
+   in with `npx wrangler secret put GOOGLE_WEB_CLIENT_SECRET`.
+2. In Play Console → *Play Games Services → Configuration → Credentials*, add a **Game
+   server** credential using that OAuth client, and publish the change.
+3. The Play Integrity link and the `GOOGLE_SA_JSON` service account from before 1.9 aren't
+   used any more.
 
 ## Privacy
 
@@ -386,52 +266,50 @@ What the leaderboard stores, and for how long:
 
 | data | where | kept |
 | --- | --- | --- |
-| nickname, random player ID, created/updated times, last-submission time, hidden flag | D1 `players` | until the player deletes it; a player who never submits a score is deleted after 30 days |
-| each submitted game: score, lines, moves, duration, platform, app version, game ID, end time, received time, whether verified, which proof, Play Integrity verdict labels (device, app recognition, licensing) | D1 `scores` | 90 days |
+| the account it belongs to (Game Center team player ID or Play Games player ID), the board name, a random player ID, created/updated times, last-submission time, hidden and renamed flags | D1 `players` | until deleted on request; a player who never posts a score is deleted after 30 days |
+| each submitted game: score, lines, moves, duration, platform, app version, game ID, end time, received time, which kind of account | D1 `scores` | 90 days |
 | each player's best score per board (all-time, and each week) with its platform and time | D1 `bests` | all-time: until deleted; weekly: 12 weeks |
-| App Attest public keys (one per Apple device), their counter, environment and times | D1 `attest_keys` | until the player deletes it |
-| attestation challenges | KV | 5 minutes |
 | per-IP request counts, keyed by a SHA-256 of the IP with a random salt that changes daily | KV | about an hour; the salt itself is deleted after 2 days, after which the hashes can't be linked to an address |
 
-Not stored: names, emails, accounts, device identifiers, advertising IDs, raw IP
-addresses, locations. The App Attest key and Play Integrity token prove that a request came
-from a genuine copy of the app; the key is random per install and isn't tied to Apple ID,
-and the Integrity verdict contains no device or account identifier. Per-request invocation
-logs are switched off in `wrangler.toml`; the Worker's own log lines never include IPs or
-player IDs. Cloudflare, as the host, processes IP addresses to serve requests.
+Not stored: real names, emails, Apple ID or Google account email, device identifiers,
+advertising IDs, raw IP addresses, locations. The Game Center team player ID is specific
+to this developer's games; the Play Games player ID is specific to Play Games. Per-request
+invocation logs are switched off in `wrangler.toml`; the Worker's own log lines never
+include IPs, account IDs or player IDs. Cloudflare, as the host, processes IP addresses to
+serve requests; Apple and Google see the sign-in check.
 
-Shown publicly: nickname, score, rank, platform and whether the score was verified.
-Never shown: the player ID.
+Shown publicly: the board name (the account's alias or gamer name), score, rank and
+platform. Never shown: the account ID or the player ID.
 
-Deleting: in the app, `DELETE /v1/players/:id` removes the player and everything above
-immediately (cached board pages may show the name for up to 30 more seconds). Wilson can
-also delete any player on request: `tools/admin.sh delete <playerId>` (find it with
-`tools/admin.sh players <nickname>`).
+Deleting: Wilson deletes a player on request (the privacy page gives the address):
+`tools/admin.sh players <name>` to find them, then `tools/admin.sh delete <playerId>`.
+That removes everything above at once (cached board pages may show the name for up to 30
+more seconds). If they're still signed in to Game Center or Play Games, their next game
+puts them back, so the privacy page says to sign out of it on that device too.
 
-For the App Store privacy label this is "Other User Content" (the nickname) and "Gameplay
-Content" (scores), linked to the player via the leaderboard's own random ID but not to
-their identity, not used for tracking. For Google Play's data safety form: "App activity
-→ Other user-generated content" (nickname) and "App activity → Other actions" (scores),
-collected, not shared, optional (opt-in), deletable on request.
+For the App Store privacy label this is "User ID" (the Game Center player ID), "Other
+User Content" (the name) and "Gameplay Content" (scores), linked to the user, not used
+for tracking. For Google Play's data safety form: "Personal info → User IDs" (Play Games
+player ID), "App activity → Other user-generated content" (name) and "App activity →
+Other actions" (scores), collected, not shared, for app functionality, deletable on
+request; optional, since signing in to Play Games is.
 
 ## What the tests cover, and what they can't
 
 `npm test` runs in workerd with a local D1 and KV:
 
-- **App Attest** against a synthetic root and intermediate CA generated in the test and
-  injected in place of Apple's root: valid attestation; wrong root; Apple's real root
-  rejecting the synthetic chain; expiry; nonce, challenge, keyId, credential ID, rpIdHash,
-  counter, fmt and aaguid rules; development keys behind the flag; assertions with
-  increasing counters, replays, wrong data, wrong key, wrong rpId, tampered signatures.
-- **Play Integrity** with a mocked Google: the RS256 service-account JWT (signature checked
-  by the mock), token caching, decode errors, request hash / nonce, package, freshness,
-  device verdicts, and recording but not requiring `PLAY_RECOGNIZED`.
-- Plausibility bounds, nickname filtering, canonical JSON, CBOR, weeks, per-player and
-  per-IP rate limits, weekly rollover, ranks and ties, `around`, verified-only boards,
-  caching and CORS, hide, admin rename and blocklist, delete, and housekeeping.
+- **Game Center sign-in** against a test certificate served from a fake
+  `static.gc.apple.com`: good signatures, the Watch bundle, another player's ID, wrong
+  salt, wrong bundle, stale timestamps, another key, non-Apple and missing certificate
+  URLs, Game Center from Android, and certificate caching.
+- **Play Games sign-in** against a mocked Google: the code exchange (client ID and secret
+  checked by the mock, `redirect_uri` empty), one-time codes, made-up codes, Google down,
+  and missing or wrong server settings.
+- Claiming players from before accounts, renames following the account, rude or unusable
+  account names, admin renames sticking, plausibility bounds, the name filter, weeks,
+  per-player and per-IP rate limits, weekly rollover, ranks and ties, `around`, caching
+  and CORS, hide, admin rename and blocklist, delete, and housekeeping.
 
-Not verifiable without real devices: a genuine attestation and assertion from an Apple
-device, and a genuine Play Integrity token decoded by Google. The code follows Apple's and
-Google's documented formats, and the embedded Apple root's SHA-256 fingerprint is checked
-in the tests, but the first real-device runs are the real test — try them with a
-TestFlight build (production App Attest) before relying on `REQUIRE_ATTESTATION`.
+Not verifiable without real devices: a genuine Game Center signature and a genuine Play
+Games auth code. The code follows Apple's and Google's documented formats; the first
+TestFlight and Play builds are the real test.

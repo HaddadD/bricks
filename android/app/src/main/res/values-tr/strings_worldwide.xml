@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Dünya</string>
     <string name="worldwide_subtitle">Tüm oyuncular için tek skor tablosu</string>
-    <string name="worldwide_join_body">En iyi oyunlarını iPhone, iPad, Mac ve Android oyuncularıyla aynı tabloya koy. Bir takma ad seç — başkaları yalnızca onu görür.</string>
-    <string name="worldwide_nickname">Takma ad</string>
-    <string name="worldwide_nickname_hint">3 ile 16 arası harf veya rakam</string>
-    <string name="worldwide_join">Katıl</string>
-    <string name="worldwide_privacy">Yalnızca takma adın, puanların ve cihaz türün görünür. Hesap ya da e-posta gerekmez. İstediğin zaman ayrıl, her şey silinir.</string>
     <string name="worldwide_all_time">Tüm zamanlar</string>
     <string name="worldwide_this_week">Bu hafta</string>
     <string name="worldwide_week_resets">Her pazartesi yeni bir hafta başlar.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Tabloya ulaşılamadı. Bağlantını kontrol et.</string>
     <string name="worldwide_try_again">Tekrar dene</string>
     <string name="worldwide_playing_as">%1$s olarak oynuyorsun</string>
-    <string name="worldwide_change_nickname">Takma adı değiştir</string>
-    <string name="worldwide_save">Kaydet</string>
-    <string name="worldwide_leave">Tablodan ayrıl</string>
-    <string name="worldwide_leave_title">Dünya tablosundan ayrılınsın mı?</string>
-    <string name="worldwide_leave_body">Takma adın ve gönderdiğin tüm puanlar silinecek. Bu cihazdaki oyunların kalır.</string>
-    <string name="worldwide_leave_confirm">Ayrıl</string>
-    <string name="worldwide_not_allowed">Bu takma ada izin verilmiyor. Başka bir tane dene.</string>
-    <string name="worldwide_bad_characters">Yalnızca harf, rakam, boşluk, _ - veya . kullan.</string>
-    <string name="worldwide_too_many">Çok fazla deneme. Biraz bekleyip tekrar dene.</string>
-    <string name="worldwide_unverified">Bu cihaz doğrulanamadı, bu yüzden puanları şu anda tabloya giremiyor.</string>
-    <string name="worldwide_gone">Artık tabloda değilsin. Yeniden katılmak için bir takma ad seç.</string>
+    <string name="worldwide_signed_in_note">Play Oyunlar adın ve en iyi puanların bu tabloda görünür.</string>
+    <string name="worldwide_sign_in_note">Puanlarını bu tabloya koymak için Play Oyunlar’da oturum aç.</string>
+    <string name="worldwide_sign_in_failed">Bu tabloya giriş yapılamadı. BRICKS! bir sonraki açılışta yeniden deneyecek.</string>
     <string name="worldwide_you">Sen</string>
 </resources>

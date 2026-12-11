@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Mondiale</string>
     <string name="worldwide_subtitle">Una classifica per tutti i giocatori</string>
-    <string name="worldwide_join_body">Metti le tue partite migliori in un\'unica classifica con giocatori su iPhone, iPad, Mac e Android. Scegli un nickname: è l\'unica cosa che vedono gli altri.</string>
-    <string name="worldwide_nickname">Nickname</string>
-    <string name="worldwide_nickname_hint">Da 3 a 16 lettere o numeri</string>
-    <string name="worldwide_join">Partecipa</string>
-    <string name="worldwide_privacy">Si vedono solo il tuo nickname, i tuoi punteggi e il tipo di dispositivo. Niente account né email. Esci quando vuoi e si cancella tutto.</string>
     <string name="worldwide_all_time">Di sempre</string>
     <string name="worldwide_this_week">Questa settimana</string>
     <string name="worldwide_week_resets">Ogni lunedì inizia una nuova settimana.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Impossibile raggiungere la classifica. Controlla la connessione.</string>
     <string name="worldwide_try_again">Riprova</string>
     <string name="worldwide_playing_as">Giochi come %1$s</string>
-    <string name="worldwide_change_nickname">Cambia nickname</string>
-    <string name="worldwide_save">Salva</string>
-    <string name="worldwide_leave">Esci dalla classifica</string>
-    <string name="worldwide_leave_title">Uscire dalla classifica mondiale?</string>
-    <string name="worldwide_leave_body">Il tuo nickname e tutti i punteggi che hai inviato verranno cancellati. Le partite su questo dispositivo restano.</string>
-    <string name="worldwide_leave_confirm">Esci</string>
-    <string name="worldwide_not_allowed">Questo nickname non è consentito. Provane un altro.</string>
-    <string name="worldwide_bad_characters">Usa solo lettere, numeri, spazi, _ - o .</string>
-    <string name="worldwide_too_many">Troppi tentativi. Aspetta un po\' e riprova.</string>
-    <string name="worldwide_unverified">Non è stato possibile verificare questo dispositivo, quindi per ora i suoi punteggi non possono entrare in classifica.</string>
-    <string name="worldwide_gone">Non sei più in classifica. Scegli un nickname per rientrare.</string>
+    <string name="worldwide_signed_in_note">Il tuo nome di Play Giochi e i tuoi punteggi migliori compaiono in questa classifica.</string>
+    <string name="worldwide_sign_in_note">Accedi a Play Giochi per mettere i tuoi punteggi in questa classifica.</string>
+    <string name="worldwide_sign_in_failed">Non è stato possibile accedere a questa classifica. Si riproverà la prossima volta che apri BRICKS!</string>
     <string name="worldwide_you">Tu</string>
 </resources>

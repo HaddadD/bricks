@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Seluruh dunia</string>
     <string name="worldwide_subtitle">Satu papan skor tertinggi untuk semua pemain</string>
-    <string name="worldwide_join_body">Letakkan permainan terbaik anda di satu papan bersama pemain iPhone, iPad, Mac dan Android. Pilih nama samaran — hanya itu yang orang lain nampak.</string>
-    <string name="worldwide_nickname">Nama samaran</string>
-    <string name="worldwide_nickname_hint">3 hingga 16 huruf atau nombor</string>
-    <string name="worldwide_join">Sertai</string>
-    <string name="worldwide_privacy">Hanya nama samaran, skor dan jenis peranti anda yang ditunjukkan. Tiada akaun atau e-mel. Keluar bila-bila masa dan semuanya dipadam.</string>
     <string name="worldwide_all_time">Sepanjang masa</string>
     <string name="worldwide_this_week">Minggu ini</string>
     <string name="worldwide_week_resets">Minggu baharu bermula setiap Isnin.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Tidak dapat menghubungi papan skor. Semak sambungan anda.</string>
     <string name="worldwide_try_again">Cuba lagi</string>
     <string name="worldwide_playing_as">Bermain sebagai %1$s</string>
-    <string name="worldwide_change_nickname">Tukar nama samaran</string>
-    <string name="worldwide_save">Simpan</string>
-    <string name="worldwide_leave">Keluar dari papan</string>
-    <string name="worldwide_leave_title">Keluar dari papan dunia?</string>
-    <string name="worldwide_leave_body">Nama samaran dan semua skor yang anda hantar akan dipadam. Permainan anda pada peranti ini kekal.</string>
-    <string name="worldwide_leave_confirm">Keluar</string>
-    <string name="worldwide_not_allowed">Nama samaran itu tidak dibenarkan. Cuba yang lain.</string>
-    <string name="worldwide_bad_characters">Gunakan huruf, nombor, ruang, _ - atau . sahaja.</string>
-    <string name="worldwide_too_many">Terlalu banyak cubaan. Tunggu sebentar dan cuba lagi.</string>
-    <string name="worldwide_unverified">Peranti ini tidak dapat disemak, jadi skornya tidak boleh masuk papan buat masa ini.</string>
-    <string name="worldwide_gone">Anda sudah tiada dalam papan. Pilih nama samaran untuk menyertai semula.</string>
+    <string name="worldwide_signed_in_note">Nama Play Permainan dan skor terbaik anda dipaparkan pada papan ini.</string>
+    <string name="worldwide_sign_in_note">Log masuk ke Play Permainan untuk meletakkan skor anda pada papan ini.</string>
+    <string name="worldwide_sign_in_failed">Tidak dapat log masuk ke papan ini. Ia akan dicuba lagi apabila anda membuka BRICKS! nanti.</string>
     <string name="worldwide_you">Anda</string>
 </resources>
