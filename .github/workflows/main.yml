@@ -1,0 +1,169 @@
+# main → everyone. A push to main (a merged dev → main pull request) submits the builds
+# the dev pipeline already sent to testers: nothing is rebuilt for the stores.
+#   Apple: iPhone/iPad/Watch, Mac and Vision Pro go to App Review (manual release; the
+#          release workflow releases them together, iOS last). Apple TV is left out.
+#          The Mac GitHub release (Developer ID, Sparkle) is built from the same commit.
+#   Android: the GitHub APK release, and, once Production access is granted (repository
+#          variable PLAY_PRODUCTION = true), the closed-test build is promoted to Production.
+# Secrets live in the "app-store" and "play" environments. See docs/RELEASE-PLAYBOOK.md.
+name: main → App Store, Google Play and GitHub releases
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: main-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write             # GitHub releases
+
+jobs:
+  builds:
+    if: github.repository == 'HaddadD/bricks'   # not on forks (SuspectOnTheLam/bricks)
+    runs-on: ubuntu-latest
+    outputs:
+      apple: ${{ steps.b.outputs.apple }}
+      android: ${{ steps.b.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: b
+        run: |
+          apple=$(appstore/tools/ci-built.sh apple)
+          android=$(appstore/tools/ci-built.sh android)
+          [ -n "$apple" ] || echo "::error::This Apple code has no TestFlight build. Code reaches main only through dev; wait for (or rerun) the dev pipeline, then rerun this."
+          [ -n "$android" ] || echo "::error::This Android code has no closed-test build. Code reaches main only through dev; wait for (or rerun) the dev pipeline, then rerun this."
+          echo "apple=$apple" >> "$GITHUB_OUTPUT"; echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "Apple build ${apple:-none}, Android version code ${android:-none}"
+          [ -n "$apple" ] && [ -n "$android" ]
+
+  app-store:
+    needs: builds
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    environment: app-store
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install asc
+      - name: API key
+        env: { ASC_PRIVATE_KEY: "${{ secrets.ASC_PRIVATE_KEY }}" }
+        run: appstore/tools/ci-signing.sh api-key
+      - name: Submit for App Review
+        run: python3 appstore/tools/appstore-ci.py submit ${{ needs.builds.outputs.apple }}
+
+  mac-github:
+    needs: builds
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    environment: app-store
+    timeout-minutes: 90
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      GH_TOKEN: ${{ github.token }}
+      BUILD: ${{ needs.builds.outputs.apple }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Already released?
+        id: done
+        run: |
+          version=$(grep -m1 -E 'MARKETING_VERSION = ' BRICKS.xcodeproj/project.pbxproj | sed -E 's/.*= "?([0-9.]+)"?;/\1/')
+          body=$(gh release view "mac-$version" --json body -q .body 2>/dev/null || true)
+          if grep -q "(build $BUILD)" <<< "$body"; then
+            echo "mac-$version already has build $BUILD"; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.done.outputs.skip != 'true'
+        name: Xcode
+        env: { XCODE: "${{ vars.XCODE_VERSION || '27.1' }}" }
+        run: |
+          x=$(ls -d /Applications/Xcode_"$XCODE".app /Applications/Xcode_"$XCODE".0.app 2>/dev/null | head -1 || true)
+          [ -n "$x" ] || { echo "::error::Xcode $XCODE isn't on this runner image (repository variables MAC_RUNNER, XCODE_VERSION)"; exit 1; }
+          echo "BRICKS_XCODE=$x" >> "$GITHUB_ENV"
+      - if: steps.done.outputs.skip != 'true'
+        run: brew install asc
+      - if: steps.done.outputs.skip != 'true'
+        name: Signing
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          SIGNING_P12: ${{ secrets.SIGNING_P12 }}
+          SIGNING_P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
+        run: appstore/tools/ci-signing.sh
+      - if: steps.done.outputs.skip != 'true'
+        name: Website repo (the update feed)
+        uses: actions/checkout@v4
+        with:
+          repository: SuspectOnTheLam/wilsonlam.ca
+          ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
+          path: site
+      - if: steps.done.outputs.skip != 'true'
+        name: Build, notarize, release and add to the feed
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          git -C site config user.name "BRICKS! CI"
+          git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRICKS_SITE="$PWD/site" BRICKS_BUILD="$BUILD" appstore/tools/mac-github.sh --publish
+
+  android:
+    needs: builds
+    runs-on: ubuntu-latest
+    environment: play
+    timeout-minutes: 45
+    env:
+      CODE: ${{ needs.builds.outputs.android }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: sudo apt-get install -y zsh > /dev/null
+      - name: GitHub APK release
+        env:
+          BRICKS_UPLOAD_JKS: ${{ secrets.BRICKS_UPLOAD_JKS }}
+          BRICKS_UPLOAD_PASSWORD: ${{ secrets.BRICKS_UPLOAD_PASSWORD }}
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' android/app/build.gradle.kts)
+          tag="android-$version"
+          body=$(gh release view "$tag" --json body -q .body 2>/dev/null || true)
+          if grep -q "(version code $CODE)" <<< "$body"; then
+            echo "$tag already has version code $CODE"; exit 0
+          fi
+          export BRICKS_UPLOAD_STORE="$RUNNER_TEMP/upload.jks"
+          echo "$BRICKS_UPLOAD_JKS" | base64 --decode > "$BRICKS_UPLOAD_STORE"
+          BRICKS_GRADLE_ARGS="-Pbricks.versionCode=$CODE" android/tools/play.sh github
+          apk="android/app/build/outputs/apk/github/release/BRICKS-$version.apk"
+          {
+            echo "BRICKS! for Android, version $version (version code $CODE). Needs Android 8.0 or later."
+            echo
+            echo "**What's new:** $(cat android/app/src/main/play/release-notes/en-US/default.txt)"
+            echo
+            echo "**Coming from 1.1.2 or later?** This copy updates itself; you don't need to do anything."
+            echo
+            echo "**To install:** download \`BRICKS-$version.apk\` on your phone, open it, allow installs from that app when asked, and tap Install."
+          } > "$RUNNER_TEMP/notes.md"
+          # Pre-release, like every Android release so far: the in-app updater counts those.
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber
+            gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
+              --title "BRICKS! for Android $version" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+      - name: Google Play production
+        if: vars.PLAY_PRODUCTION == 'true'
+        env:
+          ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          BRICKS_UPLOAD_JKS: ${{ secrets.BRICKS_UPLOAD_JKS }}
+          BRICKS_UPLOAD_PASSWORD: ${{ secrets.BRICKS_UPLOAD_PASSWORD }}
+        run: |
+          export BRICKS_UPLOAD_STORE="$RUNNER_TEMP/upload.jks"
+          echo "$BRICKS_UPLOAD_JKS" | base64 --decode > "$BRICKS_UPLOAD_STORE"
+          android/tools/play.sh promote --roll-out
