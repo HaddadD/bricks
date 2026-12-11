@@ -7,8 +7,8 @@ SwiftUI block puzzle for iPhone, iPad, Mac, Apple TV, Vision Pro and Apple Watch
 
 Follow [docs/RELEASE-PLAYBOOK.md](docs/RELEASE-PLAYBOOK.md). GitHub Actions releases; in short:
 
-- **All new code goes to `dev` first:** commit on a working branch, push it to `origin`
-  and `fork`, and open a pull request into `dev`. Branch rules allow nothing else.
+- **All new code goes to `dev` first:** commit on a working branch, push it to `origin`,
+  and open a pull request into `dev`. Branch rules allow nothing else.
 - **A merge into `dev` ships to TestFlight and the Play closed test automatically**
   (`.github/workflows/dev.yml`). Commit subjects become the What to Test notes. Don't run
   `testflight.sh` by hand unless the pipeline can't.
@@ -37,8 +37,9 @@ Follow [docs/RELEASE-PLAYBOOK.md](docs/RELEASE-PLAYBOOK.md). GitHub Actions rele
 - The repo is public: keep API key and issuer IDs, `.p8` files, profiles and phone
   numbers out of it.
 - `origin` is HaddadD/bricks, Daniel Haddad's repo; SuspectOnTheLam has write access
-  (since 2026-11-26). Push working branches to both `origin` and `fork` (SuspectOnTheLam/bricks);
-  work reaches `dev` by pull request, and `main` only from `dev`.
+  (since 2026-11-26). Push working branches to `origin` (`fork`, SuspectOnTheLam/bricks, is
+  archived and read-only since 2026-12); work reaches `dev` by pull request, and `main`
+  only from `dev`.
 - Archive with the Xcode App Store Connect accepts (27.1, at
   `/Applications/Xcode-27.1.0.app`), not the newest one installed.
 - Accounts, signing, Game Center, screenshots and one-time setup:
