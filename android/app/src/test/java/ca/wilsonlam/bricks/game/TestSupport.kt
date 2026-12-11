@@ -2,6 +2,7 @@ package ca.wilsonlam.bricks.game
 
 import org.junit.After
 import org.junit.Assert.assertTrue
+import org.junit.Before
 
 /** A virtual clock: `pump` runs whatever the model scheduled, in order, without waiting. */
 class FakeClock : Scheduler {
@@ -93,8 +94,20 @@ abstract class Checks {
         pump(0.35)
     }
 
+    /**
+     * Every test asserts the year-round palette unless it says otherwise, so the festive
+     * theme starts off here — it ships *on*, and it paints every repaint red and green.
+     * `ChristmasTest` turns it back on for its own checks. Mirrors the `Theme.festive =
+     * false` that tests/main.swift puts above its repaint section.
+     */
+    @Before
+    fun yearRound() {
+        Palette.festive = false
+    }
+
     @After
     fun report() {
+        Palette.festive = true
         // How many labelled checks ran, for comparing with tests/main.swift's tally.
         java.io.File("build/check-count.txt").writeText("$count\n")
         assertTrue("FAILED: " + failures.joinToString("; "), failures.isEmpty())

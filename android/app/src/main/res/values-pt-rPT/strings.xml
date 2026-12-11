@@ -35,8 +35,10 @@
     <string name="builder">Construtor</string>
     <string name="cancel">Cancelar</string>
     <string name="challenge">Desafio</string>
+    <string name="christmas_theme">Tema de Natal</string>
     <string name="clean_slate">Tabuleiro limpo</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Limpa uma área 3×3: aponta e confirma</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Limpa numa jogada e limpa outra vez na jogada seguinte e começa um combo, que vai subindo ao lado da tua pontuação.\n\nCada linha conta, por isso partir três de uma vez avança três. Partir duas ou mais de uma vez, e também a cada cinco combos, deixa o tabuleiro inteiro vermelho e verde. Uma jogada que não limpa nada acaba com a série.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Limpa numa jogada e limpa outra vez na jogada seguinte e começa um combo, que vai subindo ao lado da tua pontuação.\n\nCada linha conta, por isso partir três de uma vez avança três. A cada cinco combos, o tabuleiro inteiro fica arco-íris. Uma jogada que não limpa nada acaba com a série.</string>
     <string name="close_call">Por pouco</string>
     <string name="combo_x">Combo %d</string>

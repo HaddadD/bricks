@@ -125,7 +125,7 @@ struct UpdateRequiredView: View {
             Text("BRICKS!")
                 .font(.system(size: 34 * Platform.uiScale, weight: .black, design: .rounded))
                 .foregroundStyle(
-                    LinearGradient(colors: [Color(hex: 0xF08FB4), Color(hex: 0xA6BDF7)], startPoint: .leading, endPoint: .trailing)
+                    Theme.logoGradient
                 )
             Text("Version \(version) is out")
                 .font(.system(size: 20 * Platform.uiScale, weight: .heavy, design: .rounded))
@@ -152,7 +152,7 @@ struct UpdateRequiredView: View {
                         .padding(.vertical, 13)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(LinearGradient(colors: [Color(hex: 0xF08FB4), Color(hex: 0xB39BF0)], startPoint: .leading, endPoint: .trailing))
+                                .fill(Theme.buttonGradient)
                         )
                 }
                 .buttonStyle(.plain)

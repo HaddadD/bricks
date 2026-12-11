@@ -35,8 +35,10 @@
     <string name="builder">Строитель</string>
     <string name="cancel">Отменить</string>
     <string name="challenge">Состязание</string>
+    <string name="christmas_theme">Рождественская тема</string>
     <string name="clean_slate">Чистое поле</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Очищает область 3×3 — прицелься, затем подтверди</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Очисти линию за один ход и очисти снова на следующем — начнётся комбо, которое растёт рядом со счётом.\n\nСчитается каждая линия, так что три сразу продвигают комбо на три. Две линии или больше за раз, как и каждое пятое комбо, раскрашивают всё поле красным и зелёным. Ход, на котором ничего не очищено, обрывает серию.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Очисти линию за один ход и очисти снова на следующем — начнётся комбо, которое растёт рядом со счётом.\n\nСчитается каждая линия, так что три сразу продвигают комбо на три. Каждое пятое комбо раскрашивает всё поле радугой. Ход, на котором ничего не очищено, обрывает серию.</string>
     <string name="close_call">На волоске</string>
     <string name="combo_x">Комбо %d</string>

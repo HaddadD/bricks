@@ -35,8 +35,10 @@
     <string name="builder">Constructor</string>
     <string name="cancel">Anulare</string>
     <string name="challenge">Provocare</string>
+    <string name="christmas_theme">Temă de Crăciun</string>
     <string name="clean_slate">Tablă curată</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Curăță o zonă 3×3 — ochește, apoi confirmă</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Curăță la o mutare și curăță din nou la următoarea, și începe un combo care urcă lângă punctajul tău.\n\nFiecare linie contează, deci trei rupte dintr-o dată îl duc cu trei mai departe. Două sau mai multe linii dintr-o dată, ca și fiecare al cincilea combo, fac toată tabla roșie și verde. O mutare care nu curăță nimic încheie seria.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Curăță la o mutare și curăță din nou la următoarea, și începe un combo care urcă lângă punctajul tău.\n\nFiecare linie contează, deci trei rupte dintr-o dată îl duc cu trei mai departe. La fiecare al cincilea combo toată tabla devine curcubeu. O mutare care nu curăță nimic încheie seria.</string>
     <string name="close_call">La mustață</string>
     <string name="combo_x">Combo %d</string>

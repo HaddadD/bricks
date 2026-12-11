@@ -35,8 +35,10 @@
     <string name="builder">Byggare</string>
     <string name="cancel">Avbryt</string>
     <string name="challenge">Utmaning</string>
+    <string name="christmas_theme">Jultema</string>
     <string name="clean_slate">Rent bräde</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Rensar ett 3×3-område — sikta, bekräfta sedan</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Rensa i ett drag och rensa igen i nästa, så startar ett combo som räknas upp vid sidan av poängen.\n\nVarje rad räknas, så tre på en gång flyttar combot tre steg. Två eller fler rader på en gång och var femte combo gör hela brädet rött och grönt. Ett drag som inte rensar något avslutar serien.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Rensa i ett drag och rensa igen i nästa, så startar ett combo som räknas upp vid sidan av poängen.\n\nVarje rad räknas, så tre på en gång flyttar combot tre steg. Var femte combo gör hela brädet till en regnbåge. Ett drag som inte rensar något avslutar serien.</string>
     <string name="close_call">På håret</string>
     <string name="combo_x">Combo %d</string>

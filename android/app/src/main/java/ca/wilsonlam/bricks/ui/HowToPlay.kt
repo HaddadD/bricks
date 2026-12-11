@@ -54,10 +54,19 @@ import kotlinx.coroutines.launch
 /** One card of the deck. `powers` is filled on the power-up card only. */
 private data class Rule(val icon: ImageVector, val tint: Int, val title: Int, val blurb: Int, val powers: Boolean = false)
 
-private val rules = listOf(
+/**
+ * Read fresh rather than fixed at launch: what a repaint looks like depends on the
+ * Christmas theme, and the deck is opened from the settings sheet the toggle lives on,
+ * so the Combos card would otherwise still promise a rainbow.
+ */
+private fun rules(festive: Boolean) = listOf(
     Rule(Icons.Filled.Apps, 0xA6BDF7, R.string.the_board, R.string.drag_a_piece_from_the_tray_onto_the_10_10_board_a3e048),
     Rule(Icons.Filled.Tag, 0xF3DE84, R.string.scoring, R.string.a_point_for_every_brick_you_place_and_a_point_fo_a8280f),
-    Rule(Icons.Filled.LocalFireDepartment, 0xFFB59E, R.string.combos, R.string.clear_on_one_turn_and_clear_again_on_the_very_ne_319b52),
+    Rule(
+        Icons.Filled.LocalFireDepartment, 0xFFB59E, R.string.combos,
+        if (festive) R.string.clear_on_one_turn_and_clear_again_on_the_very_ne_005ded
+        else R.string.clear_on_one_turn_and_clear_again_on_the_very_ne_319b52,
+    ),
     Rule(Icons.Filled.CardGiftcard, 0xFFA8C5, R.string.gifts, R.string.every_300_points_or_so_a_gift_lands_on_an_empty_518b6d),
     Rule(Icons.Filled.AutoAwesome, 0xC8AEF0, R.string.power_ups, R.string.five_of_each_at_most_tap_one_to_use_it, powers = true),
     Rule(Icons.Filled.SportsScore, 0x8FDDE7, R.string.running_out, R.string.when_none_of_your_three_pieces_fit_anywhere_the_976a18),
@@ -68,6 +77,7 @@ private val rules = listOf(
 @Composable
 fun HowToPlaySheet(onDismiss: () -> Unit) {
     val colors = Bricks.colors
+    val rules = rules(colors.isFestive)
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState { rules.size }

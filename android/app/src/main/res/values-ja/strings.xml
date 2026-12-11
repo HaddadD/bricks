@@ -35,8 +35,10 @@
     <string name="builder">ビルダー</string>
     <string name="cancel">キャンセル</string>
     <string name="challenge">チャレンジ</string>
+    <string name="christmas_theme">クリスマステーマ</string>
     <string name="clean_slate">盤面まっさら</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3の範囲を消す——狙ってから確定</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">あるターンで消し、次のターンでも続けて消すとコンボが始まり、スコアの横で数が増えていきます。\n\n消した列はすべて数えるので、3列同時なら3つ進みます。2列以上を同時に消したときと5コンボごとに、盤面全体が赤と緑に変わります。何も消せなかったターンで連続は途切れます。</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">あるターンで消し、次のターンでも続けて消すとコンボが始まり、スコアの横で数が増えていきます。\n\n消した列はすべて数えるので、3列同時なら3つ進みます。5コンボごとに盤面全体が虹色に変わります。何も消せなかったターンで連続は途切れます。</string>
     <string name="close_call">間一髪</string>
     <string name="combo_x">%dコンボ</string>

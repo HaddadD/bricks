@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import ca.wilsonlam.bricks.game.KeyValueStore
+import ca.wilsonlam.bricks.game.Palette
 import ca.wilsonlam.bricks.game.SyncedSettings
 
 /** SharedPreferences behind the game's store, so saves land in the app's own data. */
@@ -31,7 +32,30 @@ class Settings(private val store: KeyValueStore, isPhone: Boolean, private val e
         const val VIBRATIONS = "bricks.vibrations"
         const val FLOAT_PIECES = "bricks.floatPieces"
         const val SOUNDS = "bricks.sounds"
+        const val FESTIVE = "bricks.festive"
     }
+
+    /**
+     * Called when the Christmas theme is switched, with the value it is switching to, so
+     * the board can put its pastels back. Set once the model exists.
+     */
+    var onFestiveChanged: ((Boolean) -> Unit)? = null
+
+    /**
+     * The Christmas theme: every repaint dresses the board in red and green instead of a
+     * rainbow or a single colour, and the background, gift marks, banners, toasts, the
+     * wordmark and the filled buttons follow. On by default; switching it off puts the
+     * pastels back. Mirrored into `Palette.festive`, which the rules read.
+     */
+    private var festiveState by mutableStateOf(store.getBoolean(Key.FESTIVE) ?: true)
+    var festive: Boolean
+        get() = festiveState
+        set(value) {
+            festiveState = value
+            store.putBoolean(Key.FESTIVE, value)
+            Palette.festive = value
+            onFestiveChanged?.invoke(value)
+        }
 
     private var darkState by mutableStateOf(store.getBoolean(Key.DARK) ?: false)
     var isDark: Boolean
@@ -61,9 +85,10 @@ class Settings(private val store: KeyValueStore, isPhone: Boolean, private val e
     init {
         effects.hapticsEnabled = vibrationsState
         effects.soundsEnabled = soundsState
+        Palette.festive = festiveState
     }
 
-    private val all = listOf(Key.DARK, Key.VIBRATIONS, Key.FLOAT_PIECES, Key.SOUNDS)
+    private val all = listOf(Key.DARK, Key.VIBRATIONS, Key.FLOAT_PIECES, Key.SOUNDS, Key.FESTIVE)
 
     /** The settings the player has actually set, for the Saved Games snapshot. */
     override fun export(): Map<String, Boolean> =
@@ -78,6 +103,7 @@ class Settings(private val store: KeyValueStore, isPhone: Boolean, private val e
                 Key.VIBRATIONS -> vibrations = value
                 Key.FLOAT_PIECES -> floatPieces = value
                 Key.SOUNDS -> sounds = value
+                Key.FESTIVE -> festive = value
             }
         }
     }

@@ -35,8 +35,10 @@
     <string name="builder">Rakentaja</string>
     <string name="cancel">Peruuta</string>
     <string name="challenge">Haaste</string>
+    <string name="christmas_theme">Jouluteema</string>
     <string name="clean_slate">Puhdas lauta</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Tyhjentää 3×3-alueen — tähtää ja vahvista</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Tyhjennä yhdellä vuorolla ja tyhjennä taas heti seuraavalla, niin combo alkaa ja kasvaa pisteidesi vierellä.\n\nJoka rivi lasketaan, joten kolmen rikkominen kerralla vie comboa kolme eteenpäin. Kahden tai useamman rivin rikkominen kerralla ja joka viides combo muuttavat koko laudan punaiseksi ja vihreäksi. Vuoro, jolla ei tyhjene mitään, katkaisee sarjan.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Tyhjennä yhdellä vuorolla ja tyhjennä taas heti seuraavalla, niin combo alkaa ja kasvaa pisteidesi vierellä.\n\nJoka rivi lasketaan, joten kolmen rikkominen kerralla vie comboa kolme eteenpäin. Joka viides combo muuttaa koko laudan sateenkaareksi. Vuoro, jolla ei tyhjene mitään, katkaisee sarjan.</string>
     <string name="close_call">Täpärä tilanne</string>
     <string name="combo_x">Combo %d</string>

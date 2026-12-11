@@ -607,8 +607,14 @@ check(PowerUp.allCases.reduce(0) { $0 + g3.count(of: $1) } == 1, "a gift claimed
 
 print("\nMulti-line repaint")
 
+// Everything from here to the Christmas section asserts the year-round palette, so turn
+// the festive theme off — it ships on, and it paints every repaint red and green.
+Theme.festive = false
+
 check(Set((0..<9).map { Theme.rainbowIndex(row: 0, col: $0) }).count == 9,
       "the rainbow runs through all nine pastels")
+check((0..<200).allSatisfy { _ in !Theme.isFestive(Theme.randomBlock(avoiding: nil)) },
+      "a classic repaint never reaches for holly or pine")
 check(Theme.rainbowIndex(row: 3, col: 4) == Theme.rainbowIndex(row: 4, col: 3),
       "it bands on row + col, so it reads as diagonal stripes")
 check((0..<200).allSatisfy { _ in Theme.randomBlock(avoiding: 3) != 3 },
@@ -780,6 +786,142 @@ let saved = x4.combo
 check(GameModel().combo == saved, "the streak survives a relaunch (\(saved))")
 x4.newGame()
 check(x4.combo == 0 && GameModel().combo == 0, "New game clears the streak")
+
+// MARK: - Christmas theme
+
+print("\nChristmas theme")
+
+check(Theme.blocks.count == Theme.yearRoundCount + 2,
+      "the festive pair sits after the year-round nine")
+check(Theme.isFestive(Theme.festiveIndex(row: 0, col: 0))
+          && !Theme.isFestive(Theme.yearRoundCount - 1),
+      "isFestive splits the palette at yearRoundCount")
+check(Theme.festiveIndex(row: 0, col: 0) != Theme.festiveIndex(row: 0, col: 1),
+      "holly and pine alternate between neighbours")
+check(Theme.festiveIndex(row: 3, col: 4) == Theme.festiveIndex(row: 4, col: 3),
+      "and band on row + col, so they read as diagonal stripes")
+check(Set((0..<10).flatMap { r in (0..<10).map { Theme.festiveIndex(row: r, col: $0) } }).count == 2,
+      "a festive board wears exactly two colours")
+
+Theme.festive = true
+
+// The whole point of the theme: two lines dress the board, where classically they would
+// settle it on one random pastel.
+let c1 = fresh()
+for r in [3, 4] { for c in 0..<9 { c1.testSetCell(row: r, col: c, colorIndex: 2) } }
+for (r, c) in [(7, 0), (7, 1), (8, 0)] { c1.testSetCell(row: r, col: c, colorIndex: 2) }
+c1.testSetTray([TrayPiece(shape: bar(2, vertical: true)), nil, nil])
+_ = c1.place(trayIndex: 0, atRow: 3, col: 9)
+pump()
+check([(7, 0), (7, 1), (8, 0)].allSatisfy {
+          c1.testCell(row: $0.0, col: $0.1).colorIndex == Theme.festiveIndex(row: $0.0, col: $0.1)
+      },
+      "two lines turn the survivors red and green")
+check(c1.testCell(row: 7, col: 0).colorIndex != c1.testCell(row: 7, col: 1).colorIndex,
+      "neighbouring survivors take different festive bands")
+
+// The five-line break paints the same red and green, not a rainbow.
+let c2 = fresh()
+for r in 0..<5 { for c in 0..<9 { c2.testSetCell(row: r, col: c, colorIndex: 2) } }
+for (r, c) in [(7, 0), (8, 0)] { c2.testSetCell(row: r, col: c, colorIndex: 2) }
+c2.testSetTray([TrayPiece(shape: bar(5, vertical: true)), nil, nil])
+_ = c2.place(trayIndex: 0, atRow: 0, col: 9)
+pump()
+check([(7, 0), (8, 0)].allSatisfy {
+          c2.testCell(row: $0.0, col: $0.1).colorIndex == Theme.festiveIndex(row: $0.0, col: $0.1)
+      },
+      "a five-line break is red and green too, not a rainbow")
+
+// A single line still leaves the board alone — the theme changes the colours a repaint
+// uses, not when one happens.
+let c3 = fresh()
+for c in 0..<9 { c3.testSetCell(row: 7, col: c, colorIndex: 5) }
+c3.testSetCell(row: 0, col: 0, colorIndex: 5)
+c3.testSetTray([TrayPiece(shape: bar(1)), nil, nil])
+_ = c3.place(trayIndex: 0, atRow: 7, col: 9)
+pump()
+check(c3.testCell(row: 0, col: 0).colorIndex == 5,
+      "one line does not repaint, festive or not")
+
+// The tray keeps its family colours, so a four-bar is still tellable from a five-bar.
+let c4 = fresh()
+for r in [3, 4] { for c in 0..<9 { c4.testSetCell(row: r, col: c, colorIndex: 2) } }
+c4.testSetCell(row: 7, col: 7, colorIndex: 2)
+c4.testSetTray([TrayPiece(shape: bar(2, vertical: true)), TrayPiece(shape: bar(4)), nil])
+_ = c4.place(trayIndex: 0, atRow: 3, col: 9)
+pump()
+check(c4.tray[1]?.colorIndex == TrayPiece(shape: bar(4)).colorIndex,
+      "tray pieces stay pastel through a festive repaint")
+check(!Theme.isFestive(TrayPiece(shape: bar(4)).colorIndex),
+      "no piece is ever dealt in holly or pine")
+
+// Switching the theme off takes the red and green off the board in progress.
+check(Theme.isFestive(c4.testCell(row: 7, col: 7).colorIndex ?? -1),
+      "the survivor is festive before the switch")
+c4.retheme(festive: false)
+check(c4.testCell(row: 7, col: 7).colorIndex == Theme.rainbowIndex(row: 7, col: 7),
+      "switching off puts the pastel bands back")
+
+// And switching on leaves a board alone: a pastel brick might be a family colour, and
+// recolouring the lot would throw away which piece went where.
+let c5 = fresh()
+c5.testSetCell(row: 2, col: 2, colorIndex: 6)
+c5.retheme(festive: true)
+check(c5.testCell(row: 2, col: 2).colorIndex == 6,
+      "switching on waits for the next clear")
+
+// The theme reaches past the bricks: the background behind everything, and the gift
+// squares, which move to holly on pine so a present stays findable on a red-and-green
+// board. The app's accent stays where it is — it dresses the combo pill, the banners and
+// the power-up badges, which are not part of the board.
+Theme.festive = true
+let festiveTop = Theme.backgroundTop
+let festiveBottom = Theme.backgroundBottom
+let festiveGift = Theme.giftMark
+Theme.festive = false
+check(Theme.backgroundTop != festiveTop && Theme.backgroundBottom != festiveBottom,
+      "Christmas changes the background behind the board")
+check(Theme.giftMark == Theme.gift && Theme.giftMarkGlow == Theme.giftGlow,
+      "off, the gift square is the ordinary pink one")
+check(festiveGift != Theme.gift,
+      "on, it is not — the accent itself never moves")
+Theme.festive = true
+
+// The widget is a separate process with no `Settings`, so the App Group is the only
+// place it can learn the theme from.
+let wasFestive = WidgetSnapshot.isFestive
+WidgetSnapshot.isFestive = false
+check(WidgetSnapshot.isFestive == false, "the theme is shared with the widget")
+WidgetSnapshot.isFestive = true
+check(WidgetSnapshot.isFestive, "and reads back on again")
+
+// The chrome follows too: banners and toasts, and the wordmark.
+Theme.festive = true
+let festiveBanner = Theme.bannerTint
+let festiveLogo = Theme.logoColors
+let festiveButton = Theme.buttonColors
+let festiveHammer = PowerUp.hammer.bannerTint
+check(Set(PowerUp.allCases.map { $0.bannerTint }).count == 2,
+      "every power-up's banner lands on one of the two festive colours")
+check(PowerUp.hammer.bannerTint != PowerUp.bomb.bannerTint,
+      "and neighbours in the bar differ")
+check(PowerUp.hammer.bannerTint == festiveHammer,
+      "a power-up keeps the same festive colour every time it is asked")
+Theme.festive = false
+check(Theme.bannerTint == Theme.gift,
+      "off, an untinted banner is the ordinary accent")
+check(Theme.bannerTint != festiveBanner && Theme.logoColors != festiveLogo,
+      "on, the banner and the wordmark both change")
+check(festiveLogo.count == 2 && Theme.logoColors.count == 2,
+      "the wordmark runs through two colours either way — red to green, or pink to periwinkle")
+check(Theme.buttonColors != festiveButton,
+      "the filled buttons change with it")
+check(festiveButton == [Theme.festiveBanner(0), Theme.festiveBanner(1)],
+      "wearing the same holly and pine as the banners, deep enough to carry white text")
+check(Set(PowerUp.allCases.map { $0.bannerTint }).count == PowerUp.allCases.count,
+      "and each power-up is back to a banner colour of its own")
+Theme.festive = true
+WidgetSnapshot.isFestive = wasFestive
 
 // MARK: - Sound
 

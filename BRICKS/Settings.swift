@@ -11,6 +11,18 @@ final class Settings: ObservableObject {
         static let sounds = "bricks.sounds"
     }
 
+    /// The Christmas theme: every repaint dresses the board in red and green instead of a
+    /// rainbow or a single colour, and the background and gift marks follow. On by
+    /// default; switching it off puts the pastels back. Stored in the App Group, like the
+    /// widget's own setting, so the widget can draw in the same colours, and mirrored into
+    /// `Theme.festive`, which is what the board and every view actually read.
+    @Published var festive: Bool {
+        didSet {
+            WidgetSnapshot.isFestive = festive
+            Theme.festive = festive
+        }
+    }
+
     @Published var isDark: Bool {
         didSet { UserDefaults.standard.set(isDark, forKey: Key.dark) }
     }
@@ -52,8 +64,10 @@ final class Settings: ObservableObject {
         floatPieces = defaults.object(forKey: Key.floatPieces) == nil ? Platform.isPhone : defaults.bool(forKey: Key.floatPieces)
         widgetEnabled = WidgetSnapshot.isEnabled
         sounds = defaults.object(forKey: Key.sounds) as? Bool ?? true
+        festive = WidgetSnapshot.isFestive
         Haptics.enabled = vibrations
         Sound.enabled = sounds
+        Theme.festive = festive
     }
 
     var colorScheme: ColorScheme { isDark ? .dark : .light }

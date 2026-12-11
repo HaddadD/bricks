@@ -35,8 +35,10 @@
     <string name="builder">Budowniczy</string>
     <string name="cancel">Anuluj</string>
     <string name="challenge">Wyzwanie</string>
+    <string name="christmas_theme">Motyw świąteczny</string>
     <string name="clean_slate">Czysta plansza</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Czyści obszar 3×3 — wyceluj, potem potwierdź</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Wyczyść w jednej turze i wyczyść znowu w następnej, a zaczyna się kombo, które rośnie obok wyniku.\n\nLiczy się każda linia, więc zbicie trzech naraz przesuwa kombo o trzy. Zbicie dwóch lub więcej linii naraz i co piąte kombo zamieniają całą planszę w czerwień i zieleń. Tura bez żadnego czyszczenia kończy serię.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Wyczyść w jednej turze i wyczyść znowu w następnej, a zaczyna się kombo, które rośnie obok wyniku.\n\nLiczy się każda linia, więc zbicie trzech naraz przesuwa kombo o trzy. Co piąte kombo zamienia całą planszę w tęczę. Tura bez żadnego czyszczenia kończy serię.</string>
     <string name="close_call">O włos</string>
     <string name="combo_x">Kombo %d</string>

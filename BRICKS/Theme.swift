@@ -88,7 +88,12 @@ enum Theme {
         Color(hex: 0x8FDDE7), // aqua
         Color(hex: 0xA6BDF7), // cornflower
         Color(hex: 0xC8AEF0), // lilac
-        Color(hex: 0x7FCDCD)  // teal
+        Color(hex: 0x7FCDCD), // teal
+        // Festive pair, from `yearRoundCount` on. Deeper than the pastels above so they
+        // read as red and green rather than blush and mint, but the same soft family.
+        // No piece is ever dealt in these: only a Christmas repaint puts them on the board.
+        Color(hex: 0xEE7E86), // holly
+        Color(hex: 0x72C089)  // pine
     ]
 
     /// Slightly deeper version of each block colour, used for the bottom bevel.
@@ -101,11 +106,21 @@ enum Theme {
         Color(hex: 0x74C2CC),
         Color(hex: 0x8BA2DC),
         Color(hex: 0xAD93D5),
-        Color(hex: 0x63B0B0)
+        Color(hex: 0x63B0B0),
+        Color(hex: 0xD4656E),
+        Color(hex: 0x59A670)
     ]
 
-    static let backgroundTop = Color.adaptive(0xFDF7F2, 0x241F2E)
-    static let backgroundBottom = Color.adaptive(0xF0E8F4, 0x191622)
+    /// The screen behind everything. Christmas warms the head to blush and cools the foot
+    /// to pine, kept faint: the board, the tray and the power-up chips all sit on this and
+    /// have to stay readable, so it's a wash rather than a colour.
+    static var backgroundTop: Color {
+        festive ? Color.adaptive(0xFCF1EF, 0x2B1D22) : Color.adaptive(0xFDF7F2, 0x241F2E)
+    }
+
+    static var backgroundBottom: Color {
+        festive ? Color.adaptive(0xE6F0E7, 0x15201A) : Color.adaptive(0xF0E8F4, 0x191622)
+    }
 
     /// Backgrounds shown for 200 points after each 1000-point milestone.
     /// One is picked at random each time, never the same one twice running.
@@ -143,6 +158,14 @@ enum Theme {
     static let gift = Color.adaptive(0xFF7FA6, 0xFF8FB2)
     static let giftGlow = Color.adaptive(0xFFD4E2, 0x5A2F42)
 
+    /// The gift square's own two colours, which Christmas moves to holly on pine while
+    /// `gift` itself stays put — that one is the app's accent, worn by the combo pill, the
+    /// banners, the How-to-play dots and the power-up badges, and dragging all of those
+    /// into the theme would dress the whole app rather than the board.
+    static var giftMark: Color { festive ? Color.adaptive(0xC9565F, 0xEE7E86) : gift }
+
+    static var giftMarkGlow: Color { festive ? Color.adaptive(0xDCEDDD, 0x263A2C) : giftGlow }
+
     /// Outline of the cells being aimed at by remote or by tap; red when the piece won't fit.
     static let aim = Color.adaptive(0x5C5059, 0xF2EDF5)
     static let aimBlocked = Color(hex: 0xE8555F)
@@ -177,8 +200,84 @@ enum Theme {
 
     /// A block colour for the whole board to take over after a multi-line clear.
     /// `avoiding` is the colour it is already wearing, so the change always shows.
+    /// Drawn from the year-round nine, never the festive pair.
     static func randomBlock(avoiding current: Int?) -> Int {
-        blocks.indices.filter { $0 != current }.randomElement() ?? 0
+        (0..<yearRoundCount).filter { $0 != current }.randomElement() ?? 0
+    }
+
+    // MARK: - Christmas
+
+    /// How many of `blocks` are the year-round palette. Pieces are dealt from these and
+    /// a classic repaint picks from these; the festive colours sit after them.
+    static let yearRoundCount = 9
+
+    /// Whether the Christmas theme is on. On by default, and `Settings` keeps it in step
+    /// with the player's choice — a static, like `Haptics.enabled` and `Sound.enabled`,
+    /// so `GameModel` can read it without owning a reference to `Settings`.
+    ///
+    /// It starts from the App Group rather than from `true` for the widget's sake: the
+    /// extension draws the same background and gift marks but never builds a `Settings`,
+    /// so the shared value is the only thing it has to go on. In the app this is
+    /// overwritten at launch by `Settings.init`, which reads the same place.
+    static var festive = WidgetSnapshot.isFestive
+
+    /// Holly and pine, alternating on `row + col` so the board reads as candy-cane
+    /// diagonals — the same banding trick as `rainbowIndex`, with two colours instead
+    /// of nine.
+    static func festiveIndex(row: Int, col: Int) -> Int {
+        yearRoundCount + (row + col) % 2
+    }
+
+    /// True for a colour only a Christmas repaint produces. Switching the theme off uses
+    /// this to find the bricks that have to change back.
+    static func isFestive(_ index: Int) -> Bool { index >= yearRoundCount }
+
+    /// Holly and pine taken deep enough to carry white text, for a banner filled with one
+    /// rather than outlined in it. `index` picks between them, so a given power-up always
+    /// wears the same colour and neighbours differ — the board's banding, on a capsule.
+    static func festiveBanner(_ index: Int) -> Color {
+        index % 2 == 0 ? Color(hex: 0xC9565F) : Color(hex: 0x3E8E5E)
+    }
+
+    /// What a banner wears when it has no power-up to take a colour from.
+    static var bannerTint: Color { festive ? festiveBanner(0) : gift }
+
+    /// The wordmark, in the three places it is drawn.
+    static var logoColors: [Color] {
+        festive
+            ? [Color(hex: 0xE2606B), Color(hex: 0x4FA86B)]
+            : [Color(hex: 0xF08FB4), Color(hex: 0xA6BDF7)]
+    }
+
+    /// The filled buttons that carry white text — "Play again" and "Update". Christmas
+    /// hands them the deepened holly and pine the banners already wear, since the pastel
+    /// pair would not hold white at this size.
+    static var buttonColors: [Color] {
+        festive
+            ? [festiveBanner(0), festiveBanner(1)]
+            : [Color(hex: 0xF08FB4), Color(hex: 0xB39BF0)]
+    }
+
+    static var logoGradient: LinearGradient { run(logoColors) }
+    static var buttonGradient: LinearGradient { run(buttonColors) }
+
+    /// Left to right through two colours.
+    ///
+    /// Red sits opposite green on the wheel, so any blend between them averages to a
+    /// muddy brown at the halfway mark — there is no pair of a festive red and a festive
+    /// green that doesn't. Christmas therefore holds each colour flat across its own half
+    /// and trades them over a narrow band, so the brown is a seam rather than a stretch:
+    /// about half a letter in the wordmark, and a finger's width on a button, where a
+    /// wide fill would otherwise show it as a smear. The pastel pair are neighbours on
+    /// the wheel and blend clean, so they run the whole way.
+    private static let festiveSeam: (CGFloat, CGFloat) = (0.47, 0.53)
+
+    private static func run(_ colors: [Color]) -> LinearGradient {
+        let stops: [Gradient.Stop] = festive
+            ? [.init(color: colors[0], location: 0), .init(color: colors[0], location: festiveSeam.0),
+               .init(color: colors[1], location: festiveSeam.1), .init(color: colors[1], location: 1)]
+            : [.init(color: colors[0], location: 0), .init(color: colors[1], location: 1)]
+        return LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing)
     }
 
     static func block(_ index: Int) -> Color { blocks[index % blocks.count] }
@@ -237,14 +336,14 @@ struct GiftMark: View {
         ZStack {
             if !onBrick {
                 Circle()
-                    .fill(urgent ? Color(hex: 0xFFD0D0) : Theme.giftGlow)
+                    .fill(urgent ? Color(hex: 0xFFD0D0) : Theme.giftMarkGlow)
                     .frame(width: size * 0.95, height: size * 0.95)
             }
 
             Image(systemName: "gift.fill")
                 .font(.system(size: size * (onBrick ? 0.44 : 0.5), weight: .bold))
-                .foregroundColor(onBrick ? .white : (urgent ? Color(hex: 0xE8555F) : Theme.gift))
-                .shadow(color: onBrick ? Theme.gift.opacity(0.9) : .clear, radius: size * 0.1)
+                .foregroundColor(onBrick ? .white : (urgent ? Color(hex: 0xE8555F) : Theme.giftMark))
+                .shadow(color: onBrick ? Theme.giftMark.opacity(0.9) : .clear, radius: size * 0.1)
                 .offset(y: -size * 0.09)
 
             Text("\(movesLeft)")
@@ -252,7 +351,7 @@ struct GiftMark: View {
                 .foregroundColor(.white)
                 .padding(.horizontal, size * 0.09)
                 .background(
-                    Capsule().fill(urgent ? Color(hex: 0xE8555F) : Theme.gift)
+                    Capsule().fill(urgent ? Color(hex: 0xE8555F) : Theme.giftMark)
                 )
                 .offset(y: size * 0.28)
         }

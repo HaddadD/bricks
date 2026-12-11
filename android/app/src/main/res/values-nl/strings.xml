@@ -35,8 +35,10 @@
     <string name="builder">Bouwer</string>
     <string name="cancel">Annuleer</string>
     <string name="challenge">Uitdaging</string>
+    <string name="christmas_theme">Kerstthema</string>
     <string name="clean_slate">Schone lei</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Maakt een 3×3-gebied vrij — richt, dan bevestigen</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Werk in één zet iets weg en doe dat in de zet erna weer, en er begint een combo die naast je score oploopt.\n\nElke lijn telt, dus drie in één keer brengt de combo drie verder. Twee of meer lijnen in één keer en elke vijfde combo maken het hele bord rood en groen. Een zet waarin niets wegvalt, beëindigt de reeks.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Werk in één zet iets weg en doe dat in de zet erna weer, en er begint een combo die naast je score oploopt.\n\nElke lijn telt, dus drie in één keer brengt de combo drie verder. Elke vijfde combo maakt het hele bord regenboog. Een zet waarin niets wegvalt, beëindigt de reeks.</string>
     <string name="close_call">Op het nippertje</string>
     <string name="combo_x">Combo %d</string>

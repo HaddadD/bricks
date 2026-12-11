@@ -35,8 +35,10 @@
     <string name="builder">นักก่อสร้าง</string>
     <string name="cancel">ยกเลิก</string>
     <string name="challenge">ท้าทาย</string>
+    <string name="christmas_theme">ธีมคริสต์มาส</string>
     <string name="clean_slate">กระดานว่างเปล่า</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">เคลียร์พื้นที่ 3×3 — เล็งแล้วยืนยัน</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">เคลียร์ในตาหนึ่งแล้วเคลียร์อีกในตาถัดไปทันที คอมโบจะเริ่มนับขึ้นข้างคะแนนของคุณ\n\nทุกแถวนับทั้งหมด ดังนั้นเคลียร์สามแถวพร้อมกันก็ขยับคอมโบไปสาม เคลียร์สองแถวหรือมากกว่าพร้อมกัน และทุกคอมโบที่ห้า จะเปลี่ยนกระดานทั้งใบเป็นสีแดงกับเขียว ตาที่ไม่ได้เคลียร์อะไรเลยจะจบสตรีค</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">เคลียร์ในตาหนึ่งแล้วเคลียร์อีกในตาถัดไปทันที คอมโบจะเริ่มนับขึ้นข้างคะแนนของคุณ\n\nทุกแถวนับทั้งหมด ดังนั้นเคลียร์สามแถวพร้อมกันก็ขยับคอมโบไปสาม ทุกคอมโบที่ห้าจะเปลี่ยนกระดานทั้งใบเป็นสีรุ้ง ตาที่ไม่ได้เคลียร์อะไรเลยจะจบสตรีค</string>
     <string name="close_call">เกือบไปแล้ว</string>
     <string name="combo_x">คอมโบ %d</string>

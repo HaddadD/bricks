@@ -210,6 +210,34 @@ class GameModel(
         board = grid.map { it.toList() }
     }
 
+    /**
+     * Puts the board back to pastels when Christmas is switched off.
+     *
+     * Only holly and pine are touched. No piece is ever dealt in them, so a brick wearing
+     * one can only have come from a festive repaint, and the rainbow bands are what a
+     * classic repaint would have left in its place. Switching the theme *on* does nothing
+     * here and waits for the next clear: a pastel brick may be wearing its own piece's
+     * family colour, and recolouring the lot would throw away which piece went where.
+     *
+     * Takes the flag rather than reading `Palette.festive` so the caller can hand over
+     * the value it is switching to, whatever order the mirror is written in.
+     */
+    fun retheme(festive: Boolean) {
+        if (festive) return
+        var moved = false
+        updateBoard { grid ->
+            for (r in 0 until SIZE) for (c in 0 until SIZE) {
+                val colour = grid[r][c].colorIndex ?: continue
+                if (!Palette.isFestive(colour)) continue
+                grid[r][c] = grid[r][c].copy(colorIndex = Palette.rainbowIndex(r, c))
+                moved = true
+            }
+        }
+        if (!moved) return
+        persist()
+        changed()
+    }
+
     fun newGame() {
         // An abandoned game still counts, as it does on the Play Games leaderboards.
         finishRun()
@@ -497,6 +525,10 @@ class GameModel(
      * Repaints every brick still standing: diagonal rainbow bands after a five-line break
      * or every fifth combo, otherwise one random colour.
      *
+     * With Christmas on, every repaint lays red and green bands instead — whichever of
+     * the two it would otherwise have been. The set of things that trigger a repaint is
+     * unchanged; what changes is what a repaint paints.
+     *
      * Only the board is repainted. Tray pieces keep their family colour, so you can still
      * tell a four-bar from a five-bar while the board is all one shade.
      */
@@ -504,6 +536,13 @@ class GameModel(
         val standing = ArrayList<GridPoint>()
         for (r in 0 until SIZE) for (c in 0 until SIZE) if (board[r][c].isFilled) standing.add(GridPoint(r, c))
         if (standing.isEmpty()) return
+
+        if (Palette.festive) {
+            updateBoard { grid ->
+                for (p in standing) grid[p.r][p.c] = grid[p.r][p.c].copy(colorIndex = Palette.festiveIndex(p.r, p.c))
+            }
+            return
+        }
 
         if (rainbow) {
             updateBoard { grid ->

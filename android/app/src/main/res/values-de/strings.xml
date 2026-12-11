@@ -35,8 +35,10 @@
     <string name="builder">Bauarbeiter</string>
     <string name="cancel">Abbrechen</string>
     <string name="challenge">Herausforderung</string>
+    <string name="christmas_theme">Weihnachtsdesign</string>
     <string name="clean_slate">Blankes Brett</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Räumt ein 3×3-Feld — zielen, dann bestätigen</string>
+    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Räum in einem Zug und räum im unmittelbar nächsten wieder, und eine Combo beginnt, die neben deinen Punkten mitzählt.\n\nJede Reihe zählt, drei auf einmal bringen die Combo also um drei weiter. Zwei oder mehr Reihen auf einmal und jede fünfte Combo färben das ganze Brett rot und grün. Ein Zug ohne Räumung beendet die Serie.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Räum in einem Zug und räum im unmittelbar nächsten wieder, und eine Combo beginnt, die neben deinen Punkten mitzählt.\n\nJede Reihe zählt, drei auf einmal bringen die Combo also um drei weiter. Jede fünfte Combo färbt das ganze Brett in Regenbogenfarben. Ein Zug ohne Räumung beendet die Serie.</string>
     <string name="close_call">Knapp entkommen</string>
     <string name="combo_x">Combo %d</string>
