@@ -145,8 +145,17 @@ export function validateNickname(raw: unknown, extra: Matcher[] = []): NicknameR
 
 /** A neutral name for a player whose name was taken away. */
 export function placeholderName(): string {
-  const n = crypto.getRandomValues(new Uint16Array(1))[0]! % 10000;
-  return `Player ${String(n).padStart(4, "0")}`;
+  return playerNumber(crypto.getRandomValues(new Uint16Array(1))[0]!);
+}
+
+/** "Player 1234" for n, stepping past the few numbers the blocklist reads as words
+ *  (4455, 8008, ...), so a stand-in name is always one the board accepts. */
+function playerNumber(n: number): string {
+  for (let i = 0; i < 10000; i++) {
+    const name = `Player ${String((n + i) % 10000).padStart(4, "0")}`;
+    if (!findBlocked(name)) return name;
+  }
+  return "Player";
 }
 
 /**
@@ -169,6 +178,5 @@ export async function nicknameFromAccount(raw: unknown, seed: string, extra: Mat
     if (r.ok) return r.nickname;
   }
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed)));
-  const n = ((digest[0]! << 8) | digest[1]!) % 10000;
-  return `Player ${String(n).padStart(4, "0")}`;
+  return playerNumber((digest[0]! << 8) | digest[1]!);
 }

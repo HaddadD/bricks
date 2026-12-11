@@ -143,6 +143,14 @@ describe("nicknames", () => {
     for (let i = 0; i < 20; i++) expect(validateNickname(placeholderName())).toMatchObject({ ok: true });
   });
 
+  it("never falls back to a number the blocklist reads as a word", async () => {
+    // "Player 8008" and a few others trip the filter; the fallback steps past them.
+    expect(validateNickname("Player 8008")).toMatchObject({ ok: false });
+    for (let i = 0; i < 300; i++) {
+      expect(validateNickname(await nicknameFromAccount("", `seed-${i}`))).toMatchObject({ ok: true });
+    }
+  });
+
   it("turns account names into board names", async () => {
     expect(await nicknameFromAccount("Wilson", "gc:T:1")).toBe("Wilson");
     // Emoji and symbols go, long names are cut to 16.
