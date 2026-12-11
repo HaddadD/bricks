@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { housekeeping } from "../src/app";
 import type { AppEnv } from "../src/env";
+import { GC_REDIRECT_URL } from "./fake-google";
 import { type Harness, harness, resetStorage, T0 } from "./helpers";
 
 const DB = () => (env as unknown as AppEnv).DB;
@@ -58,6 +59,8 @@ describe("signing in with Game Center", () => {
     expect((await post(await h.services.gameCenter("T:_x", { now: h.now, key: h.services.otherKey }))).status).toBe(401);
     expect((await post(await h.services.gameCenter("T:_x", { now: h.now, url: "https://evil.example/apple.com.cer" }))).body.message).toMatch(/apple.com/);
     expect((await post(await h.services.gameCenter("T:_x", { now: h.now, url: "https://static.gc.apple.com/public-key/nope.cer" }))).status).toBe(401);
+    // A redirect isn't followed: only the address that was checked is trusted.
+    expect((await post(await h.services.gameCenter("T:_x", { now: h.now, url: GC_REDIRECT_URL }))).body.message).toMatch(/redirect/);
     // Game Center is for Apple devices.
     expect((await post(good, "android")).status).toBe(400);
     expect(await count("SELECT COUNT(*) AS n FROM players")).toBe(0);

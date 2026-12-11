@@ -346,12 +346,19 @@ class Worldwide(
         tooSoon = 0
         when (reply?.code) {
             null -> { flushing = false; return }        // offline: next time
-            201, 409 -> drop(item)                       // on the board (409: it was already)
+            201, 409 -> {                                // on the board (409: it was already)
+                drop(item)
+                signedInAgainForScore = false
+            }
             404 -> {
-                // The board no longer has this player: forget them and sign in afresh.
-                // Games kept for them go if the board makes a new player.
+                // The board no longer has this player: forget them and sign in afresh. The
+                // games kept for them were played on this Play Games account, so they go up
+                // as whoever the board makes it now.
                 flushing = false
                 confirmed = false
+                val gone = identity.playerId
+                queue.replaceAll { if (it.playerId == gone) it.copy(playerId = null) else it }
+                saveQueue()
                 setIdentity(WorldwideIdentity())
                 signIn()
                 return

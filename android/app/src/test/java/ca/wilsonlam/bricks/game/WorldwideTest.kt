@@ -380,13 +380,17 @@ class WorldwideTest : Checks() {
         check(server.signIns.size == 2 && body(server.signIns.last().third).text("playerId") == id, "403: signs in again with the stored player")
         check(server.scores.size == 2 && w.pendingCount == 0 && w.signedIn, "and the game goes on the second try")
 
-        // Refused again after that: waits for the next launch, and says so.
+        // A later 403, after games went up again, is a new problem: it signs in again too.
+        // Refused straight after that sign-in, it waits for the next launch, and says so.
+        server.replies.add(HttpReply(403, """{"error":"signin_required"}"""))
+        server.replies.add(welcome())
         server.replies.add(HttpReply(403, """{"error":"signin_required"}"""))
         w.submit(game(2))
-        check(server.signIns.size == 2 && w.pendingCount == 1 && w.signInFailed && !w.signedIn, "a second 403 stops for this run")
+        check(server.signIns.size == 3, "a 403 after a game went up signs in again (${server.signIns.size})")
+        check(w.pendingCount == 1 && w.signInFailed && !w.signedIn, "a 403 straight after signing in again stops for this run")
         w.playGamesStatus(true)
         w.flush()
-        check(server.requests.size == 5, "with nothing more sent (${server.requests.size})")
+        check(server.requests.size == 7, "with nothing more sent (${server.requests.size})")
 
         // 404 unknown_player: the player is forgotten and the board signed in to afresh.
         store.values.clear()
@@ -394,10 +398,12 @@ class WorldwideTest : Checks() {
         w = signedIn(server)
         server.replies.add(HttpReply(404, """{"error":"unknown_player"}"""))
         server.replies.add(welcome(playerId = other, nickname = "Fresh"))
+        server.replies.add(accepted)
         w.submit(game(3))
         check(body(server.signIns.last().third)["playerId"] == null, "404: signs in again without the lost player")
         check(w.identity.playerId == other && w.signedIn, "and takes the new one")
-        check(w.pendingCount == 0 && server.scores.size == 1, "the game kept for the lost player is dropped")
+        check(w.pendingCount == 0 && server.scores.size == 2, "the game goes up as the new player")
+        check(body(server.scores.last().third).text("playerId") == other, "under the new player's ID")
     }
 
     @Test

@@ -103,11 +103,13 @@ final class Worldwide: ObservableObject {
         nickname = account?.nickname
     }
 
-    /// The Game Center player this device would post as.
+    /// The Game Center player this device would post as. On the Watch, which can't read
+    /// its own player ID, an empty ID stands for "whoever the account from iCloud turns
+    /// out to be": a game finished before that account arrives waits for it.
     private var teamPlayerID: String? {
         guard GKLocalPlayer.local.isAuthenticated else { return nil }
         #if os(watchOS)
-        return account?.teamPlayerID
+        return account?.teamPlayerID ?? ""
         #else
         return GKLocalPlayer.local.teamPlayerID
         #endif
@@ -247,21 +249,31 @@ final class Worldwide: ObservableObject {
     func sendPending() async {
         guard GKLocalPlayer.local.isAuthenticated, !sending else { return }
         sending = true
-        defer { sending = false }
+        let emptied = await sendQueue()
+        // Not sending any more: a game that ends while the boards load is sent straight away.
+        sending = false
+        if emptied { await load() }
+    }
+
+    /// Sends the queue; true once nothing that can go up now is left in it.
+    private func sendQueue() async -> Bool {
         var waits = 0
         var signedInAgain = false
         while true {
             #if os(watchOS)
             let refresh = true // cheap: it reads iCloud
             #else
+            // Also when Game Center switched to someone else while the app was open.
             let refresh = account == nil || status != .signedIn
+                || account?.teamPlayerID != GKLocalPlayer.local.teamPlayerID
             #endif
             if refresh { await signIn() }
-            guard let account else { return stillWaiting() }
-            // Games played on another Game Center account stay off this one's entry.
-            let queue = loadQueue().filter { $0.teamPlayerID == account.teamPlayerID }
-            saveQueue(queue)
-            guard let queued = queue.first else { break }
+            guard let account else { stillWaiting(); return false }
+            // Games played on another Game Center account stay off this one's entry (and
+            // wait in the queue in case that player signs in here again).
+            guard let queued = loadQueue().first(where: {
+                $0.teamPlayerID == account.teamPlayerID || (Self.isWatch && $0.teamPlayerID.isEmpty)
+            }) else { break }
             switch await submit(queued.run, playerId: account.playerId) {
             case .done(let posting):
                 drop(queued.run.gameId)
@@ -277,10 +289,11 @@ final class Worldwide: ObservableObject {
                 signedInAgain = true
                 save(nil)
             case .wait, .signInAgain, .later:
-                return stillWaiting()
+                stillWaiting()
+                return false
             }
         }
-        await load()
+        return true
     }
 
     private static var isWatch: Bool {

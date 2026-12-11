@@ -81,11 +81,14 @@ async function appleKey(url: string, fetcher: typeof fetch, now: number): Promis
 
   let res: Response;
   try {
-    res = await fetcher(u.href, { cf: { cacheTtl: 86400, cacheEverything: true } } as RequestInit);
+    // Not followed: the apple.com check above holds only for the address itself, and a
+    // redirect from any apple.com page would hand over a certificate anyone could hold.
+    res = await fetcher(u.href, { redirect: "manual", cf: { cacheTtl: 86400, cacheEverything: true } } as RequestInit);
   } catch (e) {
     throw new IdentityUnavailable(`Apple certificate fetch failed: ${(e as Error).message}`);
   }
   if (res.status >= 500) throw new IdentityUnavailable(`Apple certificate fetch: HTTP ${res.status}`);
+  if (res.status >= 300 && res.status < 400) throw new IdentityRejected("publicKeyUrl redirects elsewhere.");
   if (!res.ok) throw new IdentityRejected(`publicKeyUrl answered HTTP ${res.status}.`);
   let cert: x509.X509Certificate;
   try {

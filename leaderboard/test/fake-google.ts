@@ -8,6 +8,7 @@ import { GOOGLE_TOKEN_URL, PLAY_GAMES_ME_URL } from "../src/identity";
 x509.cryptoProvider.set(crypto);
 
 export const GC_CERT_URL = "https://static.gc.apple.com/public-key/gc-test-1.cer";
+export const GC_REDIRECT_URL = "https://www.apple.com/redirect/gc-test-1.cer";
 export const WEB_CLIENT_ID = "1017526365047-test.apps.googleusercontent.com";
 export const WEB_CLIENT_SECRET = "test-web-client-secret";
 
@@ -54,6 +55,12 @@ export async function makeServices(nowMs: number): Promise<FakeServices> {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       if (url === GC_CERT_URL) {
         s.certFetches++;
+        return new Response(der, { headers: { "content-type": "application/pkix-cert" } });
+      }
+      if (url === GC_REDIRECT_URL) {
+        // An apple.com address that sends the fetch on elsewhere. Followed, it would end at
+        // a certificate (here, the real one, so only the redirect rule can refuse it).
+        if (init?.redirect === "manual") return new Response(null, { status: 302, headers: { location: "https://evil.example/c.cer" } });
         return new Response(der, { headers: { "content-type": "application/pkix-cert" } });
       }
       if (url.startsWith("https://static.gc.apple.com/")) return new Response("not found", { status: 404 });

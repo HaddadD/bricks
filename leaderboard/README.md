@@ -80,8 +80,9 @@ Game Center (any Apple platform), from `GKLocalPlayer.local.fetchItems(forIdenti
 ← 200 { "playerId": "Zq3k...", "nickname": "Wilson" }
 ```
 
-The server fetches the certificate (only from an `https` `*.apple.com` URL; it's cached),
-checks it's in date, and verifies the RSA-SHA256 signature over `teamPlayerId ‖ bundleId ‖
+The server fetches the certificate (only from an `https` `*.apple.com` URL, without following
+redirects; it's cached), checks it's in date, and verifies the RSA-SHA256 signature over
+`teamPlayerId ‖ bundleId ‖
 timestamp (UInt64, big-endian) ‖ salt`. `bundleId` must be in `APPLE_BUNDLE_IDS` and the
 timestamp within an hour of the server's clock. The alias comes from the app (Apple
 doesn't sign it), so it goes through the same filter as any name.
