@@ -5,7 +5,9 @@
 #          The Mac GitHub release (Developer ID, Sparkle) is built from the same commit.
 #   Android: the GitHub APK release, and, once Production access is granted (repository
 #          variable PLAY_PRODUCTION = true), the closed-test build is promoted to Production.
-# Secrets live in the "app-store" and "play" environments. See docs/RELEASE-PLAYBOOK.md.
+# Submitting and releasing run on GitHub's Macs with the API key (environment "app-store");
+# the Mac GitHub release on Wilson's Mac (self-hosted); Android on GitHub's Linux
+# (environment "play"). See docs/RELEASE-PLAYBOOK.md.
 name: main → App Store, Google Play and GitHub releases
 
 on:
@@ -42,7 +44,7 @@ jobs:
 
   app-store:
     needs: builds
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    runs-on: macos-26            # needs only the API key, not Xcode
     environment: app-store
     timeout-minutes: 60
     env:
@@ -59,12 +61,10 @@ jobs:
 
   mac-github:
     needs: builds
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    runs-on: ${{ fromJSON(vars.APPLE_RUNNER || '["self-hosted","bricks-mac"]') }}   # Wilson's Mac: Xcode 27.1, Developer ID, Sparkle key, site access
     environment: app-store
     timeout-minutes: 90
     env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       GH_TOKEN: ${{ github.token }}
       BUILD: ${{ needs.builds.outputs.apple }}
     steps:
@@ -80,36 +80,42 @@ jobs:
           fi
       - if: steps.done.outputs.skip != 'true'
         name: Xcode
-        env: { XCODE: "${{ vars.XCODE_VERSION || '27.1' }}" }
-        run: |
-          x=$(ls -d /Applications/Xcode_"$XCODE".app /Applications/Xcode_"$XCODE".0.app 2>/dev/null | head -1 || true)
-          [ -n "$x" ] || { echo "::error::Xcode $XCODE isn't on this runner image (repository variables MAC_RUNNER, XCODE_VERSION)"; exit 1; }
-          echo "BRICKS_XCODE=$x" >> "$GITHUB_ENV"
-      - if: steps.done.outputs.skip != 'true'
-        run: brew install asc
-      - if: steps.done.outputs.skip != 'true'
-        name: Signing
+        env: { XCODE_VERSION: "${{ vars.XCODE_VERSION }}" }
+        run: appstore/tools/ci-xcode.sh
+      - if: steps.done.outputs.skip != 'true' && runner.environment == 'github-hosted'
+        name: Signing (GitHub's Macs only)
         env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
           SIGNING_P12: ${{ secrets.SIGNING_P12 }}
           SIGNING_P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
         run: appstore/tools/ci-signing.sh
-      - if: steps.done.outputs.skip != 'true'
-        name: Website repo (the update feed)
+      - if: steps.done.outputs.skip != 'true' && runner.environment == 'github-hosted'
+        name: Website repo, with a deploy key (GitHub's Macs)
         uses: actions/checkout@v4
         with:
           repository: SuspectOnTheLam/wilsonlam.ca
           ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
           path: site
+      - if: steps.done.outputs.skip != 'true' && runner.environment == 'self-hosted'
+        name: Website repo, with Wilson's SSH key (Wilson's Mac)
+        run: rm -rf site && git clone -q --depth 20 git@github.com:SuspectOnTheLam/wilsonlam.ca.git site
       - if: steps.done.outputs.skip != 'true'
         name: Build, notarize, release and add to the feed
         env:
-          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          git -C site config user.name "BRICKS! CI"
-          git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # On GitHub's Macs these come from secrets; Wilson's Mac has its own (Keychain,
+          # wrangler login), so empty ones aren't passed on.
+          if [ -n "$SPARKLE_KEY" ]; then export SPARKLE_PRIVATE_KEY=$SPARKLE_KEY; fi
+          if [ -n "$CF_TOKEN" ]; then export CLOUDFLARE_API_TOKEN=$CF_TOKEN CLOUDFLARE_ACCOUNT_ID=$CF_ACCOUNT; fi
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
+            git -C site config user.name "BRICKS! CI"
+            git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          fi
           BRICKS_SITE="$PWD/site" BRICKS_BUILD="$BUILD" appstore/tools/mac-github.sh --publish
 
   android:

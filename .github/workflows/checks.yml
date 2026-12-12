@@ -73,16 +73,16 @@ jobs:
 
   apple:
     name: Apple
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    # Wilson's Mac (GitHub's Macs have no Xcode 27 yet). Never code from a fork: those pull
+    # requests skip this, and the dev pipeline builds them after review.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(vars.APPLE_RUNNER || '["self-hosted","bricks-mac"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
-        env: { XCODE: "${{ vars.XCODE_VERSION || '27.1' }}" }
-        run: |
-          x=$(ls -d /Applications/Xcode_"$XCODE".app /Applications/Xcode_"$XCODE".0.app 2>/dev/null | head -1 || true)
-          [ -n "$x" ] || { echo "::error::Xcode $XCODE isn't on this runner image (repository variables MAC_RUNNER, XCODE_VERSION)"; exit 1; }
-          echo "DEVELOPER_DIR=$x/Contents/Developer" >> "$GITHUB_ENV"
+        env: { XCODE_VERSION: "${{ vars.XCODE_VERSION }}" }
+        run: appstore/tools/ci-xcode.sh
       - name: Rule tests
         run: |
           swiftc -D DEBUG -o "$RUNNER_TEMP/rules_test" \
@@ -93,6 +93,7 @@ jobs:
           "$RUNNER_TEMP/rules_test"
       - name: Build (iOS and Mac, unsigned)
         run: |
+          rm -rf build/dd-check
           for d in "generic/platform=iOS Simulator" "generic/platform=macOS"; do
             xcodebuild -project BRICKS.xcodeproj -scheme BRICKS -configuration Debug -destination "$d" \
               -derivedDataPath build/dd-check CODE_SIGNING_ALLOWED=NO build -quiet

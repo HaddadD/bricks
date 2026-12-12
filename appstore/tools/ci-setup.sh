@@ -3,22 +3,31 @@
 # Wilson's Mac, as an admin of HaddadD/bricks; it's safe to run again. It:
 #   1. creates the dev branch (from FROM, default origin/main) and tags the last TestFlight build
 #   2. creates the environments testflight (dev only), app-store (main only) and play (dev, main)
-#   3. puts the signing keys and API keys in them as secrets, from this Mac
-#   4. sets the repository variables, and the branch rules for main and dev
+#   3. puts the API key and the Android keys in them as secrets, from this Mac
+#   4. makes this Mac the runner for the Apple builds (label bricks-mac, a login item that
+#      runs while Wilson is logged in), since GitHub's Macs have no Xcode 27 yet
+#   5. sets the repository variables, the branch rules for main and dev, and requires
+#      approval before a pull request from outside runs any workflow
 #
-#   appstore/tools/ci-setup.sh                         everything
+#   appstore/tools/ci-setup.sh            all of it
+#   appstore/tools/ci-setup.sh --hosted   for GitHub's own Macs instead of this one: no runner,
+#                                         but the signing identities, Sparkle key, a website
+#                                         deploy key and a Cloudflare token become secrets too
 #   FROM=origin/worldwide-identity SEED=19 appstore/tools/ci-setup.sh
-#                                                     dev starts there; ci/apple-19 marks it as build 19
+#                                         dev starts there; ci/apple-19 marks it as build 19
 #
-# macOS asks to allow each private key's export; click Allow. Nothing is written to the
-# repo or printed. It asks for a Cloudflare API token (Workers deploy) for the update feed.
+# With --hosted, macOS asks to allow each private key's export (click Allow). Nothing is
+# written to the repo or printed.
 set -euo pipefail
 cd "${0:A:h}/../.."
 REPO=HaddadD/bricks
 SITE_REPO=SuspectOnTheLam/wilsonlam.ca
 TEAM_ID=76C669ZZ43
 SPARKLE=build/sparkle-2.10.1/bin/generate_keys
+RUNNER_DIR=$HOME/actions-runner-bricks
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+HOSTED=0
+[ "${1:-}" = --hosted ] && HOSTED=1
 
 say() { print -P "%B==> $*%b"; }
 die() { echo "error: $*" >&2; exit 1; }
@@ -73,12 +82,14 @@ KEY_ID=$(asc auth status | python3 -c 'import json,sys; print(next(c["keyId"] fo
 ISSUER=$(asc auth issuer-id)
 P8=$HOME/.keys/AuthKey_$KEY_ID.p8
 [ -f "$P8" ] || die "no $P8"
-for e in testflight app-store; do
+envs=(app-store); [ $HOSTED = 1 ] && envs+=(testflight)   # this Mac's builds use its own login
+for e in $envs; do
   print -rn -- "$KEY_ID" | secret $e ASC_KEY_ID
   print -rn -- "$ISSUER" | secret $e ASC_ISSUER_ID
   secret $e ASC_PRIVATE_KEY < "$P8"
 done
 
+if [ $HOSTED = 1 ]; then
 say "Signing identities (allow each export)"
 PASS=$(openssl rand -hex 24)
 # One .p12 can hold several identities, but openssl only packs one key at a time, so
@@ -142,15 +153,40 @@ read -rs "token?    Paste the token (hidden): "; echo
 read -r "account?    Cloudflare account ID (dashboard › Workers & Pages, right column): "
 [ -n "$account" ] && print -rn -- "$account" | secret app-store CLOUDFLARE_ACCOUNT_ID
 
+fi
+
 say "Android upload key and Play service account"
 base64 -i "$HOME/.keys/bricks-upload.jks" | tr -d '\n' | secret play BRICKS_UPLOAD_JKS
 security find-generic-password -s bricks-android-upload -w | tr -d '\n' | secret play BRICKS_UPLOAD_PASSWORD
 secret play PLAY_SERVICE_ACCOUNT_JSON < "$HOME/.keys/play-bricks.json"
 
-# --- 4. variables and branch rules ----------------------------------------------------
+# --- 4. the runner -----------------------------------------------------------------
+
+if [ $HOSTED = 0 ]; then
+  say "This Mac as the Apple runner ($RUNNER_DIR)"
+  if [ -f "$RUNNER_DIR/.runner" ]; then
+    echo "    already set up"
+  else
+    mkdir -p "$RUNNER_DIR"
+    gh release download -R actions/runner --pattern 'actions-runner-osx-arm64-*.tar.gz' -D "$TMP" --clobber
+    tar -xzf "$TMP"/actions-runner-osx-arm64-*.tar.gz -C "$RUNNER_DIR"
+    token=$(gh api -X POST "repos/$REPO/actions/runners/registration-token" -q .token)
+    (cd "$RUNNER_DIR" && ./config.sh --unattended --url "https://github.com/$REPO" --token "$token" \
+      --name "$(scutil --get LocalHostName)-bricks" --labels bricks-mac --work _work --replace > /dev/null)
+    (cd "$RUNNER_DIR" && ./svc.sh install > /dev/null && ./svc.sh start > /dev/null)
+    echo "    installed; it starts with Wilson's login (remove: cd $RUNNER_DIR && ./svc.sh uninstall && ./config.sh remove)"
+  fi
+fi
+
+say "Outside pull requests wait for approval before running anything"
+gh api -X PUT "repos/$REPO/actions/permissions/fork-pr-contributor-approval" -f approval_policy=all_external_contributors > /dev/null
+
+# --- 5. variables and branch rules ----------------------------------------------------
 
 say "Variables"
 gh variable set XCODE_VERSION --repo $REPO --body 27.1
+if [ $HOSTED = 1 ]; then gh variable set APPLE_RUNNER --repo $REPO --body '"macos-27"'
+else gh variable delete APPLE_RUNNER --repo $REPO 2>/dev/null || true; fi
 gh variable list --repo $REPO | grep -q PLAY_PRODUCTION || gh variable set PLAY_PRODUCTION --repo $REPO --body false
 echo "    XCODE_VERSION=27.1, PLAY_PRODUCTION=$(gh variable get PLAY_PRODUCTION --repo $REPO)"
 

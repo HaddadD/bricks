@@ -1,6 +1,6 @@
 #!/bin/bash
-# Sets up a GitHub Actions Mac to sign and upload BRICKS!, from the repository's secrets.
-# Only for CI (.github/workflows); on a person's Mac the keys are already in place
+# Sets up one of GitHub's own Macs to sign and upload BRICKS!, from the repository's
+# secrets. Not needed on Wilson's Mac (the self-hosted runner), where the keys already are
 # (docs/PUBLISHING.md#signing). Nothing it writes is in the repo or the log.
 #
 #   appstore/tools/ci-signing.sh            API key, certificates and every pinned profile
@@ -12,7 +12,7 @@
 #                                               Distribution and Developer ID Application
 #                                               identities: one base64 .p12 per line
 #                                               (appstore/tools/ci-setup.sh makes it)
-# Writes ASC_PRIVATE_KEY_PATH (and BRICKS_ASC_KEY_PATH) to $GITHUB_ENV for later steps.
+# Writes the ASC_* variables (and BRICKS_ASC_KEY_PATH) to $GITHUB_ENV for later steps.
 set -euo pipefail
 
 die() { echo "::error::$*" >&2; exit 1; }
@@ -29,6 +29,8 @@ KEY_PATH="$TMP/AuthKey_$ASC_KEY_ID.p8"
 printf '%s\n' "$ASC_PRIVATE_KEY" > "$KEY_PATH"
 chmod 600 "$KEY_PATH"
 {
+  echo "ASC_KEY_ID=$ASC_KEY_ID"
+  echo "ASC_ISSUER_ID=$ASC_ISSUER_ID"
   echo "ASC_PRIVATE_KEY_PATH=$KEY_PATH"
   echo "BRICKS_ASC_KEY_PATH=$KEY_PATH"
   echo "ASC_BYPASS_KEYCHAIN=1"

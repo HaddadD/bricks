@@ -19,7 +19,7 @@ permissions:
 jobs:
   release:
     if: github.repository == 'HaddadD/bricks'   # not on forks (SuspectOnTheLam/bricks)
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    runs-on: macos-26            # needs only the API key
     environment: app-store
     timeout-minutes: 15
     env:

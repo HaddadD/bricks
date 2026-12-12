@@ -2,7 +2,8 @@
 # and sent to TestFlight (iPhone/iPad/Watch, Mac, Apple TV, Vision Pro) and to the Google
 # Play closed test. Each build is tagged ci/apple-<build> or ci/android-<versionCode> on
 # the commit it was built from; the main pipeline submits exactly those builds.
-# Secrets live in the "testflight" and "play" environments, which only dev may use.
+# Apple builds run on Wilson's Mac (a self-hosted runner, which has Xcode 27.1 and the
+# keys); Android on GitHub's Linux, with secrets in the "play" environment.
 # See docs/RELEASE-PLAYBOOK.md.
 name: dev → TestFlight and Play closed test
 
@@ -30,30 +31,28 @@ jobs:
         with: { fetch-depth: 0 }
       - id: c
         run: |
-          [ -z "$(appstore/tools/ci-built.sh apple)" ] && echo "apple=true" >> "$GITHUB_OUTPUT" || echo "Apple app unchanged since its last build"
-          [ -z "$(appstore/tools/ci-built.sh android)" ] && echo "android=true" >> "$GITHUB_OUTPUT" || echo "Android app unchanged since its last build"
+          if [ -z "$(appstore/tools/ci-built.sh apple)" ]; then echo "apple=true" >> "$GITHUB_OUTPUT"; else echo "Apple app unchanged since its last build"; fi
+          if [ -z "$(appstore/tools/ci-built.sh android)" ]; then echo "android=true" >> "$GITHUB_OUTPUT"; else echo "Android app unchanged since its last build"; fi
 
   testflight:
     needs: changes
     if: needs.changes.outputs.apple == 'true'
-    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    # Wilson's Mac (self-hosted, label bricks-mac): it has Xcode 27.1 and the signing keys.
+    # GitHub's Macs stop at Xcode 26; once they have 27, set APPLE_RUNNER to '"macos-27"'.
+    runs-on: ${{ fromJSON(vars.APPLE_RUNNER || '["self-hosted","bricks-mac"]') }}
     environment: testflight
     timeout-minutes: 180
-    env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Xcode
-        env: { XCODE: "${{ vars.XCODE_VERSION || '27.1' }}" }
-        run: |
-          x=$(ls -d /Applications/Xcode_"$XCODE".app /Applications/Xcode_"$XCODE".0.app 2>/dev/null | head -1 || true)
-          [ -n "$x" ] || { echo "::error::Xcode $XCODE isn't on this runner image. Set the repository variables MAC_RUNNER or XCODE_VERSION (App Store Connect must accept it)."; ls -d /Applications/Xcode*; exit 1; }
-          echo "BRICKS_XCODE=$x" >> "$GITHUB_ENV"
-      - run: brew install asc
-      - name: Signing
+        env: { XCODE_VERSION: "${{ vars.XCODE_VERSION }}" }
+        run: appstore/tools/ci-xcode.sh
+      - name: Signing (GitHub's Macs only)
+        if: runner.environment == 'github-hosted'
         env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
           SIGNING_P12: ${{ secrets.SIGNING_P12 }}
           SIGNING_P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}

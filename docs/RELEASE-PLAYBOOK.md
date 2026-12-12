@@ -73,20 +73,38 @@ older build is withdrawn and resubmitted with the new one. If a run fails, read 
 rerun the job. `main` stops with "has no TestFlight build" when it's ahead of the `dev`
 pipeline: wait for `dev`'s run, then rerun.
 
+### Where it runs
+
+- **Apple builds run on Wilson's Mac,** a self-hosted runner (label `bricks-mac`, in
+  `~/actions-runner-bricks`, a login item). GitHub's own Macs stop at Xcode 26, and BRICKS!
+  is built with 27.1. On that Mac the jobs use its own keys, as the scripts do by hand:
+  the Keychain's certificates and Sparkle key, `asc`'s login, `~/.keys`, Wilson's SSH key
+  for the website repo and `wrangler`'s login. **Apple jobs wait (up to a day) while the
+  Mac is asleep or logged out**, so keep it awake when merging.
+- It only ever runs this repo's own code: pushes to `dev` and `main`, and pull requests
+  from branches here. Pull requests from forks skip the Apple check, and an outside
+  contributor's workflows wait for an admin's approval. **Don't approve one** without
+  reading its changes to `.github/`: on Wilson's Mac a workflow runs as Wilson.
+- Submitting, releasing and Android run on GitHub's machines, with secrets from the
+  environments.
+- When GitHub's Macs get Xcode 27, run `appstore/tools/ci-setup.sh --hosted`. It puts the
+  signing identities, Sparkle key, a website deploy key and a Cloudflare token in
+  secrets, and points the variable `APPLE_RUNNER` at `"macos-27"`.
+
 ### Pipeline setup
 
-Done once, by an admin of HaddadD/bricks, on Wilson's Mac (the keys are there):
-`appstore/tools/ci-setup.sh`. It creates `dev`, the three environments and their secrets
-(the API key, the Apple Distribution, Mac Installer and Developer ID identities, the
-Sparkle key, a write deploy key for the website repo, a Cloudflare token, the Android
-upload key and Play service account), the variables `XCODE_VERSION` (27.1) and
-`PLAY_PRODUCTION` (false), and the branch rules. Run it again after replacing any key.
+Done once, by an admin of HaddadD/bricks, on Wilson's Mac: `appstore/tools/ci-setup.sh`.
+It does the following:
 
-- **Runner:** GitHub's `macos-26` image with Xcode `XCODE_VERSION`. If App Store Connect
-  moves on, or the image drops that Xcode, set the variables `XCODE_VERSION` and
-  `MAC_RUNNER`.
-- **Certificates:** CI uses Wilson's certificates (the team has no free distribution
-  slot), so a certificate Wilson replaces must be put back with `ci-setup.sh`.
+- creates `dev`
+- creates the three environments and their secrets: the API key, the Android upload key and the Play service account
+- installs the runner
+- requires approval for outside contributors' workflows
+- sets the variables `XCODE_VERSION` (27.1) and `PLAY_PRODUCTION` (false)
+- sets the branch rules
+
+Run it again after replacing a key.
+
 - **Google Play Production:** set `PLAY_PRODUCTION` to `true` once Google grants it;
   until then `main` only makes the GitHub APK.
 
