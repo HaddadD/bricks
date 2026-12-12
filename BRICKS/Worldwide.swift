@@ -55,6 +55,8 @@ final class Worldwide: ObservableObject {
     @Published private(set) var boards: [Board: [Entry]] = [:]
     @Published private(set) var mine: [Board: Entry] = [:]
     @Published private(set) var loadFailed = false
+    /// The game the posting line is about: the last one to end here.
+    private var postingGameId: String?
 
     var isJoined: Bool { playerId != nil }
 
@@ -76,15 +78,30 @@ final class Worldwide: ObservableObject {
         loadPlayer()
         NotificationCenter.default.addObserver(
             forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: cloud, queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.loadPlayer() }
+        ) { [weak self] note in
+            let reason = note.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int
+            let keys = note.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String] ?? []
+            let leftElsewhere = reason == NSUbiquitousKeyValueStoreServerChange && keys.contains(Key.player)
+            Task { @MainActor in self?.loadPlayer(leftElsewhere: leftElsewhere) }
         }
     }
 
     // MARK: - The player
 
     /// Takes the player from iCloud if another device joined (or left), else from here.
-    private func loadPlayer() {
+    /// This device's own copy covers a first launch before iCloud has caught up; once iCloud
+    /// reports the player gone (`leftElsewhere`), it goes here too.
+    private func loadPlayer(leftElsewhere: Bool = false) {
+        if leftElsewhere, cloud.object(forKey: Key.player) == nil, defaults.object(forKey: Key.player) != nil {
+            defaults.removeObject(forKey: Key.player)
+            defaults.removeObject(forKey: Key.pending)
+            defaults.removeObject(forKey: Key.attestKey)
+            playerId = nil
+            nickname = nil
+            mine = [:]
+            lastPosting = nil
+            return
+        }
         let saved = (cloud.array(forKey: Key.player) ?? defaults.array(forKey: Key.player)) as? [String]
         if let saved, saved.count == 2 {
             playerId = saved[0]
@@ -183,8 +200,15 @@ final class Worldwide: ObservableObject {
         // Seven days is as late as the server takes a game.
         let week = Int(Date().timeIntervalSince1970) - 7 * 86_400 + 600
         savePending(Array(pending.filter { $0.endedAt > week }.suffix(20)))
+        postingGameId = run.gameId
         lastPosting = canVerify ? .sending : .cantVerify
         Task { await sendPending() }
+    }
+
+    /// A new game has started: the game-over card has nothing to say about it yet.
+    func gameStarted() {
+        postingGameId = nil
+        lastPosting = nil
     }
 
     /// Sends what's waiting, oldest first. Called after each game and on coming back to
@@ -193,13 +217,19 @@ final class Worldwide: ObservableObject {
         guard !sending, let playerId else { return }
         sending = true
         defer { sending = false }
+        var waits = 0
         while let run = loadPending().first {
             let outcome = await submit(run, playerId: playerId)
             switch outcome {
             case .done(let posting):
                 dropPending(run.gameId)
-                lastPosting = posting
-            case .later:
+                if run.gameId == postingGameId { lastPosting = posting }
+            case .wait(let seconds) where waits < 25:
+                // One game every few seconds: the server says how long, so wait and go on
+                // with the rest of the queue.
+                waits += 1
+                try? await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000)
+            case .wait, .later:
                 if lastPosting == .sending { lastPosting = .waiting }
                 return
             }
@@ -207,7 +237,7 @@ final class Worldwide: ObservableObject {
         await load()
     }
 
-    private enum Outcome { case done(Posting), later }
+    private enum Outcome { case done(Posting), wait(Int), later }
 
     private func submit(_ run: RunRecord, playerId: String, retried: Bool = false) async -> Outcome {
         guard canVerify else { return .done(.cantVerify) }
@@ -218,7 +248,9 @@ final class Worldwide: ObservableObject {
             let (status, json) = try await signedRequest("POST", "/v1/scores", body)
             switch status {
             case 201:
-                let weekly = (json["weekly"] as? [String: Any])?["rank"] as? Int
+                // A game that ended last week went on last week's board: no "this week" rank.
+                let thisWeek = (json["week"] as? String).map { $0 == Self.currentWeek() } ?? true
+                let weekly = thisWeek ? (json["weekly"] as? [String: Any])?["rank"] as? Int : nil
                 return .done(.posted(weeklyRank: weekly))
             case 409:
                 // Sent already (from here or the other device that carried this game).
@@ -233,7 +265,10 @@ final class Worldwide: ObservableObject {
             case 404:
                 savePlayer(id: nil, nickname: nil)
                 return .done(.failed)
-            case 429, 500...:
+            case 429:
+                let seconds = json["retryAfter"] as? Int ?? 5
+                return seconds <= 10 ? .wait(max(1, seconds)) : .later
+            case 500...:
                 return .later
             default:
                 // Turned down for good (implausible, too old): don't keep sending it.
@@ -359,7 +394,9 @@ final class Worldwide: ObservableObject {
             assertion = try await DCAppAttestService.shared.generateAssertion(
                 keyId, clientDataHash: Data(SHA256.hash(data: unsigned)))
         } catch {
-            forgetKey()
+            // Only a key this device no longer has is worth replacing: every new key takes
+            // one of the player's slots on the server.
+            if (error as? DCError)?.code == .invalidKey { forgetKey() }
             throw JoinError.network
         }
         var object = try JSONSerialization.jsonObject(with: unsigned) as? [String: Any] ?? [:]
@@ -395,6 +432,16 @@ final class Worldwide: ObservableObject {
 
     private static func decode<T: Decodable>(_ type: T.Type, _ object: Any) throws -> T {
         try JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: object))
+    }
+
+    /// The current weekly board, as the server names it: the Monday (UTC) it started.
+    static func currentWeek(_ now: Date = Date()) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let weekday = calendar.component(.weekday, from: now)   // 1 = Sunday
+        let monday = calendar.date(byAdding: .day, value: -((weekday + 5) % 7), to: now)!
+        let d = calendar.dateComponents([.year, .month, .day], from: monday)
+        return String(format: "%04d-%02d-%02d", d.year!, d.month!, d.day!)
     }
 
     // MARK: - This device

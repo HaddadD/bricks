@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Nur Buchstaben, Ziffern, Leerzeichen, _ - oder .</string>
     <string name="worldwide_too_many">Zu viele Versuche. Warte kurz und versuch es nochmal.</string>
     <string name="worldwide_unverified">Dieses Gerät konnte nicht geprüft werden, daher können seine Punkte gerade nicht auf die Liste.</string>
+    <string name="worldwide_gone">Du bist nicht mehr auf der Liste. Wähl einen Spitznamen, um wieder mitzumachen.</string>
     <string name="worldwide_you">Du</string>
 </resources>

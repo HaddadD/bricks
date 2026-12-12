@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Používaj len písmená, číslice, medzery, _ - alebo .</string>
     <string name="worldwide_too_many">Príliš veľa pokusov. Chvíľu počkaj a skús to znova.</string>
     <string name="worldwide_unverified">Toto zariadenie sa nepodarilo overiť, takže jeho skóre teraz nemôže ísť do tabuľky.</string>
+    <string name="worldwide_gone">Už nie si v tabuľke. Vyber si prezývku a pridaj sa znova.</string>
     <string name="worldwide_you">Ty</string>
 </resources>

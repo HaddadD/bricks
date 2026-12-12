@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Только буквы, цифры, пробелы, _ - или .</string>
     <string name="worldwide_too_many">Слишком много попыток. Подожди немного и попробуй снова.</string>
     <string name="worldwide_unverified">Не удалось проверить это устройство, поэтому его очки пока не попадут в таблицу.</string>
+    <string name="worldwide_gone">Тебя больше нет в таблице. Выбери ник, чтобы присоединиться снова.</string>
     <string name="worldwide_you">Ты</string>
 </resources>

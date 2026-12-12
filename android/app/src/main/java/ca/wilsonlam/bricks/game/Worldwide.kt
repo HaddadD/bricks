@@ -163,6 +163,8 @@ fun interface IntegrityTokens {
 interface WorldwideWorker {
     fun background(work: () -> Unit)
     fun main(action: () -> Unit)
+    /** [action] on the main thread after [delayMillis], without holding up the network thread meanwhile. */
+    fun mainAfter(delayMillis: Long, action: () -> Unit)
 }
 
 enum class WorldwideBoardKind(val path: String) { ALL_TIME("alltime"), WEEKLY("weekly") }
@@ -180,13 +182,18 @@ sealed interface BoardResult {
     data object Offline : BoardResult
 }
 
-/** How joining or renaming went. */
-enum class NicknameResult { OK, NOT_ALLOWED, LENGTH, CHARACTERS, TOO_MANY, UNVERIFIED, OFFLINE }
+/**
+ * How joining or renaming went. [GONE]: the server no longer has this player (they left
+ * on another device, or were removed), so this device has forgotten them too.
+ */
+enum class NicknameResult { OK, NOT_ALLOWED, LENGTH, CHARACTERS, TOO_MANY, UNVERIFIED, OFFLINE, GONE }
 
 /** Something the board screen should tell the player. */
 enum class WorldwideNotice {
     /** The server couldn't verify this device, so its scores can't go on the board. */
     UNVERIFIED,
+    /** The server no longer has this player; the join screen says why it's back. */
+    GONE,
 }
 
 class Worldwide(
@@ -208,6 +215,13 @@ class Worldwide(
         const val MAX_ATTEMPTS = 5
         /** The server takes games that ended up to 7 days ago. */
         const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
+        /**
+         * The longest wait for "too soon" before sending the next game. The server takes one
+         * game every 5 seconds, so a queue of games saved up offline goes out 5 seconds apart.
+         */
+        const val MAX_WAIT_SECONDS = 10L
+        /** "Too soon" this many times in a row and the rest waits for the next flush. */
+        const val MAX_TOO_SOON = 3
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -237,6 +251,8 @@ class Worldwide(
         ?.let { runCatching { json.decodeFromString<List<Pending>>(it) }.getOrNull()?.toMutableList() }
         ?: mutableListOf()
     private var flushing = false
+    /** "Too soon" answers in a row. */
+    private var tooSoon = 0
 
     val pendingCount: Int get() = queue.size
 
@@ -247,9 +263,16 @@ class Worldwide(
         store.putString(IDENTITY_KEY, json.encodeToString(WorldwideIdentity.serializer(), id))
         // Games queued for another player (or none) don't belong to this one.
         if (queue.removeAll { playerOf(it.body) != id.playerId }) saveQueue()
-        if (id.playerId == null) setNotice(null)
+        // Joining (or leaving) answers whatever the screen was saying.
+        setNotice(null)
         if (!fromCloud) onIdentityChanged?.invoke()
         onChange?.invoke()
+    }
+
+    /** The server said this player doesn't exist: forget them, and say so on the join screen. */
+    private fun gone() {
+        setIdentity(WorldwideIdentity(changedAt = now()))
+        setNotice(WorldwideNotice.GONE)
     }
 
     /** What Saved Games carries: nothing until the player has joined (or left) once. */
@@ -304,7 +327,10 @@ class Worldwide(
         worker.background {
             val reply = try { http.send("PATCH", "/v1/players/$id", signed(unsigned).toString()) } catch (e: IOException) { null }
             worker.main {
-                if (reply?.code == 404) setIdentity(WorldwideIdentity(changedAt = now()))
+                if (reply?.code == 404) {
+                    if (identity.playerId == id) gone()
+                    return@main done(NicknameResult.GONE)
+                }
                 if (reply?.code == 200 && identity.playerId == id) {
                     setIdentity(identity.copy(nickname = parse(reply.body)?.string("nickname") ?: name, changedAt = now()))
                 }
@@ -394,8 +420,17 @@ class Worldwide(
     }
 
     private fun handle(item: Pending, reply: HttpReply?) {
+        if (reply?.code == 429) {
+            // One game every 5 seconds: wait as asked and carry on with the rest, unless it
+            // keeps saying so (another device of this player's posting too), then next time.
+            if (++tooSoon > MAX_TOO_SOON) { tooSoon = 0; flushing = false; return }
+            val wait = (reply.retryAfterSeconds ?: 5L).coerceIn(1L, MAX_WAIT_SECONDS)
+            worker.mainAfter(wait * 1000) { sendNext() }
+            return
+        }
+        tooSoon = 0
         when (reply?.code) {
-            null, 429 -> { flushing = false; return }   // offline or too soon: next time
+            null -> { flushing = false; return }        // offline: next time
             201 -> {
                 drop(item)
                 val verified = parse(reply.body)?.get("verified")?.let { (it as? JsonPrimitive)?.booleanOrNull } ?: true
@@ -403,7 +438,7 @@ class Worldwide(
             }
             409 -> drop(item)                            // this game is on the board already
             404 -> {                                     // the player is gone (left elsewhere, or removed)
-                setIdentity(WorldwideIdentity(changedAt = now()))
+                gone()
                 flushing = false; return
             }
             401, 403 -> {                                // couldn't verify this device: try again later

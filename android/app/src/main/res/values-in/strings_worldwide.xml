@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">Gunakan hanya huruf, angka, spasi, _ - atau .</string>
     <string name="worldwide_too_many">Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.</string>
     <string name="worldwide_unverified">Perangkat ini tidak bisa diperiksa, jadi skornya belum bisa masuk papan sekarang.</string>
+    <string name="worldwide_gone">Kamu sudah tidak ada di papan. Pilih nama panggilan untuk bergabung lagi.</string>
     <string name="worldwide_you">Kamu</string>
 </resources>

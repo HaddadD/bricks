@@ -231,10 +231,17 @@ const attestApple: Handler = async (c) => {
   const count = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM attest_keys WHERE player_id = ?")
     .bind(playerId)
     .first<{ n: number }>();
-  if ((count?.n ?? 0) >= MAX_KEYS_PER_PLAYER) {
-    throw new HttpError(409, "too_many_keys", "This player has too many devices registered.");
-  }
   const now = c.deps.now();
+  if ((count?.n ?? 0) >= MAX_KEYS_PER_PLAYER) {
+    // Keys pile up (a reinstall, a key the device lost): the one used longest ago goes,
+    // so a player is never locked out of posting.
+    await c.env.DB.prepare(
+      `DELETE FROM attest_keys WHERE key_id IN (SELECT key_id FROM attest_keys WHERE player_id = ?1
+         ORDER BY last_used_at ASC, created_at ASC LIMIT ?2)`,
+    )
+      .bind(playerId, (count?.n ?? 0) - MAX_KEYS_PER_PLAYER + 1)
+      .run();
+  }
   await c.env.DB.prepare(
     `INSERT INTO attest_keys (key_id, player_id, public_key, counter, environment, created_at, last_used_at)
      VALUES (?, ?, ?, 0, ?, ?, ?)`,
@@ -294,8 +301,21 @@ const submitScore: Handler = async (c) => {
     throw new HttpError(429, "too_soon", "One score every 5 seconds, please.", { retryAfter: 5 });
   }
 
-  const outcome = await checkProof(c.env, c.deps, body, playerId, platform);
-  enforcePolicy(c.env, platform, outcome);
+  // A game that's turned away (bad proof, policy, duplicate) gives the slot back, so a
+  // retry with a fresh key, or the next game in a device's queue, isn't held up by it.
+  const release = () =>
+    c.env.DB.prepare("UPDATE players SET last_submit_at = ?1 WHERE id = ?2 AND last_submit_at = ?3")
+      .bind(prev, playerId, now)
+      .run()
+      .catch(() => undefined);
+  let outcome: Awaited<ReturnType<typeof checkProof>>;
+  try {
+    outcome = await checkProof(c.env, c.deps, body, playerId, platform);
+    enforcePolicy(c.env, platform, outcome);
+  } catch (e) {
+    if (e instanceof HttpError && (e.status === 401 || e.status === 403)) await release();
+    throw e;
+  }
 
   if (!outcome.verified) {
     const u = unverifiedSettings(c.env);
@@ -309,7 +329,10 @@ const submitScore: Handler = async (c) => {
   }
 
   const dup = await c.env.DB.prepare("SELECT 1 FROM scores WHERE game_id = ?").bind(gameId).first();
-  if (dup) throw new HttpError(409, "duplicate_game", "This game was already submitted.");
+  if (dup) {
+    await release();
+    throw new HttpError(409, "duplicate_game", "This game was already submitted.");
+  }
 
   const week = weekOf(stats.endedAtMs);
   const verified = outcome.verified ? 1 : 0;
@@ -344,6 +367,7 @@ const submitScore: Handler = async (c) => {
     await c.env.DB.batch(statements);
   } catch (e) {
     if (/UNIQUE/i.test(String((e as Error).message))) {
+      await release();
       throw new HttpError(409, "duplicate_game", "This game was already submitted.");
     }
     throw e;
@@ -428,7 +452,11 @@ const getAround: Handler = async (c, { board, playerId }) => {
   const p = boardParams(c, board);
   const count = boundedInt(c, "count", 5, 0, 25);
   if (!PLAYER_ID.test(playerId!)) throw new HttpError(404, "unknown_player", "No such player.");
-  return cached(c, p.key, async () => json({ ...p.head, ...(await around(c.env.DB, p.key, playerId!, count)) }));
+  // Personal and read straight after posting, so never cached.
+  return json({ ...p.head, ...(await around(c.env.DB, p.key, playerId!, count)) }, 200, {
+    ...CORS_HEADERS,
+    "cache-control": "no-store",
+  });
 };
 
 // --- Admin -----------------------------------------------------------------------------
@@ -555,7 +583,7 @@ const adminBlock: Handler = async (c) => {
 };
 
 const adminUnblock: Handler = async (c, { word }) => {
-  const w = decodeURIComponent(word!).normalize("NFKC").trim().toLowerCase();
+  const w = word!.normalize("NFKC").trim().toLowerCase();
   const r = await c.env.DB.prepare("DELETE FROM blocklist WHERE word = ?").bind(w).run();
   invalidateBlocklist();
   if (!r.meta.changes) throw new HttpError(404, "unknown_word", "That word isn't on the admin list.");
@@ -597,9 +625,13 @@ async function dispatch(c: Ctx): Promise<Response> {
     pathMatched = true;
     if (r.method !== method) continue;
     const params: Record<string, string> = {};
-    r.keys.forEach((k, i) => {
-      params[k] = decodeURIComponent(m[i + 1]!);
-    });
+    try {
+      r.keys.forEach((k, i) => {
+        params[k] = decodeURIComponent(m[i + 1]!);
+      });
+    } catch {
+      throw bad("Malformed URL.");
+    }
     return r.handler(c, params);
   }
   if (pathMatched) throw new HttpError(405, "method_not_allowed", "Method not allowed.");

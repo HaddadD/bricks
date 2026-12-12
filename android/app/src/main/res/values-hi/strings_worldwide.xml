@@ -26,5 +26,6 @@
     <string name="worldwide_bad_characters">सिर्फ़ अक्षर, अंक, स्पेस, _ - या . इस्तेमाल करें।</string>
     <string name="worldwide_too_many">बहुत ज़्यादा कोशिशें। थोड़ा रुककर फिर कोशिश करें।</string>
     <string name="worldwide_unverified">इस डिवाइस की जाँच नहीं हो सकी, इसलिए इसके स्कोर अभी बोर्ड पर नहीं जा सकते।</string>
+    <string name="worldwide_gone">अब आप बोर्ड पर नहीं हैं। दोबारा जुड़ने के लिए कोई उपनाम चुनें।</string>
     <string name="worldwide_you">आप</string>
 </resources>

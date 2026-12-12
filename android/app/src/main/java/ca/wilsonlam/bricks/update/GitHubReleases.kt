@@ -29,7 +29,14 @@ data class GitHubRelease(
  */
 object GitHubReleases {
     const val REPO = "HaddadD/bricks"
-    const val URL = "https://api.github.com/repos/$REPO/releases?per_page=30"
+    /** Releases per page of the list; GitHub's maximum. */
+    const val PER_PAGE = 100
+    /**
+     * Pages read at most. The list is newest first and holds every platform's releases
+     * (the Mac ships one with every build), so Android's can sit past the first page.
+     */
+    const val MAX_PAGES = 5
+    fun url(page: Int) = "https://api.github.com/repos/$REPO/releases?per_page=$PER_PAGE&page=$page"
     const val PAGE = "https://github.com/$REPO/releases"
     const val TAG_PREFIX = "android-"
 
@@ -43,10 +50,13 @@ object GitHubReleases {
     }
 
     /** Every published Android release in the list, skipping drafts and other platforms. Throws on JSON that isn't a list. */
-    fun parse(json: String): List<GitHubRelease> {
+    fun parse(json: String): List<GitHubRelease> = parsePage(json).first
+
+    /** [parse], plus how many entries the page had in all, so a short page says it was the last. */
+    fun parsePage(json: String): Pair<List<GitHubRelease>, Int> {
         val list = Json.parseToJsonElement(json) as? JsonArray
             ?: throw IllegalArgumentException("Not a list of releases")
-        return list.mapNotNull { (it as? JsonObject)?.let(::release) }
+        return list.mapNotNull { (it as? JsonObject)?.let(::release) } to list.size
     }
 
     private fun release(o: JsonObject): GitHubRelease? {
@@ -86,9 +96,12 @@ object GitHubReleases {
     private fun JsonObject.bool(key: String) = (this[key] as? JsonPrimitive)?.booleanOrNull
 }
 
-/** Where the releases list comes from: GitHub's API in the app, a string in the tests. Throws when it can't be had. */
+/**
+ * Where the releases list comes from, one page (from 1) at a time: GitHub's API in the
+ * app, a string in the tests. Throws when it can't be had.
+ */
 fun interface ReleaseFeed {
-    fun fetch(): String
+    fun fetch(page: Int): String
 }
 
 /**
@@ -102,13 +115,35 @@ class GitHubUpdateCheck(
     private val now: () -> Long,
     private val graceMillis: Long = UpdateRules.GRACE_MILLIS,
 ) {
+    /**
+     * Required once any release newer than this copy is past its day of grace, even while
+     * a still newer one is inside it; the update then installs the newest there is, so the
+     * player isn't asked again a day later.
+     */
     fun requiredRelease(): GitHubRelease? = try {
-        val newest = GitHubReleases.newest(GitHubReleases.parse(feed.fetch()))
-        newest?.takeIf {
-            it.apkUrl != null &&
-                UpdateRules.isRequired(installedVersion, it.version, it.publishedAt, now(), graceMillis)
-        }
+        val releases = releases()
+        val t = now()
+        val due = releases.any { UpdateRules.isRequired(installedVersion, it.version, it.publishedAt, t, graceMillis) }
+        if (!due) null
+        else GitHubReleases.newest(releases.filter { it.apkUrl != null && AppVersion.isOlder(installedVersion, it.version) })
     } catch (e: Exception) {
         null
+    }
+
+    /**
+     * The Android releases, on as many pages as it takes: reading stops at the last page,
+     * or once a page has shown a release this copy needn't look past — one no newer than
+     * it, or one already past its grace (the list is newest first, so what follows is older).
+     */
+    private fun releases(): List<GitHubRelease> {
+        val all = ArrayList<GitHubRelease>()
+        for (page in 1..GitHubReleases.MAX_PAGES) {
+            val (found, size) = GitHubReleases.parsePage(feed.fetch(page))
+            all += found
+            val t = now()
+            val enough = found.any { !AppVersion.isOlder(installedVersion, it.version) || t - it.publishedAt > graceMillis }
+            if (enough || size < GitHubReleases.PER_PAGE) break
+        }
+        return all
     }
 }

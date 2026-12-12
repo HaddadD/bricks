@@ -62,7 +62,14 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
     var onStatus: ((signedIn: Boolean, changed: Boolean) -> Unit)? = null
 
     private var activity: WeakReference<Activity>? = null
+    /** The activity, for anything that shows a screen: not once it is on its way out. */
     private val current: Activity? get() = activity?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+    /**
+     * The activity, for background calls (Saved Games, achievements, leaderboards), right
+     * up to onDestroy. Leaving with Back marks it finishing before onStop, which is exactly
+     * when the last game is synced and checkpointed.
+     */
+    private val alive: Activity? get() = activity?.get()?.takeUnless { it.isDestroyed }
 
     /** Called once from the Application. */
     fun initialize() {
@@ -131,19 +138,19 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
         context.getString(resource).takeUnless { PlayGamesConfig.isPlaceholder(it) }
 
     override fun setSteps(achievement: Achievement, steps: Int) {
-        val activity = current ?: return
+        val activity = alive ?: return
         val id = id(GameIds.of(achievement)) ?: return
         if (signedIn) Pgs.getAchievementsClient(activity).setSteps(id, steps)
     }
 
     override fun unlock(achievement: Achievement) {
-        val activity = current ?: return
+        val activity = alive ?: return
         val id = id(GameIds.of(achievement)) ?: return
         if (signedIn) Pgs.getAchievementsClient(activity).unlock(id)
     }
 
     override fun submitScore(leaderboard: Leaderboard, value: Long) {
-        val activity = current ?: return
+        val activity = alive ?: return
         val id = id(GameIds.of(leaderboard)) ?: return
         if (signedIn) Pgs.getLeaderboardsClient(activity).submitScore(id, value)
     }
@@ -151,7 +158,7 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
     // MARK: - Saved Games (CloudSaves)
 
     override fun sync(merge: (CloudSave?) -> CloudSave?, done: (Boolean) -> Unit) {
-        val activity = current
+        val activity = alive
         if (activity == null || !signedIn) return done(false)
         val client = Pgs.getSnapshotsClient(activity)
         client.open(SNAPSHOT, true, SnapshotsClient.RESOLUTION_POLICY_MANUAL)
@@ -172,16 +179,21 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
             // Two devices wrote while apart. Settle it by the same rule as everything
             // else: the newer game, the best of the rest. Then carry on with the result.
             if (round >= MAX_CONFLICT_ROUNDS) return done(false)
-            val mine = (read(conflict.snapshot) as? Contents.Save)?.save
-            val theirs = (read(conflict.conflictingSnapshot) as? Contents.Save)?.save
-            val resolved = if (mine == null) theirs else CloudSave.merge(mine, theirs)
-            val resolving = if (resolved == null) {
-                // Neither side is a save this build can read: keep the server's as it is.
-                client.resolveConflict(conflict.conflictId, conflict.snapshot)
-            } else {
-                val contents = conflict.resolutionSnapshotContents
-                contents.writeBytes(CloudSave.encode(resolved))
-                client.resolveConflict(conflict.conflictId, conflict.snapshot.metadata.snapshotId, change(resolved), contents)
+            val mine = read(conflict.snapshot)
+            val theirs = read(conflict.conflictingSnapshot)
+            // A side this build can't read is kept as it is; the next round then finds it
+            // unreadable and leaves it alone, as below.
+            val resolving = when (val r = CloudSave.resolve(
+                (mine as? Contents.Save)?.save, mine == Contents.Unreadable,
+                (theirs as? Contents.Save)?.save, theirs == Contents.Unreadable,
+            )) {
+                CloudSave.Resolution.KeepMine -> client.resolveConflict(conflict.conflictId, conflict.snapshot)
+                CloudSave.Resolution.KeepTheirs -> client.resolveConflict(conflict.conflictId, conflict.conflictingSnapshot)
+                is CloudSave.Resolution.Write -> {
+                    val contents = conflict.resolutionSnapshotContents
+                    contents.writeBytes(CloudSave.encode(r.save))
+                    client.resolveConflict(conflict.conflictId, conflict.snapshot.metadata.snapshotId, change(r.save), contents)
+                }
             }
             resolving
                 .addOnSuccessListener { safely(done) { opened(client, it, merge, done, round + 1) } }

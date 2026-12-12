@@ -177,11 +177,20 @@ class GameModel(
     /** True once the armed rotate session has actually spent its charge. */
     private var rotateCharged = false
     private var toastToken = 0
+    /**
+     * Bumped whenever the board is swapped for another one (a new game, a game adopted from
+     * Saved Games). A clear or blast scheduled before the swap checks it and does nothing,
+     * rather than emptying cells and adding points on a board it was never part of.
+     */
+    private var generation = 0
+
+    /** True while a clear or a blast is still settling: the board is about to change under you. */
+    val isSettling: Boolean get() = clearing.isNotEmpty() || blasting.isNotEmpty()
 
     init {
-        restore()
-        // A first launch starts on a fresh board, so its counters start with it too.
-        if (store.getString(SAVE_KEY) == null) run = RunStats(gameId = newGameId(), lastActionAt = now())
+        // A first launch, or a save this build can't read, starts on a fresh board, so its
+        // counters start with it too.
+        if (!restore()) run = RunStats(gameId = newGameId(), lastActionAt = now())
     }
 
     private fun changed() {
@@ -233,6 +242,7 @@ class GameModel(
         // An abandoned game still counts, as it does on the Play Games leaderboards.
         finishRun()
         onEvent?.invoke(GameEvent.NewGame)
+        generation++
         val t = now()
         run = RunStats(gameId = newGameId(), lastActionAt = t)
         board = emptyBoard()
@@ -307,6 +317,7 @@ class GameModel(
             return false
         }
         apply(save)
+        generation++
         activePower = null
         bombAim = null
         clearing = emptySet()
@@ -320,11 +331,15 @@ class GameModel(
         return true
     }
 
-    /** Reloads the last run. A save this build can't read simply starts a fresh game. */
-    private fun restore() {
-        val data = store.getString(SAVE_KEY) ?: return
-        val save = decode(data) ?: return
+    /**
+     * Reloads the last run, returning whether there was one. A save this build can't read
+     * simply starts a fresh game.
+     */
+    private fun restore(): Boolean {
+        val data = store.getString(SAVE_KEY) ?: return false
+        val save = decode(data) ?: return false
         apply(save)
+        return true
     }
 
     private fun decode(data: String): SavedGame? {
@@ -413,6 +428,9 @@ class GameModel(
     fun place(trayIndex: Int, row: Int, col: Int): Boolean {
         if (trayIndex !in tray.indices) return false
         val piece = tray[trayIndex] ?: return false
+        // The lines a clear is emptying are still full until it finishes, so a piece placed
+        // now would find them again and score them twice.
+        if (isSettling) return false
         if (!canPlace(piece.shape, row, col)) return false
 
         undoStack = Snapshot(board, tray, score, giftThreshold, pendingGift, combo)
@@ -474,7 +492,9 @@ class GameModel(
         effects.lineClear()
         changed()
 
+        val gen = generation
         scheduler.after(CLEAR_DELAY_MS) {
+            if (gen != generation) return@after
             updateBoard { grid -> for (p in cells) grid[p.r][p.c] = Cell() }
             clearing = emptySet()
             score += award
@@ -774,7 +794,9 @@ class GameModel(
 
     /** Handles a board tap while Hammer or Bomb is armed. */
     fun applyTargetedPower(row: Int, col: Int) {
-        if (isGameOver) return
+        // A blast landing while a clear settles would flash bricks the clear is already
+        // taking; nothing is spent, so the next tap works.
+        if (isGameOver || isSettling) return
         val power = activePower ?: return
 
         when (power) {
@@ -826,7 +848,9 @@ class GameModel(
         effects.hapticClear(1)
         changed()
 
+        val gen = generation
         scheduler.after(FLASH_DELAY_MS) {
+            if (gen != generation) return@after
             updateBoard { grid ->
                 for (p in cells) grid[p.r][p.c] = Cell(colorIndex = null, giftMovesLeft = grid[p.r][p.c].giftMovesLeft)
             }
