@@ -3,53 +3,16 @@ package ca.wilsonlam.bricks.game
 import ca.wilsonlam.bricks.update.PlayMove
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import org.junit.Test
 import java.io.IOException
-import java.security.MessageDigest
-import java.util.Base64
 
 /**
- * The worldwide board: canonical JSON and the request hash, the game's counters, the
- * client's handling of every server answer, the identity in Saved Games, and the switch
- * from the GitHub copy to Google Play's.
+ * The worldwide board: the game's counters, signing in with Play Games, the client's
+ * handling of every server answer, and the switch from the GitHub copy to Google Play's.
  */
 class WorldwideTest : Checks() {
-
-    // MARK: - Canonical JSON
-
-    @Test
-    fun canonicalJson() {
-        val body = buildJsonObject {
-            put("score", 1200); put("playerId", "Zq3"); put("appVersion", "1.8 (3)")
-            put("gameId", "6F1C"); put("endedAt", 1764676800L); put("lines", 40)
-            put("moves", 120); put("durationSeconds", 600); put("platform", "ios")
-        }
-        check(
-            CanonicalJson.encode(body) ==
-                """{"appVersion":"1.8 (3)","durationSeconds":600,"endedAt":1764676800,"gameId":"6F1C","lines":40,"moves":120,"platform":"ios","playerId":"Zq3","score":1200}""",
-            "keys sorted, no whitespace, integers plain (the README's example)",
-        )
-        val tricky = buildJsonObject { put("n", "a/b \"q\" \\ é 名\n\t\u0001"); put("b", true); put("z", JsonPrimitive(null as String?)) }
-        check(
-            CanonicalJson.encode(tricky) == "{\"b\":true,\"n\":\"a/b \\\"q\\\" \\\\ é 名\\n\\t\\u0001\",\"z\":null}",
-            "escaped as JSON.stringify: / and non-ASCII raw, controls as \\n \\t \\u0001 (got ${CanonicalJson.encode(tricky)})",
-        )
-        val nested = buildJsonObject { put("b", buildJsonObject { put("y", 1); put("x", 2) }); put("a", 0) }
-        check(CanonicalJson.encode(nested) == """{"a":0,"b":{"x":2,"y":1}}""", "nested objects sorted too")
-
-        val expected = Base64.getUrlEncoder().withoutPadding().encodeToString(
-            MessageDigest.getInstance("SHA-256").digest(CanonicalJson.encode(body).toByteArray()),
-        )
-        check(CanonicalJson.requestHash(body) == expected, "requestHash is base64url SHA-256 of the canonical bytes")
-        check(!CanonicalJson.requestHash(body).contains('=') && !CanonicalJson.requestHash(body).contains('+'), "with no padding, URL-safe")
-        val frac = buildJsonObject { put("x", 1.5) }
-        check(runCatching { CanonicalJson.encode(frac) }.isFailure, "fractions can't be signed")
-    }
 
     // MARK: - Counters
 
@@ -143,6 +106,8 @@ class WorldwideTest : Checks() {
             requests.add(Triple(method, path, body))
             return replies.removeFirstOrNull() ?: throw IOException("offline")
         }
+        val signIns get() = requests.filter { it.second == "/v1/players" }
+        val scores get() = requests.filter { it.second == "/v1/scores" }
     }
 
     private object Inline : WorldwideWorker {
@@ -153,44 +118,215 @@ class WorldwideTest : Checks() {
         override fun mainAfter(delayMillis: Long, action: () -> Unit) { waits.add(delayMillis); action() }
     }
 
+    /** Play Games' server auth codes: [code] each time (null: Play Games gave none). */
+    private class FakeAuth(var code: String? = "AUTH-CODE") : WorldwideAuth {
+        var asked = 0
+        override fun authCode(done: (String?) -> Unit) { asked++; done(code) }
+    }
+
     private val id = "Zq3k9V0b0x2WmS8pQf1aLg"
-    private var hashes = ArrayList<String>()
-    private fun client(server: FakeServer, token: String? = "TOKEN", now: Long = 1_764_676_800_000L) =
-        Worldwide(store, server, { hash -> hashes.add(hash); token }, Inline, "1.2 (6)", now = { now })
+    private val other = "Other0000000000000000A"
+    private var nowMs = 1_764_676_800_000L
+    private fun client(server: FakeServer, auth: WorldwideAuth? = FakeAuth()) =
+        Worldwide(store, server, auth, Inline, "1.2 (6)", now = { nowMs })
+
+    private fun welcome(playerId: String = id, nickname: String = "Brick Layer") =
+        HttpReply(200, """{"playerId":"$playerId","nickname":"$nickname"}""")
+
+    /** A client signed in to Play Games and to the board as [id]. */
+    private fun signedIn(server: FakeServer): Worldwide {
+        val w = client(server)
+        server.replies.add(welcome())
+        w.playGamesStatus(true)
+        return w
+    }
 
     private fun game(n: Int = 1, endedAt: Long = 1_764_676_700L) =
         FinishedGame("GAME-$n", score = 500, lines = 20, moves = 50, durationSeconds = 300, endedAt = endedAt)
 
     private fun body(s: String?) = Json.parseToJsonElement(s!!).jsonObject
+    private fun JsonObject.text(key: String) = this[key]?.jsonPrimitive?.content
+
+    private val accepted = HttpReply(201, """{"accepted":true,"verified":true}""")
 
     @Test
-    fun joinAndSubmit() {
+    fun signingIn() {
+        check(!Worldwide.isServerClientId("REPLACE_WITH_WEB_CLIENT_ID") && !Worldwide.isServerClientId(" "),
+            "the placeholder client ID means no sign-in")
+        check(Worldwide.isServerClientId("1017526365047-abc.apps.googleusercontent.com"), "a real one does")
+
+        val server = FakeServer()
+        val auth = FakeAuth()
+        val w = client(server, auth)
+        check(w.canSignIn && !w.signedIn && server.requests.isEmpty(), "nothing is sent before Play Games says who's signed in")
+
+        server.replies.add(welcome())
+        var changes = 0
+        w.onChange = { changes++ }
+        w.playGamesStatus(true)
+        val req = server.signIns.single()
+        check(req.first == "POST", "signing in is POST /v1/players")
+        val b = body(req.third)
+        val identity = b["identity"] as JsonObject
+        check(b.text("platform") == "android" && identity.text("kind") == "playgames" && identity.text("authCode") == "AUTH-CODE",
+            "with the platform and the Play Games server auth code ($b)")
+        check(b["playerId"] == null, "and no player ID when there's none from before")
+        check(w.signedIn && w.identity == WorldwideIdentity(id, "Brick Layer"), "the board's answer is kept")
+        check(changes > 0, "and the screen hears of it")
+        check(client(server).identity.playerId == id, "the player survives a relaunch")
+
+        // Coming back: no second sign-in in the same run.
+        w.playGamesStatus(true)
+        check(server.signIns.size == 1 && auth.asked == 1, "once per run (${server.signIns.size})")
+
+        // Signed out: nothing more; signed in again: a fresh sign-in, which follows a new name.
+        w.playGamesStatus(false)
+        check(!w.signedIn && w.playGamesSignedIn == false, "signed out of Play Games, off the board")
+        server.replies.add(welcome(nickname = "New Name"))
+        w.playGamesStatus(true)
+        check(server.signIns.size == 2 && body(server.signIns.last().third).text("playerId") == id, "signing in again offers the stored player")
+        check(w.identity.nickname == "New Name", "a changed Play Games name is picked up")
+
+        // A relaunch signs in again, to pick up a changed name.
+        val relaunched = client(server)
+        server.replies.add(welcome(nickname = "Newer"))
+        relaunched.playGamesStatus(true)
+        check(server.signIns.size == 3 && relaunched.identity.nickname == "Newer", "every launch signs in once")
+    }
+
+    @Test
+    fun signInTrouble() {
+        // No code from Play Games: nothing sent; tried again on the next resume.
+        var server = FakeServer()
+        val auth = FakeAuth(code = null)
+        var w = client(server, auth)
+        w.playGamesStatus(true)
+        check(server.requests.isEmpty() && !w.signedIn && !w.signInFailed, "no code, no request")
+        auth.code = "AUTH-CODE"
+        server.replies.add(welcome())
+        w.playGamesStatus(true)
+        check(w.signedIn, "the next resume tries again")
+
+        // Offline, then 503 identity_unavailable: next resume.
+        store.values.clear()
+        server = FakeServer()
+        w = client(server)
+        w.playGamesStatus(true)
+        check(!w.signedIn && !w.signInFailed && server.signIns.size == 1, "offline: not signed in, not failed")
+        server.replies.add(HttpReply(503, """{"error":"identity_unavailable"}"""))
+        w.playGamesStatus(true)
+        check(!w.signedIn && !w.signInFailed && server.signIns.size == 2, "503: tried on resume, not failed")
+        server.replies.add(welcome())
+        w.playGamesStatus(true)
+        check(w.signedIn, "and goes through when Google answers")
+
+        // 429: waits as asked.
+        store.values.clear()
+        server = FakeServer()
+        w = client(server)
+        server.replies.add(HttpReply(429, """{"error":"rate_limited","retryAfter":30}"""))
+        w.playGamesStatus(true)
+        w.playGamesStatus(true)
+        check(server.signIns.size == 1, "rate limited: no retry before the wait is over")
+        nowMs += 31_000
+        server.replies.add(welcome())
+        w.playGamesStatus(true)
+        check(server.signIns.size == 2 && w.signedIn, "then tries again")
+
+        // 401 invalid_identity: not again until the next launch, and the sheet says so.
+        for (refusal in listOf(HttpReply(401, """{"error":"invalid_identity"}"""), HttpReply(400, """{"error":"bad_request"}"""))) {
+            store.values.clear()
+            server = FakeServer()
+            w = client(server)
+            server.replies.add(refusal)
+            w.playGamesStatus(true)
+            w.playGamesStatus(true)
+            w.playGamesStatus(false)
+            w.playGamesStatus(true)
+            check(server.signIns.size == 1 && !w.signedIn && w.signInFailed, "${refusal.code}: no retry in this run (${server.signIns.size})")
+            server.replies.add(welcome())
+            val next = client(server)
+            next.playGamesStatus(true)
+            check(next.signedIn && !next.signInFailed, "${refusal.code}: the next launch tries again")
+        }
+
+        // Without Play Games or a client ID: read-only, nothing sent.
+        store.values.clear()
+        server = FakeServer()
+        w = client(server, auth = null)
+        w.playGamesStatus(true)
+        w.submit(game())
+        check(!w.canSignIn && !w.signedIn && server.requests.isEmpty() && w.pendingCount == 0, "no auth: the board is read-only")
+    }
+
+    @Test
+    fun aPlayerFromTheNicknameBoard() {
+        // 1.2.1 joined with a nickname, and left a game waiting (the player ID in its body).
+        store.putString(Worldwide.IDENTITY_KEY, """{"playerId":"$id","nickname":"Old Nick","changedAt":100}""")
+        store.putString(Worldwide.QUEUE_KEY, """[{"body":"{\"playerId\":\"$id\",\"platform\":\"android\",\"appVersion\":\"1.2.1 (7)\",\"score\":900,\"lines\":30,\"moves\":80,\"durationSeconds\":400,\"gameId\":\"OLD-1\",\"endedAt\":1764676000,\"proof\":{\"kind\":\"none\"}}","attempts":1}]""")
+        store.putString(Worldwide.OLD_NOTICE_KEY, "UNVERIFIED")
         val server = FakeServer()
         val w = client(server)
-        var result: NicknameResult? = null
-        w.join("  ab ") { result = it }
-        check(result == NicknameResult.LENGTH && server.requests.isEmpty(), "too short is caught before asking")
+        check(w.identity.playerId == id && !w.signedIn, "the old player is read, but isn't on the board until signed in")
+        check(!store.contains(Worldwide.OLD_NOTICE_KEY), "the old notice is cleared")
+        w.flush()
+        check(server.requests.isEmpty() && w.pendingCount == 1, "nothing goes before signing in")
 
-        server.replies.add(HttpReply(422, """{"error":"invalid_nickname","reason":"blocked"}"""))
-        w.join("Rude Word") { result = it }
-        check(result == NicknameResult.NOT_ALLOWED && !w.joined, "a blocked name is refused")
+        server.replies.add(welcome(nickname = "Gamer Name"))
+        server.replies.add(accepted)
+        w.playGamesStatus(true)
+        check(body(server.signIns.single().third).text("playerId") == id, "signing in offers the old player, to carry them over")
+        check(w.identity == WorldwideIdentity(id, "Gamer Name"), "carried over under the Play Games name")
+        val sent = body(server.scores.single().third)
+        check(sent.text("playerId") == id && sent.text("gameId") == "OLD-1" && sent["proof"] == null, "the waiting game goes, without a proof ($sent)")
+        check(w.pendingCount == 0, "and is done")
+    }
 
-        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Brick Layer"}"""))
-        w.join("Brick Layer") { result = it }
-        check(result == NicknameResult.OK && w.joined && w.identity.nickname == "Brick Layer", "joining keeps the id and name")
-        check(server.requests.last().first == "POST" && body(server.requests.last().third)["nickname"]?.jsonPrimitive?.content == "Brick Layer", "POST /v1/players with the nickname")
-        check(Worldwide(store, server, { null }, Inline, "x").identity.playerId == id, "the identity survives a relaunch")
+    @Test
+    fun anotherAccountDoesNotGetTheGames() {
+        val server = FakeServer()
+        val w = signedIn(server)
+        w.submit(game(1))                 // offline: waits, recorded as [id]
+        check(w.pendingCount == 1, "kept for later")
+        w.playGamesStatus(false)
+        w.submit(game(2))
+        check(w.pendingCount == 1, "signed out of Play Games: a game isn't kept for the board")
+        w.flush()
+        check(server.scores.size == 1, "and nothing is sent while signed out")
 
-        server.replies.add(HttpReply(201, """{"accepted":true,"verified":true}"""))
+        // Someone else signs in to Play Games on this device.
+        server.replies.add(welcome(playerId = other, nickname = "Someone Else"))
+        w.playGamesStatus(true)
+        check(w.identity.playerId == other && w.pendingCount == 0, "the first player's waiting game is dropped, not posted to the second")
+        check(server.scores.size == 1, "and never sent")
+    }
+
+    @Test
+    fun gamesBeforeTheBoardAnswers() {
+        // Signed in to Play Games, the board not reached yet: the game waits for whoever it is.
+        val server = FakeServer()
+        val w = client(server)
+        w.playGamesStatus(true)          // offline
+        w.submit(game(1))
+        check(w.pendingCount == 1 && server.scores.isEmpty(), "kept while the board can't be reached")
+        server.replies.add(welcome())
+        server.replies.add(accepted)
+        w.playGamesStatus(true)
+        check(w.pendingCount == 0 && body(server.scores.single().third).text("playerId") == id, "sent once signed in, as that player")
+    }
+
+    @Test
+    fun submitting() {
+        val server = FakeServer()
+        val w = signedIn(server)
+        server.replies.add(accepted)
         w.submit(game())
-        val sent = body(server.requests.last().third)
-        check(server.requests.last().second == "/v1/scores", "the game goes to /v1/scores")
-        check(sent["platform"]?.jsonPrimitive?.content == "android" && sent["appVersion"]?.jsonPrimitive?.content == "1.2 (6)", "as android, with the app version")
-        val proof = sent["proof"] as JsonObject
-        check(proof["kind"]?.jsonPrimitive?.content == "playintegrity" && proof["token"]?.jsonPrimitive?.content == "TOKEN", "with a Play Integrity proof")
-        val unsigned = JsonObject(sent - "proof")
-        check(hashes.last() == CanonicalJson.requestHash(unsigned), "bound to the body without its proof")
-        check(w.pendingCount == 0 && w.notice == null, "and it's done")
+        val sent = body(server.scores.single().third)
+        check(sent.keys == setOf("playerId", "platform", "appVersion", "score", "lines", "moves", "durationSeconds", "gameId", "endedAt"),
+            "the game and nothing else: no proof (${sent.keys})")
+        check(sent.text("playerId") == id && sent.text("platform") == "android" && sent.text("appVersion") == "1.2 (6)" && sent.text("score") == "500",
+            "as this player, on android, with the app version")
+        check(w.pendingCount == 0, "and it's done")
 
         // Duplicate: already on the board.
         server.replies.add(HttpReply(409, """{"error":"duplicate_game"}"""))
@@ -203,92 +339,77 @@ class WorldwideTest : Checks() {
         server.replies.add(HttpReply(429, """{"error":"too_soon"}""", 5))
         w.flush()
         check(w.pendingCount == 1, "too soon: kept for later")
-        check(Worldwide(store, server, { null }, Inline, "x").pendingCount == 1, "the waiting game survives a relaunch")
-        server.replies.add(HttpReply(201, """{"accepted":true,"verified":true}"""))
+        check(client(server).pendingCount == 1, "the waiting game survives a relaunch")
+        server.replies.add(accepted)
         w.flush()
         check(w.pendingCount == 0, "and goes when it can")
 
-        // No token, or the server can't verify: the player is told, and it's retried.
-        val noToken = client(server, token = null)
-        server.replies.add(HttpReply(403, """{"error":"attestation_required"}"""))
-        noToken.submit(game(4))
-        check((body(server.requests.last().third)["proof"] as JsonObject)["kind"]?.jsonPrimitive?.content == "none", "without a token the proof is none")
-        check(noToken.notice == WorldwideNotice.UNVERIFIED && noToken.pendingCount == 1, "403: the device couldn't be verified, kept to retry")
-        repeat(Worldwide.MAX_ATTEMPTS - 1) {
-            server.replies.add(HttpReply(403, """{"error":"attestation_required"}"""))
-            noToken.flush()
-        }
-        noToken.flush()
-        check(noToken.pendingCount == 0, "given up after ${Worldwide.MAX_ATTEMPTS} tries")
-        server.replies.add(HttpReply(201, """{"accepted":true,"verified":true}"""))
-        noToken.submit(game(5))
-        check(noToken.notice == null, "a verified game clears the note")
+        // Implausible: never going to be taken.
+        server.replies.add(HttpReply(422, """{"error":"implausible","reason":"too_fast"}"""))
+        w.submit(game(4))
+        check(w.pendingCount == 0, "422: dropped")
+
+        // Server trouble: retried, then given up on.
+        repeat(Worldwide.MAX_ATTEMPTS) { server.replies.add(HttpReply(500, "")) }
+        w.submit(game(5))
+        repeat(Worldwide.MAX_ATTEMPTS - 1) { w.flush() }
+        check(w.pendingCount == 1, "500s: kept to retry")
+        w.flush()
+        check(w.pendingCount == 0, "given up after ${Worldwide.MAX_ATTEMPTS} tries")
 
         // A game too old for the board is dropped without asking.
-        val later = client(server, now = 1_764_676_800_000L + 8L * 24 * 3600 * 1000)
+        nowMs += 8L * 24 * 3600 * 1000
         val before = server.requests.size
-        later.submit(game(6))
-        check(later.pendingCount == 0 && server.requests.size == before, "games over 7 days old are dropped")
+        w.submit(game(6))
+        check(w.pendingCount == 0 && server.requests.size == before, "games over 7 days old are dropped")
 
         // Unplayable games aren't sent at all.
-        w.submit(game(7).copy(score = 0))
-        check(server.requests.size == before, "a zero score isn't sent")
+        w.submit(game(7, endedAt = nowMs / 1000).copy(score = 0))
+        check(server.requests.size == before && w.pendingCount == 0, "a zero score isn't sent")
     }
 
     @Test
-    fun renameLeaveAndGone() {
-        val server = FakeServer()
-        val w = client(server)
-        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Old"}"""))
-        w.join("Old") {}
-        var changed = 0
-        w.onIdentityChanged = { changed++ }
+    fun signinRequiredAndUnknownPlayer() {
+        // 403 signin_required: sign in again, offering the player, and try once more.
+        var server = FakeServer()
+        var w = signedIn(server)
+        server.replies.add(HttpReply(403, """{"error":"signin_required"}"""))
+        server.replies.add(welcome())
+        server.replies.add(accepted)
+        w.submit(game(1))
+        check(server.signIns.size == 2 && body(server.signIns.last().third).text("playerId") == id, "403: signs in again with the stored player")
+        check(server.scores.size == 2 && w.pendingCount == 0 && w.signedIn, "and the game goes on the second try")
 
-        server.replies.add(HttpReply(200, """{"playerId":"$id","nickname":"New Name","verified":true}"""))
-        var result: NicknameResult? = null
-        w.rename("New Name") { result = it }
-        val req = server.requests.last()
-        check(req.first == "PATCH" && req.second == "/v1/players/$id", "rename is PATCH /v1/players/:id")
-        val b = body(req.third)
-        check(b["action"]?.jsonPrimitive?.content == "rename" && b["ts"]?.jsonPrimitive?.content == "1764676800", "signed rename with a timestamp")
-        check(result == NicknameResult.OK && w.identity.nickname == "New Name" && changed == 1, "renamed, and Saved Games hears of it")
+        // A later 403, after games went up again, is a new problem: it signs in again too.
+        // Refused straight after that sign-in, it waits for the next launch, and says so.
+        server.replies.add(HttpReply(403, """{"error":"signin_required"}"""))
+        server.replies.add(welcome())
+        server.replies.add(HttpReply(403, """{"error":"signin_required"}"""))
+        w.submit(game(2))
+        check(server.signIns.size == 3, "a 403 after a game went up signs in again (${server.signIns.size})")
+        check(w.pendingCount == 1 && w.signInFailed && !w.signedIn, "a 403 straight after signing in again stops for this run")
+        w.playGamesStatus(true)
+        w.flush()
+        check(server.requests.size == 7, "with nothing more sent (${server.requests.size})")
 
-        server.replies.add(HttpReply(403, """{"error":"attestation_required"}"""))
-        w.rename("Other") { result = it }
-        check(result == NicknameResult.UNVERIFIED && w.identity.nickname == "New Name", "an unverified rename is refused")
-
-        w.submit(game(9))   // offline: waits
-        server.replies.add(HttpReply(200, """{"deleted":true}"""))
-        var left: Boolean? = null
-        w.leave { left = it }
-        check(server.requests.last().first == "DELETE", "leaving is DELETE /v1/players/:id")
-        check(left == true && !w.joined && w.pendingCount == 0, "leaving forgets the id and drops waiting games")
-        check(w.identity.changedAt > 0 && w.export() != null, "and remembers when, so Saved Games carries the leaving")
-
-        // Removed on the server (left on another device, or by Wilson): forget it.
-        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Back"}"""))
-        w.join("Back") {}
+        // 404 unknown_player: the player is forgotten and the board signed in to afresh.
+        store.values.clear()
+        server = FakeServer()
+        w = signedIn(server)
         server.replies.add(HttpReply(404, """{"error":"unknown_player"}"""))
-        w.submit(game(10))
-        check(!w.joined, "unknown_player: the id is forgotten")
-        check(w.notice == WorldwideNotice.GONE, "and the join screen says why it's back")
-
-        // A rename that finds the player gone says so, rather than "check your connection".
-        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Again"}"""))
-        w.join("Again") {}
-        check(w.joined && w.notice == null, "joining again clears the note")
-        server.replies.add(HttpReply(404, """{"error":"unknown_player"}"""))
-        w.rename("Renamed") { result = it }
-        check(result == NicknameResult.GONE, "a rename answered 404 is GONE, not OFFLINE ($result)")
-        check(!w.joined && w.notice == WorldwideNotice.GONE, "and the player is forgotten, with the note")
+        server.replies.add(welcome(playerId = other, nickname = "Fresh"))
+        server.replies.add(accepted)
+        w.submit(game(3))
+        check(body(server.signIns.last().third)["playerId"] == null, "404: signs in again without the lost player")
+        check(w.identity.playerId == other && w.signedIn, "and takes the new one")
+        check(w.pendingCount == 0 && server.scores.size == 2, "the game goes up as the new player")
+        check(body(server.scores.last().third).text("playerId") == other, "under the new player's ID")
     }
 
     @Test
     fun aQueueWaitsOutTooSoon() {
         val server = FakeServer()
-        val w = client(server)
-        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Saver"}"""))
-        w.join("Saver") {}
+        val w = signedIn(server)
         // Three games played offline.
         for (n in 1..3) w.submit(game(20 + n))
         check(w.pendingCount == 3, "three games wait")
@@ -296,22 +417,22 @@ class WorldwideTest : Checks() {
         // Back online: the first goes, the second is too soon, then waits and goes, and so on.
         Inline.waits.clear()
         server.replies.addAll(listOf(
-            HttpReply(201, """{"accepted":true,"verified":true}"""),
+            accepted,
             HttpReply(429, """{"error":"too_soon","retryAfter":5}""", 5),
-            HttpReply(201, """{"accepted":true,"verified":true}"""),
-            HttpReply(429, """{"error":"too_soon","retryAfter":60}""", 60),
-            HttpReply(201, """{"accepted":true,"verified":true}"""),
+            accepted,
+            HttpReply(429, """{"error":"too_soon","retryAfter":60}"""),
+            accepted,
         ))
         w.flush()
         check(w.pendingCount == 0, "every waiting game goes in one go (${w.pendingCount} left)")
         check(Inline.waits == listOf(5_000L, Worldwide.MAX_WAIT_SECONDS * 1000),
-            "waiting as asked, but never more than ${Worldwide.MAX_WAIT_SECONDS} s (${Inline.waits})")
+            "waiting as asked (header or body), but never more than ${Worldwide.MAX_WAIT_SECONDS} s (${Inline.waits})")
 
         // Too soon again and again (another device posting too): the rest waits for next time.
         w.submit(game(30))   // offline: waits
         Inline.waits.clear()
         repeat(Worldwide.MAX_TOO_SOON + 1) { server.replies.add(HttpReply(429, """{"error":"too_soon"}""", 5)) }
-        server.replies.add(HttpReply(201, """{"accepted":true,"verified":true}"""))
+        server.replies.add(accepted)
         w.flush()
         check(w.pendingCount == 1 && Inline.waits.size == Worldwide.MAX_TOO_SOON,
             "gives up after ${Worldwide.MAX_TOO_SOON} waits (${Inline.waits.size}), keeping the game")
@@ -322,11 +443,9 @@ class WorldwideTest : Checks() {
     @Test
     fun boards() {
         val server = FakeServer()
-        val w = client(server)
-        server.replies.add(HttpReply(201, """{"playerId":"$id","nickname":"Mel"}"""))
-        w.join("Mel") {}
-        server.replies.add(HttpReply(200, """{"board":"weekly","entries":[{"rank":1,"nickname":"Bob","score":4000,"platform":"android","verified":true},{"rank":2,"nickname":"Mel","score":3000,"platform":"android","verified":true}]}"""))
-        server.replies.add(HttpReply(200, """{"board":"weekly","me":{"rank":2,"nickname":"Mel","score":3000,"platform":"android","verified":true,"you":true},"entries":[]}"""))
+        val w = signedIn(server)
+        server.replies.add(HttpReply(200, """{"board":"weekly","entries":[{"rank":1,"nickname":"Bob","score":4000,"platform":"android","verified":true},{"rank":2,"nickname":"Brick Layer","score":3000,"platform":"android","verified":true}]}"""))
+        server.replies.add(HttpReply(200, """{"board":"weekly","me":{"rank":2,"nickname":"Brick Layer","score":3000,"platform":"android","verified":true,"you":true},"entries":[]}"""))
         var r: BoardResult? = null
         w.board(WorldwideBoardKind.WEEKLY) { r = it }
         val loaded = r as? BoardResult.Loaded
@@ -335,30 +454,23 @@ class WorldwideTest : Checks() {
         check(server.requests.takeLast(2).map { it.second } == listOf("/v1/boards/weekly?limit=100", "/v1/boards/weekly/around/$id?count=0"), "from boards and around")
         w.board(WorldwideBoardKind.ALL_TIME) { r = it }
         check(r == BoardResult.Offline, "offline says so")
+
+        // Signed out: the board can still be read, without asking where the player stands.
+        w.playGamesStatus(false)
+        server.replies.add(HttpReply(200, """{"board":"alltime","entries":[]}"""))
+        w.board(WorldwideBoardKind.ALL_TIME) { r = it }
+        check(r == BoardResult.Loaded(emptyList(), null) && server.requests.last().second == "/v1/boards/alltime?limit=100", "signed out: just the top")
     }
 
     // MARK: - Saved Games
 
     @Test
-    fun identityInSavedGames() {
-        val joined = WorldwideIdentity(id, "Me", changedAt = 100)
-        val leftLater = WorldwideIdentity(null, null, changedAt = 200)
-        check(WorldwideIdentity.newer(joined, leftLater) == leftLater, "leaving later wins over an older join")
-        check(WorldwideIdentity.newer(leftLater, joined) == leftLater, "whichever side it's on")
-        check(WorldwideIdentity.newer(null, joined) == joined, "a fresh install takes the saved one")
-        val merged = CloudSave.merge(CloudSave(worldwide = null), CloudSave(worldwide = joined))
-        check(merged.worldwide == joined, "the save carries the identity")
-        val round = CloudSave.decode(CloudSave.encode(merged))
-        check(round?.worldwide == joined, "and it survives the round trip")
-        check(CloudSave.decode("""{"version":1,"best":5}""".toByteArray())?.worldwide == null, "older saves read fine without one")
-
-        val server = FakeServer()
-        val w = client(server)
-        check(w.export() == null, "nothing to carry before joining")
-        w.adopt(joined)
-        check(w.joined && w.identity.nickname == "Me", "a reinstall gets its place back from Saved Games")
-        w.adopt(WorldwideIdentity("OLDER", "Old", changedAt = 50))
-        check(w.identity.playerId == id, "an older copy doesn't replace it")
+    fun savedGamesNoLongerCarryThePlayer() {
+        // 1.2.1 put the nickname player in the save; it still reads, and isn't written back.
+        val old = """{"version":1,"best":5,"worldwide":{"playerId":"$id","nickname":"Me","changedAt":100}}"""
+        val save = CloudSave.decode(old.toByteArray())
+        check(save?.best == 5, "a save with the old player still reads")
+        check(!String(CloudSave.encode(save!!)).contains("worldwide"), "and the player isn't written back")
     }
 
     // MARK: - Switching to Google Play

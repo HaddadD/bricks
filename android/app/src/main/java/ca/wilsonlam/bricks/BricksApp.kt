@@ -11,6 +11,7 @@ import ca.wilsonlam.bricks.game.GameModel
 import ca.wilsonlam.bricks.game.PlayerProgress
 import ca.wilsonlam.bricks.game.Scheduler
 import ca.wilsonlam.bricks.game.Worldwide
+import ca.wilsonlam.bricks.game.WorldwideAuth
 import ca.wilsonlam.bricks.ui.GameSnapshot
 
 /**
@@ -43,7 +44,7 @@ class BricksApp : Application() {
     lateinit var updates: ChannelUpdates
         private set
 
-    /** The worldwide board (game/Worldwide.kt): opt-in, shared with every platform. */
+    /** The worldwide board (game/Worldwide.kt): shared with every platform, for players signed in to Play Games. */
     lateinit var worldwide: Worldwide
         private set
     /** Moves on with every change to [worldwide], so its screen redraws. */
@@ -75,32 +76,34 @@ class BricksApp : Application() {
         snapshot.value = GameSnapshot.of(model)
         updates = channelUpdates(this)
 
-        // The worldwide board. Each finished game goes to it if the player has joined; a
-        // staged debug board never does.
-        val integrity = PlayIntegrity(this)
-        integrity.warm()
+        // Play Games. With games-ids.xml's placeholders it stays off: the SDK is never
+        // started and nothing is sent, but the stats are still kept for later.
+        playGames = PlayGames(this)
+        playGames.initialize()
+
+        // The worldwide board. A player signed in to Play Games is on it, and each game they
+        // finish goes to it; a staged debug board never does. Without Play Games, or before
+        // play_games_server.xml has the server's client ID, the board can only be read.
+        val serverClientId = getString(R.string.play_games_server_client_id)
+        val auth = if (playGames.enabled && Worldwide.isServerClientId(serverClientId)) {
+            WorldwideAuth { done -> playGames.serverAuthCode(serverClientId, done) }
+        } else null
         worldwide = Worldwide(
             store = store,
             http = HttpWorldwide("BRICKS-Android/${BuildConfig.VERSION_NAME}"),
-            integrity = integrity,
+            auth = auth,
             worker = AndroidWorker(),
             appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         )
         worldwide.onChange = { worldwideVersion.value += 1 }
         model.onFinished = { if (!staged) worldwide.submit(it) }
 
-        // Play Games. With games-ids.xml's placeholders it stays off: the SDK is never
-        // started and nothing is sent, but the stats are still kept for later.
-        playGames = PlayGames(this)
-        playGames.initialize()
         progress = PlayerProgress(store, scheduler, games = playGames, sentStore = sent)
         progress.onChange = { earned.value = progress.earnedThisGame }
         progress.attach(model)
         earned.value = progress.earnedThisGame
-        cloudSync = CloudSync(model, progress, settings, scheduler, marks = sent, identity = worldwide)
+        cloudSync = CloudSync(model, progress, settings, scheduler, marks = sent)
         cloudSync.attach()
-        // Joining, renaming or leaving goes into Saved Games, so it follows the player.
-        worldwide.onIdentityChanged = { cloudSync.saveSoon() }
         playGames.onStatus = { signedIn, changed ->
             cloudSync.cloud = if (signedIn && !staged) playGames else null
             // Just signed in: everything earned so far goes up (GameCenter.authenticated).
@@ -108,6 +111,9 @@ class BricksApp : Application() {
             // Launch, coming back, or signing in: pick up a game saved elsewhere, or after
             // a reinstall, and offer this one.
             if (signedIn) cloudSync.syncNow()
+            // Signed in: onto the worldwide board, and anything waiting goes. Signed out:
+            // nothing more is sent.
+            worldwide.playGamesStatus(signedIn)
         }
     }
 }

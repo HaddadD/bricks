@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">حول العالم</string>
     <string name="worldwide_subtitle">لوحة أفضل النتائج لكل اللاعبين</string>
-    <string name="worldwide_join_body">ضع أفضل ألعابك على لوحة واحدة مع لاعبين على iPhone وiPad وMac وAndroid. اختر اسمًا مستعارًا — هو كل ما يراه الآخرون.</string>
-    <string name="worldwide_nickname">الاسم المستعار</string>
-    <string name="worldwide_nickname_hint">من 3 إلى 16 حرفًا أو رقمًا</string>
-    <string name="worldwide_join">انضم</string>
-    <string name="worldwide_privacy">يظهر فقط اسمك المستعار ونتائجك ونوع جهازك. لا حاجة إلى حساب أو بريد إلكتروني. اخرج متى شئت ويُحذف كل شيء.</string>
     <string name="worldwide_all_time">كل الأوقات</string>
     <string name="worldwide_this_week">هذا الأسبوع</string>
     <string name="worldwide_week_resets">يبدأ أسبوع جديد كل يوم اثنين.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">تعذّر الوصول إلى اللوحة. تحقّق من اتصالك.</string>
     <string name="worldwide_try_again">حاول مجددًا</string>
     <string name="worldwide_playing_as">تلعب باسم %1$s</string>
-    <string name="worldwide_change_nickname">تغيير الاسم المستعار</string>
-    <string name="worldwide_save">حفظ</string>
-    <string name="worldwide_leave">مغادرة اللوحة</string>
-    <string name="worldwide_leave_title">مغادرة اللوحة العالمية؟</string>
-    <string name="worldwide_leave_body">سيُحذف اسمك المستعار وكل نتيجة أرسلتها. تبقى ألعابك على هذا الجهاز.</string>
-    <string name="worldwide_leave_confirm">مغادرة</string>
-    <string name="worldwide_not_allowed">هذا الاسم المستعار غير مسموح. جرّب اسمًا آخر.</string>
-    <string name="worldwide_bad_characters">استخدم الحروف والأرقام والمسافات و_ و- و. فقط.</string>
-    <string name="worldwide_too_many">محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.</string>
-    <string name="worldwide_unverified">تعذّر التحقق من هذا الجهاز، لذا لا يمكن وضع نتائجه على اللوحة الآن.</string>
-    <string name="worldwide_gone">لم تعد على اللوحة. اختر اسمًا مستعارًا لتنضم من جديد.</string>
+    <string name="worldwide_signed_in_note">يظهر اسمك في ألعاب Play وأفضل نتائجك على هذه اللوحة.</string>
+    <string name="worldwide_sign_in_note">سجّل الدخول إلى ألعاب Play لتضع نتائجك على هذه اللوحة.</string>
+    <string name="worldwide_sign_in_failed">تعذّر تسجيل دخولك إلى هذه اللوحة. ستتم المحاولة مجددًا عند فتح BRICKS! في المرة القادمة.</string>
     <string name="worldwide_you">أنت</string>
 </resources>

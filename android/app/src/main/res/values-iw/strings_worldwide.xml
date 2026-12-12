@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">עולמי</string>
     <string name="worldwide_subtitle">טבלת שיאים אחת לכל השחקנים</string>
-    <string name="worldwide_join_body">שימו את המשחקים הכי טובים שלכם בטבלה אחת עם שחקנים ב־iPhone, ‏iPad, ‏Mac ו־Android. בחרו כינוי — רק אותו אחרים רואים.</string>
-    <string name="worldwide_nickname">כינוי</string>
-    <string name="worldwide_nickname_hint">3 עד 16 אותיות או ספרות</string>
-    <string name="worldwide_join">הצטרפות</string>
-    <string name="worldwide_privacy">מוצגים רק הכינוי, הניקוד וסוג המכשיר. בלי חשבון ובלי אימייל. אפשר לעזוב בכל רגע וכל המידע נמחק.</string>
     <string name="worldwide_all_time">כל הזמנים</string>
     <string name="worldwide_this_week">השבוע</string>
     <string name="worldwide_week_resets">שבוע חדש מתחיל בכל יום שני.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">אין גישה לטבלה. בדקו את החיבור.</string>
     <string name="worldwide_try_again">נסו שוב</string>
     <string name="worldwide_playing_as">משחקים בתור %1$s</string>
-    <string name="worldwide_change_nickname">שינוי כינוי</string>
-    <string name="worldwide_save">שמירה</string>
-    <string name="worldwide_leave">עזיבת הטבלה</string>
-    <string name="worldwide_leave_title">לעזוב את הטבלה העולמית?</string>
-    <string name="worldwide_leave_body">הכינוי וכל הניקוד ששלחתם יימחקו. המשחקים במכשיר הזה נשארים.</string>
-    <string name="worldwide_leave_confirm">עזיבה</string>
-    <string name="worldwide_not_allowed">הכינוי הזה אסור. נסו כינוי אחר.</string>
-    <string name="worldwide_bad_characters">רק אותיות, ספרות, רווחים, _ ‏- או .</string>
-    <string name="worldwide_too_many">יותר מדי ניסיונות. חכו קצת ונסו שוב.</string>
-    <string name="worldwide_unverified">לא ניתן היה לבדוק את המכשיר הזה, ולכן הניקוד שלו לא יכול להיכנס לטבלה כרגע.</string>
-    <string name="worldwide_gone">אתם כבר לא בטבלה. בחרו כינוי כדי להצטרף שוב.</string>
+    <string name="worldwide_signed_in_note">השם שלכם במשחקי Play והשיאים שלכם מופיעים בטבלה הזו.</string>
+    <string name="worldwide_sign_in_note">היכנסו למשחקי Play כדי שהניקוד שלכם ייכנס לטבלה הזו.</string>
+    <string name="worldwide_sign_in_failed">לא ניתן היה להיכנס לטבלה הזו. ננסה שוב בפעם הבאה שתפתחו את BRICKS!</string>
     <string name="worldwide_you">אתם</string>
 </resources>

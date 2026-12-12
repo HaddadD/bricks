@@ -1,5 +1,5 @@
 1. SCREEN RECORDING
-Not needed for the Apple TV version unless requested; the iPhone version's App Review Information has one. The app has no account registration, login, account deletion, user-generated content or paid content.
+Not needed for the Apple TV version unless requested; the iPhone version's App Review Information has one. The app has no account registration or login of its own, no user-generated content and no paid content (Worldwide uses the Game Center identity; see 4).
 
 2. PURPOSE AND AUDIENCE
 BRICKS! is a single-player block puzzle for all ages: drop pastel pieces on a 10x10 board and clear full rows and columns. It's for anyone who wants a calm, quick game for a few spare minutes.
@@ -10,14 +10,15 @@ The value: a relaxing, skill-based puzzle you can pick up anywhere. Games carry 
 - Open the app; a game starts straight away.
 - With the Siri Remote: swipe to a tray piece and press to pick it up, move it on the board with the arrows or swipes, press to place, Menu/Back to cancel. Full rows and columns clear and score.
 - Power-ups: focus one and press; Hammer and Bomb are then aimed the same way as a piece.
-- Gear icon: Dark mode and Reset game. Trophy icon (when signed in to Game Center): achievements and leaderboards.
+- Gear icon: Dark mode, Christmas theme (on by default) and Reset game. Trophy icon (when signed in to Game Center): achievements and leaderboards.
 
 4. EXTERNAL SERVICES
-All are Apple's; there are no third-party services, SDKs, analytics, ads or AI.
+Apple's, plus our own Worldwide leaderboard server; there are no third-party SDKs, analytics, ads or AI.
 - Game Center (optional): achievements, leaderboards, challenges and the Games app.
 - iCloud key-value storage: the game in progress and best score, so you can continue on another device signed in to the same iCloud account. Works offline without it.
 - The public App Store lookup (itunes.apple.com/lookup): checks for a newer App Store version. Nothing about the player is sent.
-No account, sign-in, server, user-generated content or in-app purchase.
+- Worldwide leaderboard (our own server, bricks-leaderboard.wilsonlam-ca.workers.dev): one high-score board for all players. Players signed in to Game Center are on it under their Game Center alias, verified with Game Center's identity signature; it receives the alias, team player ID and each game's score and stats. Signed out, nothing is sent. Names and scores are deleted on request by email.
+No account of our own, sign-up, user-generated content or in-app purchase.
 
 5. REGIONS
 The app and its content are the same in every region.

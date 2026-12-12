@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Mondial</string>
     <string name="worldwide_subtitle">Un clasament pentru toți jucătorii</string>
-    <string name="worldwide_join_body">Pune-ți cele mai bune jocuri într-un singur clasament cu jucători pe iPhone, iPad, Mac și Android. Alege un pseudonim — doar pe el îl văd ceilalți.</string>
-    <string name="worldwide_nickname">Pseudonim</string>
-    <string name="worldwide_nickname_hint">Între 3 și 16 litere sau cifre</string>
-    <string name="worldwide_join">Alătură-te</string>
-    <string name="worldwide_privacy">Se afișează doar pseudonimul, scorurile și tipul dispozitivului. Fără cont sau e-mail. Ieși oricând și totul se șterge.</string>
     <string name="worldwide_all_time">Din toate timpurile</string>
     <string name="worldwide_this_week">Săptămâna aceasta</string>
     <string name="worldwide_week_resets">În fiecare luni începe o săptămână nouă.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Clasamentul nu poate fi accesat. Verifică-ți conexiunea.</string>
     <string name="worldwide_try_again">Încearcă din nou</string>
     <string name="worldwide_playing_as">Joci ca %1$s</string>
-    <string name="worldwide_change_nickname">Schimbă pseudonimul</string>
-    <string name="worldwide_save">Salvează</string>
-    <string name="worldwide_leave">Ieși din clasament</string>
-    <string name="worldwide_leave_title">Ieși din clasamentul mondial?</string>
-    <string name="worldwide_leave_body">Pseudonimul și toate scorurile trimise vor fi șterse. Jocurile tale de pe acest dispozitiv rămân.</string>
-    <string name="worldwide_leave_confirm">Ieși</string>
-    <string name="worldwide_not_allowed">Pseudonimul nu este permis. Încearcă altul.</string>
-    <string name="worldwide_bad_characters">Folosește doar litere, cifre, spații, _ - sau .</string>
-    <string name="worldwide_too_many">Prea multe încercări. Așteaptă puțin și încearcă din nou.</string>
-    <string name="worldwide_unverified">Dispozitivul nu a putut fi verificat, așa că scorurile lui nu pot intra acum în clasament.</string>
-    <string name="worldwide_gone">Nu mai ești în clasament. Alege un pseudonim ca să revii.</string>
+    <string name="worldwide_signed_in_note">Numele tău din Jocuri Play și cele mai bune scoruri apar în acest clasament.</string>
+    <string name="worldwide_sign_in_note">Conectează-te la Jocuri Play ca scorurile tale să intre în acest clasament.</string>
+    <string name="worldwide_sign_in_failed">Conectarea la acest clasament nu a reușit. Se va încerca din nou data viitoare când deschizi BRICKS!</string>
     <string name="worldwide_you">Tu</string>
 </resources>

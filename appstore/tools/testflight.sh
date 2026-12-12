@@ -99,13 +99,35 @@ ASC_KEY_PATH=${BRICKS_ASC_KEY_PATH:-$HOME/.keys/AuthKey_$ASC_KEY_ID.p8}
 [ -f "$ASC_KEY_PATH" ] || die "the API key's .p8 isn't at ~/.keys/AuthKey_<key id>.p8 (or set BRICKS_ASC_KEY_PATH)"
 KEY=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 
+# Each profile the export pins must be installed, and must include a distribution
+# certificate whose private key is on this Mac. Two people release BRICKS!, each with
+# their own certificate, so every profile carries both; a profile remade with only the
+# other person's certificate is caught here instead of halfway through an upload.
+# (The Mac also needs a Mac Installer Distribution identity for the .pkg.)
 for p in $PLATFORMS; do
-  [ $p = ios ] && continue  # iOS signs automatically at archive time
-  u=$(profile_uuid $p) found=0
-  for f in ~/Library/MobileDevice/Provisioning\ Profiles/"$u".* ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/"$u".*; do
-    [ -e "$f" ] && found=1
-  done
-  [ $found = 1 ] || die "$p profile $u isn't installed (asc profiles local install --path ~/.keys/signing/...)"
+  python3 - "appstore/export/$p.plist" "$p" <<'PY' || exit 1
+import glob, hashlib, os, plistlib, re, subprocess, sys
+plist, platform = sys.argv[1], sys.argv[2]
+home = os.path.expanduser("~")
+dirs = [f"{home}/Library/MobileDevice/Provisioning Profiles",
+        f"{home}/Library/Developer/Xcode/UserData/Provisioning Profiles"]
+ids = subprocess.run(["security", "find-identity", "-v"], capture_output=True, text=True).stdout
+mine = set(re.findall(r"\b([0-9A-F]{40})\b", ids))
+for bundle, uuid in plistlib.load(open(plist, "rb"))["provisioningProfiles"].items():
+    files = [f for d in dirs for f in glob.glob(f"{d}/{uuid}.*")]
+    if not files:
+        sys.exit(f"error: {platform} profile {uuid} ({bundle}) isn't installed "
+                 "(asc profiles download --id ... then open it, or see docs/PUBLISHING.md#signing)")
+    der = subprocess.run(["security", "cms", "-D", "-i", files[0]], capture_output=True).stdout
+    prof = plistlib.loads(der)
+    certs = {hashlib.sha1(c).hexdigest().upper() for c in prof.get("DeveloperCertificates", [])}
+    if not certs & mine:
+        sys.exit(f"error: {platform} profile '{prof.get('Name')}' ({uuid}) has no distribution certificate "
+                 "whose private key is on this Mac. Remake it with both releasers' certificates "
+                 "(docs/RELEASE-PLAYBOOK.md#two-people-releasing).")
+if platform == "mac" and "Mac Installer Distribution" not in ids and "3rd Party Mac Developer Installer" not in ids:
+    sys.exit("error: no Mac Installer Distribution identity on this Mac, so the Mac .pkg can't be signed")
+PY
 done
 
 # Every target shares one marketing version and one build number.

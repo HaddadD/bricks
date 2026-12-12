@@ -1,7 +1,7 @@
 #!/bin/bash
-# Smoke-tests a deployed leaderboard: reads the boards, asks for a challenge, then
-# registers a clearly-labelled test player, submits one unverified Mac game, checks it
-# shows up, and deletes the player again (DELETE /v1/players/:id), leaving no trace.
+# Smoke-tests a deployed leaderboard without leaving anything behind: reads the boards,
+# and checks that sign-ins and scores without a real Game Center / Play Games account are
+# turned away. (Posting a real score needs a signed-in device: use a TestFlight build.)
 #
 #   tools/smoke.sh https://bricks-leaderboard.<subdomain>.workers.dev
 
@@ -10,41 +10,19 @@ BASE="${1:?usage: tools/smoke.sh <base URL>}"
 BASE="${BASE%/}"
 
 say() { printf '\n== %s\n' "$*"; }
-field() { python3 -c 'import sys, json; d = json.load(sys.stdin); print(eval("d" + sys.argv[1]))' "$1"; }
-req() { curl -sS -w '\n' "$@"; }
+req() { curl -sS -w ' [HTTP %{http_code}]\n' "$@"; }
+post() { req -X POST -H 'Content-Type: application/json' --data "$2" "$BASE$1"; }
 
 say "GET /v1/boards/alltime"
 req "$BASE/v1/boards/alltime"
-say "GET /v1/boards/weekly?verified=only"
-req "$BASE/v1/boards/weekly?verified=only"
+say "GET /v1/boards/weekly?limit=5"
+req "$BASE/v1/boards/weekly?limit=5&smoke=$(date +%s)"
 
-say "POST /v1/attest/challenge"
-req -X POST "$BASE/v1/attest/challenge"
-
-say "Register a test player"
-reg=$(req -X POST -H 'Content-Type: application/json' --data '{"nickname":"TEST smoke check"}' "$BASE/v1/players")
-echo "$reg" | python3 -c 'import sys, json; d = json.load(sys.stdin); print({"nickname": d["nickname"], "playerId": "(redacted)"})'
-id=$(echo "$reg" | field '["playerId"]')
-
-now=$(date +%s)
-game=$(python3 - "$id" "$now" <<'EOF'
-import json, sys, uuid
-pid, now = sys.argv[1], int(sys.argv[2])
-print(json.dumps({"playerId": pid, "platform": "macos", "appVersion": "smoke-test", "score": 123,
-                  "lines": 3, "moves": 40, "durationSeconds": 120,
-                  "gameId": "smoke-" + str(uuid.uuid4()), "endedAt": now - 5}))
-EOF
-)
-say "POST /v1/scores (unverified macOS)"
-req -X POST -H 'Content-Type: application/json' --data "$game" "$BASE/v1/scores"
-
-say "GET /v1/boards/weekly?limit=5 (fresh URL, so not cached)"
-req "$BASE/v1/boards/weekly?limit=5&smoke=$now"
-
-say "DELETE /v1/players/:id"
-req -X DELETE -H 'Content-Type: application/json' \
-  --data "{\"action\":\"delete\",\"playerId\":\"$id\",\"platform\":\"macos\",\"ts\":$(date +%s)}" \
-  "$BASE/v1/players/$id"
-
-say "GET /v1/boards/alltime (fresh URL) — should be empty again"
-req "$BASE/v1/boards/alltime?smoke=$now-after"
+say "Sign-in without an account (expect 400)"
+post /v1/players '{"platform":"ios","nickname":"TEST smoke"}'
+say "Game Center sign-in with a forged signature (expect 401)"
+post /v1/players "{\"platform\":\"ios\",\"nickname\":\"TEST\",\"identity\":{\"kind\":\"gamecenter\",\"teamPlayerId\":\"T:_smoke\",\"bundleId\":\"ca.wilsonlam.bricks\",\"publicKeyUrl\":\"https://static.gc.apple.com/public-key/gc-prod-12.cer\",\"signature\":\"AAAA\",\"salt\":\"AAAA\",\"timestamp\":$(date +%s)000}}"
+say "Play Games sign-in with a made-up code (expect 401, or 503 before the Google client is set)"
+post /v1/players '{"platform":"android","identity":{"kind":"playgames","authCode":"4/0smoke-not-a-code"}}'
+say "Score for an unknown player (expect 404)"
+post /v1/scores "{\"playerId\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"platform\":\"ios\",\"appVersion\":\"smoke\",\"score\":10,\"lines\":0,\"moves\":5,\"durationSeconds\":30,\"gameId\":\"smoke-$(date +%s)\",\"endedAt\":$(( $(date +%s) - 5 ))}"

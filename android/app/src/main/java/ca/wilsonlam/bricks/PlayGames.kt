@@ -102,6 +102,27 @@ class PlayGames(private val context: Context) : GamesService, CloudSaves {
         }
     }
 
+    /**
+     * A one-time server auth code for the signed-in player, for the worldwide board's
+     * server to swap for their Play Games ID and name. [serverClientId] is the Web OAuth
+     * client of the Play Games project. Null when signed out or when Play Games says no;
+     * [done] runs on the main thread.
+     */
+    fun serverAuthCode(serverClientId: String, done: (String?) -> Unit) {
+        val activity = alive
+        if (!enabled || !signedIn || activity == null) return done(null)
+        try {
+            Pgs.getGamesSignInClient(activity).requestServerSideAccess(serverClientId, /* forceRefreshToken = */ false)
+                .addOnCompleteListener { task ->
+                    if (!task.isSuccessful) Log.w(TAG, "No server auth code", task.exception)
+                    done(if (task.isSuccessful) task.result else null)
+                }
+        } catch (e: Exception) {
+            Log.w(TAG, "No server auth code", e)
+            done(null)
+        }
+    }
+
     private fun update(now: Boolean) {
         val changed = now != signedIn
         signedIn = now

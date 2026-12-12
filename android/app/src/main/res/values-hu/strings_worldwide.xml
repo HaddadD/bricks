@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Világszerte</string>
     <string name="worldwide_subtitle">Egy ranglista minden játékosnak</string>
-    <string name="worldwide_join_body">Tedd a legjobb játékaidat egy ranglistára iPhone-, iPad-, Mac- és Android-játékosokkal. Válassz becenevet – csak ezt látják mások.</string>
-    <string name="worldwide_nickname">Becenév</string>
-    <string name="worldwide_nickname_hint">3–16 betű vagy szám</string>
-    <string name="worldwide_join">Csatlakozás</string>
-    <string name="worldwide_privacy">Csak a beceneved, a pontszámaid és az eszközöd típusa látszik. Nem kell fiók vagy e-mail. Bármikor kiléphetsz, és minden törlődik.</string>
     <string name="worldwide_all_time">Minden idők</string>
     <string name="worldwide_this_week">Ezen a héten</string>
     <string name="worldwide_week_resets">Minden hétfőn új hét kezdődik.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Nem sikerült elérni a ranglistát. Ellenőrizd a kapcsolatot.</string>
     <string name="worldwide_try_again">Újra</string>
     <string name="worldwide_playing_as">Játékosneved: %1$s</string>
-    <string name="worldwide_change_nickname">Becenév módosítása</string>
-    <string name="worldwide_save">Mentés</string>
-    <string name="worldwide_leave">Kilépés a ranglistáról</string>
-    <string name="worldwide_leave_title">Kilépsz a világranglistáról?</string>
-    <string name="worldwide_leave_body">A beceneved és minden elküldött pontszámod törlődik. A játékaid ezen az eszközön megmaradnak.</string>
-    <string name="worldwide_leave_confirm">Kilépés</string>
-    <string name="worldwide_not_allowed">Ez a becenév nem engedélyezett. Próbálj másikat.</string>
-    <string name="worldwide_bad_characters">Csak betűk, számok, szóközök, _ - vagy . használható.</string>
-    <string name="worldwide_too_many">Túl sok próbálkozás. Várj egy kicsit, és próbáld újra.</string>
-    <string name="worldwide_unverified">Ezt az eszközt nem sikerült ellenőrizni, ezért a pontszámai most nem kerülhetnek a ranglistára.</string>
-    <string name="worldwide_gone">Már nem szerepelsz a ranglistán. Válassz becenevet, hogy újra csatlakozz.</string>
+    <string name="worldwide_signed_in_note">A Play Játékok-neved és a legjobb pontszámaid ezen a ranglistán jelennek meg.</string>
+    <string name="worldwide_sign_in_note">Jelentkezz be a Play Játékokba, hogy a pontszámaid felkerüljenek erre a ranglistára.</string>
+    <string name="worldwide_sign_in_failed">Nem sikerült bejelentkezni erre a ranglistára. A BRICKS! következő megnyitásakor újra megpróbálja.</string>
     <string name="worldwide_you">Te</string>
 </resources>

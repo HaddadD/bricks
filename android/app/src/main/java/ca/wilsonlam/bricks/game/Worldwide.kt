@@ -6,7 +6,6 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -14,20 +13,20 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import java.io.IOException
-import java.security.MessageDigest
-import java.util.Base64
 
 /**
  * The worldwide board: one high-score board for every BRICKS! player, on Apple devices and
- * Android, kept by the leaderboard Worker (leaderboard/README.md in the repo). Play Games
- * stays as it is; this sits next to it.
+ * Android, kept by the leaderboard Worker (leaderboard/README.md in the repo). A score that
+ * can go to Google Play Games can go on it: a player signed in to Play Games is on the
+ * board under their Play Games name, which the server fetches from Google with a one-time
+ * server auth code. Signed out, the board can still be read, and nothing is sent.
  *
- * Opt-in: nothing is sent until the player picks a nickname. The player ID the server
- * hands back is their credential, so it is never shown or logged. Scores are signed with
- * a Play Integrity token bound to the exact request (`requestHash`); the server refuses
- * any it can't verify.
+ * The player ID the server hands back is the player's credential, so it is never shown
+ * or logged.
  */
 
 /**
@@ -63,88 +62,15 @@ data class FinishedGame(
 )
 
 /**
- * Who the player is on the board. Travels in Saved Games so a reinstall (or the switch
- * from the GitHub copy to Google Play's) keeps the same entry. [changedAt] decides which
- * of two copies wins, so leaving (a null [playerId]) on one device isn't undone by an
- * older copy elsewhere.
+ * Who the player is on the board, as it last answered a sign-in. A player from the nickname
+ * board (1.2.1 and earlier) is read from the same place: their ID is sent with the first
+ * sign-in, so the server can carry that entry and its scores over to the Play Games account.
  */
 @Serializable
 data class WorldwideIdentity(
     val playerId: String? = null,
     val nickname: String? = null,
-    val changedAt: Long = 0,
-) {
-    companion object {
-        /** The newer of two identities; null loses to anything. */
-        fun newer(a: WorldwideIdentity?, b: WorldwideIdentity?): WorldwideIdentity? = when {
-            a == null -> b
-            b == null -> a
-            b.changedAt > a.changedAt -> b
-            else -> a
-        }
-    }
-}
-
-/**
- * The bytes the server hashes: object keys sorted, no whitespace, strings escaped as
- * `JSON.stringify` does (only `"`, `\` and control characters; `/` and non-ASCII as they
- * are), integers only. See "Canonical JSON" in leaderboard/README.md.
- */
-object CanonicalJson {
-    fun encode(element: JsonElement): String = StringBuilder().also { write(element, it) }.toString()
-
-    private fun write(e: JsonElement, out: StringBuilder) {
-        when (e) {
-            is JsonNull -> out.append("null")
-            is JsonObject -> {
-                out.append('{')
-                e.keys.sorted().forEachIndexed { i, key ->
-                    if (i > 0) out.append(',')
-                    string(key, out)
-                    out.append(':')
-                    write(e.getValue(key), out)
-                }
-                out.append('}')
-            }
-            is JsonArray -> {
-                out.append('[')
-                e.forEachIndexed { i, item -> if (i > 0) out.append(','); write(item, out) }
-                out.append(']')
-            }
-            is JsonPrimitive -> when {
-                e.isString -> string(e.content, out)
-                e.booleanOrNull != null -> out.append(e.content)
-                else -> {
-                    val n = e.content.toLongOrNull() ?: throw IllegalArgumentException("Only integers can be signed")
-                    out.append(n.toString())
-                }
-            }
-        }
-    }
-
-    private fun string(s: String, out: StringBuilder) {
-        out.append('"')
-        for (ch in s) {
-            when (ch) {
-                '"' -> out.append("\\\"")
-                '\\' -> out.append("\\\\")
-                '\b' -> out.append("\\b")
-                '\u000C' -> out.append("\\f")
-                '\n' -> out.append("\\n")
-                '\r' -> out.append("\\r")
-                '\t' -> out.append("\\t")
-                else -> if (ch < ' ') out.append("\\u%04x".format(ch.code)) else out.append(ch)
-            }
-        }
-        out.append('"')
-    }
-
-    /** base64url (no padding) of SHA-256 of the canonical bytes: Play Integrity's `requestHash`. */
-    fun requestHash(body: JsonObject): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(encode(body).toByteArray(Charsets.UTF_8))
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(digest)
-    }
-}
+)
 
 /** One answer from the server. */
 data class HttpReply(val code: Int, val body: String, val retryAfterSeconds: Long? = null)
@@ -154,9 +80,12 @@ fun interface WorldwideHttp {
     fun send(method: String, path: String, body: String?): HttpReply
 }
 
-/** A Play Integrity token bound to [requestHash], or null when one can't be had. Blocking. */
-fun interface IntegrityTokens {
-    fun token(requestHash: String): String?
+/**
+ * A one-time Play Games server auth code for the signed-in player, or null when Play Games
+ * can't give one. Asked on the main thread; [done] runs on the main thread too.
+ */
+fun interface WorldwideAuth {
+    fun authCode(done: (String?) -> Unit)
 }
 
 /** Where the work runs: network calls off the main thread, results back on it. */
@@ -182,35 +111,21 @@ sealed interface BoardResult {
     data object Offline : BoardResult
 }
 
-/**
- * How joining or renaming went. [GONE]: the server no longer has this player (they left
- * on another device, or were removed), so this device has forgotten them too.
- */
-enum class NicknameResult { OK, NOT_ALLOWED, LENGTH, CHARACTERS, TOO_MANY, UNVERIFIED, OFFLINE, GONE }
-
-/** Something the board screen should tell the player. */
-enum class WorldwideNotice {
-    /** The server couldn't verify this device, so its scores can't go on the board. */
-    UNVERIFIED,
-    /** The server no longer has this player; the join screen says why it's back. */
-    GONE,
-}
-
 class Worldwide(
     private val store: KeyValueStore,
     private val http: WorldwideHttp,
-    private val integrity: IntegrityTokens,
+    /** Play Games' server auth codes; null when this build can't sign in, and the board is read-only. */
+    private val auth: WorldwideAuth?,
     private val worker: WorldwideWorker,
     private val appVersion: String,
     private val now: () -> Long = System::currentTimeMillis,
-) : SyncedIdentity {
+) {
     companion object {
         const val PLATFORM = "android"
         const val IDENTITY_KEY = "bricks.worldwide.identity"
         const val QUEUE_KEY = "bricks.worldwide.queue"
-        const val NOTICE_KEY = "bricks.worldwide.notice"
-        const val MIN_NICKNAME = 3
-        const val MAX_NICKNAME = 16
+        /** What 1.2.1 and earlier kept the board's last message under; no longer used. */
+        const val OLD_NOTICE_KEY = "bricks.worldwide.notice"
         /** Tries before a game that keeps failing is given up on. */
         const val MAX_ATTEMPTS = 5
         /** The server takes games that ended up to 7 days ago. */
@@ -222,33 +137,60 @@ class Worldwide(
         const val MAX_WAIT_SECONDS = 10L
         /** "Too soon" this many times in a row and the rest waits for the next flush. */
         const val MAX_TOO_SOON = 3
+        /** How long a rate-limited sign-in waits when the server doesn't say. */
+        const val SIGN_IN_RETRY_SECONDS = 60L
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-        /** Nickname length as the server counts it, roughly: characters, not UTF-16 units. */
-        fun nicknameLength(s: String): Int = s.trim().codePointCount(0, s.trim().length)
+        /** Whether the Web OAuth client ID in play_games_server.xml has been filled in. */
+        fun isServerClientId(id: String): Boolean = id.isNotBlank() && !id.startsWith("REPLACE_")
     }
 
+    /**
+     * A finished game waiting to go. [body] has no player ID: it goes in when sent.
+     * [playerId] is who was signed in when the game was played; null means signed in to
+     * Play Games before the board had answered, so it belongs to whoever that turns out to be.
+     */
     @Serializable
-    private data class Pending(val body: String, val attempts: Int = 0)
+    private data class Pending(val body: String, val attempts: Int = 0, val playerId: String? = null)
 
     var identity: WorldwideIdentity = store.getString(IDENTITY_KEY)
         ?.let { runCatching { json.decodeFromString(WorldwideIdentity.serializer(), it) }.getOrNull() }
         ?: WorldwideIdentity()
         private set
 
-    val joined: Boolean get() = identity.playerId != null
-
-    var notice: WorldwideNotice? = store.getString(NOTICE_KEY)?.let { runCatching { WorldwideNotice.valueOf(it) }.getOrNull() }
-        private set
-
     /** Every change to what the screen shows. */
     var onChange: (() -> Unit)? = null
-    /** The identity changed here: Saved Games should carry it. */
-    var onIdentityChanged: (() -> Unit)? = null
+
+    /** This build can sign in to the board (Play Games on, and the server client ID set). */
+    val canSignIn: Boolean get() = auth != null
+
+    /** What Play Games last said. */
+    var playGamesSignedIn = false
+        private set
+
+    /** The board has answered this sign-in to Play Games: games go up. */
+    private var confirmed = false
+
+    /** On the board as [WorldwideIdentity.nickname]: signed in to Play Games, and the board has answered. */
+    val signedIn: Boolean get() = canSignIn && canPost
+
+    /** The board turned this sign-in down; it tries again the next time the app starts. */
+    var signInFailed = false
+        private set
+
+    private var signingIn = false
+    /** A rate-limited sign-in waits until then (milliseconds). */
+    private var signInNotBefore = 0L
+    /** Moves on with every sign-out, so an answer for an older sign-in is never taken. */
+    private var session = 0
+    /** A score was refused for want of a sign-in, and the board was signed in to again for it. */
+    private var signedInAgainForScore = false
 
     private var queue: MutableList<Pending> = store.getString(QUEUE_KEY)
-        ?.let { runCatching { json.decodeFromString<List<Pending>>(it) }.getOrNull()?.toMutableList() }
+        ?.let { runCatching { json.decodeFromString<List<Pending>>(it) }.getOrNull() }
+        // Games queued by 1.2.1 and earlier have the player ID in the body.
+        ?.map { if (it.playerId == null) it.copy(playerId = playerOf(it.body)) else it }?.toMutableList()
         ?: mutableListOf()
     private var flushing = false
     /** "Too soon" answers in a row. */
@@ -256,134 +198,104 @@ class Worldwide(
 
     val pendingCount: Int get() = queue.size
 
-    // MARK: - Identity
+    init {
+        store.putString(OLD_NOTICE_KEY, null)
+    }
 
-    private fun setIdentity(id: WorldwideIdentity, fromCloud: Boolean = false) {
+    // MARK: - Signing in
+
+    /**
+     * What Play Games says on launch, on coming back and after the sign-in button. Signed
+     * in, the board is signed in to once per sign-in (so a changed Play Games name is picked
+     * up on the next launch) and anything waiting goes. Signed out, nothing more is sent;
+     * waiting games stay until the player signs in again.
+     */
+    fun playGamesStatus(isSignedIn: Boolean) {
+        if (!isSignedIn) {
+            val was = playGamesSignedIn
+            playGamesSignedIn = false
+            confirmed = false
+            session++
+            if (was) onChange?.invoke()
+            return
+        }
+        if (!playGamesSignedIn) {
+            playGamesSignedIn = true
+            onChange?.invoke()
+        }
+        if (confirmed) flush() else signIn()
+    }
+
+    private fun signIn() {
+        val auth = auth ?: return
+        if (!playGamesSignedIn || confirmed || signingIn || signInFailed || now() < signInNotBefore) return
+        signingIn = true
+        val asked = session
+        auth.authCode { code ->
+            if (code == null || asked != session) {
+                // Play Games couldn't give a code (or the player signed out): next resume.
+                signingIn = false
+                return@authCode
+            }
+            val body = buildJsonObject {
+                put("platform", PLATFORM)
+                putJsonObject("identity") { put("kind", "playgames"); put("authCode", code) }
+                // A player from the nickname board (or this account's own): the server
+                // carries that entry, scores and all, over to the Play Games account.
+                identity.playerId?.let { put("playerId", it) }
+            }.toString()
+            worker.background {
+                val reply = try { http.send("POST", "/v1/players", body) } catch (e: IOException) { null }
+                worker.main { signInDone(reply, asked) }
+            }
+        }
+    }
+
+    private fun signInDone(reply: HttpReply?, asked: Int) {
+        signingIn = false
+        when (reply?.code) {
+            200, 201 -> {
+                val o = parse(reply.body)
+                val id = o?.string("playerId") ?: return   // not an answer: next resume
+                // Signed out (and perhaps in again, to another account) meanwhile: this
+                // answer was for then.
+                if (asked != session) return signIn()
+                val name = o.string("nickname") ?: identity.nickname.takeIf { identity.playerId == id }
+                // Games played under another player are another Play Games account's.
+                if (queue.removeAll { it.playerId != null && it.playerId != id }) saveQueue()
+                setIdentity(WorldwideIdentity(id, name))
+                confirmed = true
+                onChange?.invoke()
+                flush()
+            }
+            400, 401 -> {
+                // The code (or the request) was refused: not again until the next launch.
+                signInFailed = true
+                onChange?.invoke()
+            }
+            429 -> signInNotBefore = now() + (retryAfter(reply) ?: SIGN_IN_RETRY_SECONDS) * 1000
+            else -> Unit   // offline, 503 identity_unavailable, other trouble: next resume
+        }
+    }
+
+    private fun setIdentity(id: WorldwideIdentity) {
         identity = id
         store.putString(IDENTITY_KEY, json.encodeToString(WorldwideIdentity.serializer(), id))
-        // Games queued for another player (or none) don't belong to this one.
-        if (queue.removeAll { playerOf(it.body) != id.playerId }) saveQueue()
-        // Joining (or leaving) answers whatever the screen was saying.
-        setNotice(null)
-        if (!fromCloud) onIdentityChanged?.invoke()
         onChange?.invoke()
-    }
-
-    /** The server said this player doesn't exist: forget them, and say so on the join screen. */
-    private fun gone() {
-        setIdentity(WorldwideIdentity(changedAt = now()))
-        setNotice(WorldwideNotice.GONE)
-    }
-
-    /** What Saved Games carries: nothing until the player has joined (or left) once. */
-    override fun export(): WorldwideIdentity? = identity.takeIf { it.changedAt > 0 }
-
-    /** Saved Games had a newer identity (another device, or before a reinstall). */
-    override fun adopt(other: WorldwideIdentity?) {
-        val newer = WorldwideIdentity.newer(identity, other) ?: return
-        if (newer != identity) {
-            setIdentity(newer, fromCloud = true)
-            flush()
-        }
-    }
-
-    private fun setNotice(n: WorldwideNotice?) {
-        if (notice == n) return
-        notice = n
-        store.putString(NOTICE_KEY, n?.name)
-        onChange?.invoke()
-    }
-
-    /** Opts in with [nickname]. */
-    fun join(nickname: String, done: (NicknameResult) -> Unit) {
-        val name = nickname.trim()
-        local(name)?.let { return done(it) }
-        val body = buildJsonObject { put("nickname", name) }.toString()
-        worker.background {
-            val reply = try { http.send("POST", "/v1/players", body) } catch (e: IOException) { null }
-            worker.main {
-                val result = nicknameResult(reply)
-                if (reply != null && reply.code == 201) {
-                    val o = parse(reply.body)
-                    val id = o?.string("playerId")
-                    if (id == null) return@main done(NicknameResult.OFFLINE)
-                    setIdentity(WorldwideIdentity(id, o.string("nickname") ?: name, now()))
-                    flush()
-                }
-                done(result)
-            }
-        }
-    }
-
-    /** Changes the nickname. Signed, so it needs a device the server can verify. */
-    fun rename(nickname: String, done: (NicknameResult) -> Unit) {
-        val name = nickname.trim()
-        val id = identity.playerId ?: return done(NicknameResult.OFFLINE)
-        local(name)?.let { return done(it) }
-        val unsigned = buildJsonObject {
-            put("action", "rename"); put("playerId", id); put("platform", PLATFORM)
-            put("nickname", name); put("ts", now() / 1000)
-        }
-        worker.background {
-            val reply = try { http.send("PATCH", "/v1/players/$id", signed(unsigned).toString()) } catch (e: IOException) { null }
-            worker.main {
-                if (reply?.code == 404) {
-                    if (identity.playerId == id) gone()
-                    return@main done(NicknameResult.GONE)
-                }
-                if (reply?.code == 200 && identity.playerId == id) {
-                    setIdentity(identity.copy(nickname = parse(reply.body)?.string("nickname") ?: name, changedAt = now()))
-                }
-                done(nicknameResult(reply))
-            }
-        }
-    }
-
-    /** Leaves the board: the server deletes the player and every score. */
-    fun leave(done: (Boolean) -> Unit) {
-        val id = identity.playerId ?: return done(true)
-        val body = buildJsonObject {
-            put("action", "delete"); put("playerId", id); put("platform", PLATFORM); put("ts", now() / 1000)
-        }.toString()
-        worker.background {
-            val reply = try { http.send("DELETE", "/v1/players/$id", body) } catch (e: IOException) { null }
-            worker.main {
-                // 404: already gone. Either way this device forgets it.
-                val ok = reply != null && (reply.code == 200 || reply.code == 404)
-                if (ok && identity.playerId == id) setIdentity(WorldwideIdentity(changedAt = now()))
-                done(ok)
-            }
-        }
-    }
-
-    private fun local(name: String): NicknameResult? {
-        val n = nicknameLength(name)
-        return if (n < MIN_NICKNAME || n > MAX_NICKNAME) NicknameResult.LENGTH else null
-    }
-
-    private fun nicknameResult(reply: HttpReply?): NicknameResult {
-        reply ?: return NicknameResult.OFFLINE
-        return when (reply.code) {
-            200, 201 -> NicknameResult.OK
-            422 -> when (parse(reply.body)?.string("reason")) {
-                "length" -> NicknameResult.LENGTH
-                "characters" -> NicknameResult.CHARACTERS
-                else -> NicknameResult.NOT_ALLOWED
-            }
-            429 -> NicknameResult.TOO_MANY
-            401, 403 -> NicknameResult.UNVERIFIED.also { setNotice(WorldwideNotice.UNVERIFIED) }
-            else -> NicknameResult.OFFLINE
-        }
     }
 
     // MARK: - Scores
 
-    /** A game just ended (or was abandoned). Sent if the player has joined; kept until it goes. */
+    private val canPost: Boolean get() = playGamesSignedIn && confirmed && identity.playerId != null
+
+    /**
+     * A game just ended (or was abandoned). Kept for the board only if it could go to Play
+     * Games, that is with the player signed in; sent as soon as the board has them.
+     */
     fun submit(game: FinishedGame) {
-        val id = identity.playerId ?: return
+        if (!canSignIn || !playGamesSignedIn) return
         if (game.moves <= 0 || game.score <= 0) return
         val body = buildJsonObject {
-            put("playerId", id)
             put("platform", PLATFORM)
             put("appVersion", appVersion)
             put("score", game.score)
@@ -393,28 +305,31 @@ class Worldwide(
             put("gameId", game.gameId)
             put("endedAt", game.endedAt)
         }
-        queue.add(Pending(body.toString()))
+        queue.add(Pending(body.toString(), playerId = if (confirmed) identity.playerId else null))
         saveQueue()
         flush()
     }
 
-    /** Sends whatever is waiting, one at a time. Called after a game, on joining and on resume. */
+    /** Sends whatever is waiting, one at a time. Called after a game, on signing in and on resume. */
     fun flush() {
-        if (flushing || queue.isEmpty() || !joined) return
+        if (flushing || queue.isEmpty() || !canPost) return
         flushing = true
         sendNext()
     }
 
     private fun sendNext() {
         val item = queue.firstOrNull()
-        if (item == null || !joined) { flushing = false; return }
-        val unsigned = parse(item.body)
-        val endedAt = unsigned?.get("endedAt")?.let { (it as? JsonPrimitive)?.content?.toLongOrNull() } ?: 0
-        if (unsigned == null || now() - endedAt * 1000 > MAX_AGE_MS || item.attempts >= MAX_ATTEMPTS) {
+        val id = identity.playerId
+        if (item == null || id == null || !canPost) { flushing = false; return }
+        val stored = parse(item.body)
+        val endedAt = (stored?.get("endedAt") as? JsonPrimitive)?.longOrNull ?: 0
+        val otherPlayer = item.playerId != null && item.playerId != id
+        if (stored == null || otherPlayer || now() - endedAt * 1000 > MAX_AGE_MS || item.attempts >= MAX_ATTEMPTS) {
             drop(item); return sendNext()
         }
+        val body = JsonObject(stored - "playerId" - "proof" + ("playerId" to JsonPrimitive(id))).toString()
         worker.background {
-            val reply = try { http.send("POST", "/v1/scores", signed(unsigned).toString()) } catch (e: IOException) { null }
+            val reply = try { http.send("POST", "/v1/scores", body) } catch (e: IOException) { null }
             worker.main { handle(item, reply) }
         }
     }
@@ -424,27 +339,46 @@ class Worldwide(
             // One game every 5 seconds: wait as asked and carry on with the rest, unless it
             // keeps saying so (another device of this player's posting too), then next time.
             if (++tooSoon > MAX_TOO_SOON) { tooSoon = 0; flushing = false; return }
-            val wait = (reply.retryAfterSeconds ?: 5L).coerceIn(1L, MAX_WAIT_SECONDS)
+            val wait = (retryAfter(reply) ?: 5L).coerceIn(1L, MAX_WAIT_SECONDS)
             worker.mainAfter(wait * 1000) { sendNext() }
             return
         }
         tooSoon = 0
         when (reply?.code) {
             null -> { flushing = false; return }        // offline: next time
-            201 -> {
+            201, 409 -> {                                // on the board (409: it was already)
                 drop(item)
-                val verified = parse(reply.body)?.get("verified")?.let { (it as? JsonPrimitive)?.booleanOrNull } ?: true
-                setNotice(if (verified) null else WorldwideNotice.UNVERIFIED)
+                signedInAgainForScore = false
             }
-            409 -> drop(item)                            // this game is on the board already
-            404 -> {                                     // the player is gone (left elsewhere, or removed)
-                gone()
-                flushing = false; return
+            404 -> {
+                // The board no longer has this player: forget them and sign in afresh. The
+                // games kept for them were played on this Play Games account, so they go up
+                // as whoever the board makes it now.
+                flushing = false
+                confirmed = false
+                val gone = identity.playerId
+                queue.replaceAll { if (it.playerId == gone) it.copy(playerId = null) else it }
+                saveQueue()
+                setIdentity(WorldwideIdentity())
+                signIn()
+                return
             }
-            401, 403 -> {                                // couldn't verify this device: try again later
-                setNotice(WorldwideNotice.UNVERIFIED)
-                bump(item)
-                flushing = false; return
+            401, 403 -> {
+                // signin_required: this player has no Play Games account on the board.
+                // Sign in again, offering this ID so the board can join them, and try once
+                // more; refused again, it waits for the next launch.
+                flushing = false
+                confirmed = false
+                if (signedInAgainForScore) {
+                    bump(item)
+                    signInFailed = true
+                    onChange?.invoke()
+                } else {
+                    signedInAgainForScore = true
+                    onChange?.invoke()
+                    signIn()
+                }
+                return
             }
             in 500..599 -> { bump(item); flushing = false; return }
             else -> drop(item)                           // 400, 422: never going to be taken
@@ -463,19 +397,11 @@ class Worldwide(
         store.putString(QUEUE_KEY, if (queue.isEmpty()) null else json.encodeToString(queue.toList()))
     }
 
-    /** [unsigned] with a Play Integrity proof bound to it, or `{"kind":"none"}` without one. */
-    private fun signed(unsigned: JsonObject): JsonObject {
-        val token = runCatching { integrity.token(CanonicalJson.requestHash(unsigned)) }.getOrNull()
-        val proof = if (token != null) buildJsonObject { put("kind", "playintegrity"); put("token", token) }
-        else buildJsonObject { put("kind", "none") }
-        return JsonObject(unsigned + ("proof" to proof))
-    }
-
     // MARK: - Boards
 
-    /** The top 100 of [kind], and where the player stands on it. */
+    /** The top 100 of [kind], and where the player stands on it when signed in. */
     fun board(kind: WorldwideBoardKind, done: (BoardResult) -> Unit) {
-        val id = identity.playerId
+        val id = identity.playerId?.takeIf { signedIn }
         worker.background {
             val result = try {
                 val top = http.send("GET", "/v1/boards/${kind.path}?limit=100", null)
@@ -512,6 +438,10 @@ class Worldwide(
     }
 
     // MARK: - JSON helpers
+
+    /** Retry-After, from the header or the body's retryAfter. */
+    private fun retryAfter(reply: HttpReply): Long? =
+        reply.retryAfterSeconds ?: (parse(reply.body)?.get("retryAfter") as? JsonPrimitive)?.longOrNull
 
     private fun parse(s: String): JsonObject? = runCatching { Json.parseToJsonElement(s).jsonObject }.getOrNull()
     private fun playerOf(body: String): String? = parse(body)?.string("playerId")

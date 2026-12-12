@@ -110,7 +110,9 @@ final class GameCenter: NSObject, ObservableObject {
         let signedIn = GKLocalPlayer.local.isAuthenticated
         guard signedIn != isSignedIn else { return }
         isSignedIn = signedIn
-        guard signedIn else { return }
+        // The Worldwide board follows Game Center: signed in here is signed in there.
+        guard signedIn else { return Worldwide.shared.signedOut() }
+        Task { await Worldwide.shared.sendPending() }
         #if !os(watchOS)
         if #available(iOS 26.0, macOS 26.0, tvOS 26.0, visionOS 26.0, *) {
             let listener = ActivityListener()

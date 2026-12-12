@@ -2,11 +2,6 @@
 <resources>
     <string name="worldwide">Weltweit</string>
     <string name="worldwide_subtitle">Eine Bestenliste für alle Spieler</string>
-    <string name="worldwide_join_body">Bring deine besten Spiele auf eine Liste mit Spielern auf iPhone, iPad, Mac und Android. Wähl einen Spitznamen – nur den sehen andere.</string>
-    <string name="worldwide_nickname">Spitzname</string>
-    <string name="worldwide_nickname_hint">3 bis 16 Buchstaben oder Ziffern</string>
-    <string name="worldwide_join">Mitmachen</string>
-    <string name="worldwide_privacy">Angezeigt werden nur dein Spitzname, deine Punkte und die Art deines Geräts. Kein Konto, keine E-Mail. Steig jederzeit aus, dann wird alles gelöscht.</string>
     <string name="worldwide_all_time">Insgesamt</string>
     <string name="worldwide_this_week">Diese Woche</string>
     <string name="worldwide_week_resets">Jeden Montag beginnt eine neue Woche.</string>
@@ -16,16 +11,8 @@
     <string name="worldwide_offline">Die Liste ist nicht erreichbar. Prüf deine Verbindung.</string>
     <string name="worldwide_try_again">Nochmal versuchen</string>
     <string name="worldwide_playing_as">Du spielst als %1$s</string>
-    <string name="worldwide_change_nickname">Spitznamen ändern</string>
-    <string name="worldwide_save">Sichern</string>
-    <string name="worldwide_leave">Liste verlassen</string>
-    <string name="worldwide_leave_title">Weltweite Liste verlassen?</string>
-    <string name="worldwide_leave_body">Dein Spitzname und alle Punkte, die du gesendet hast, werden gelöscht. Deine Spiele auf diesem Gerät bleiben.</string>
-    <string name="worldwide_leave_confirm">Verlassen</string>
-    <string name="worldwide_not_allowed">Dieser Spitzname ist nicht erlaubt. Versuch einen anderen.</string>
-    <string name="worldwide_bad_characters">Nur Buchstaben, Ziffern, Leerzeichen, _ - oder .</string>
-    <string name="worldwide_too_many">Zu viele Versuche. Warte kurz und versuch es nochmal.</string>
-    <string name="worldwide_unverified">Dieses Gerät konnte nicht geprüft werden, daher können seine Punkte gerade nicht auf die Liste.</string>
-    <string name="worldwide_gone">Du bist nicht mehr auf der Liste. Wähl einen Spitznamen, um wieder mitzumachen.</string>
+    <string name="worldwide_signed_in_note">Dein Name in Play Spiele und deine besten Punkte erscheinen auf dieser Liste.</string>
+    <string name="worldwide_sign_in_note">Melde dich bei Play Spiele an, um mit deinen Punkten auf diese Liste zu kommen.</string>
+    <string name="worldwide_sign_in_failed">Die Anmeldung bei dieser Liste hat nicht geklappt. Beim nächsten Öffnen von BRICKS! wird es erneut versucht.</string>
     <string name="worldwide_you">Du</string>
 </resources>
