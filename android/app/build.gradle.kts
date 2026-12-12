@@ -21,6 +21,8 @@ android {
         // copy that believes it's an older version, and one that skips the day of grace
         // (UpdateCheck.swift's) so a release that just came out counts. See android/README.md.
         //   -Pbricks.testVersionName=1.1.0 -Pbricks.testVersionCode=3 -Pbricks.updateGraceHours=0
+        // CI (.github/workflows) numbers every upload itself, so versionCode isn't bumped by hand.
+        (findProperty("bricks.versionCode") as String?)?.let { versionCode = it.toInt() }
         (findProperty("bricks.testVersionName") as String?)?.let { versionName = it }
         (findProperty("bricks.testVersionCode") as String?)?.let { versionCode = it.toInt() }
         val graceHours = (findProperty("bricks.updateGraceHours") as String?)?.toLong() ?: 24L

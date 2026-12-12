@@ -1,0 +1,100 @@
+# Checks every pull request. Branch rules (docs/RELEASE-PLAYBOOK.md, Pipeline) make
+# these required: into dev, everything must build and pass; into main, the pull request
+# must come from dev and the release text must be ready, because merging into main submits
+# to the App Store. No secrets are used here, so pull requests from forks run safely.
+name: Checks
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  from-dev:
+    name: Comes from dev
+    runs-on: ubuntu-latest
+    steps:
+      - env:   # through the environment: a branch name is untrusted text
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$BASE" != main ]; then echo "into $BASE: any branch may"; exit 0; fi
+          if [ "$HEAD" = dev ] && [ "$HEAD_REPO" = "$REPO" ]; then
+            echo "dev → main"; exit 0
+          fi
+          echo "::error::Only dev merges into main. Point this pull request at dev; its code reaches main (and the App Store) with the next dev → main pull request."
+          exit 1
+
+  release-text:
+    name: Release text ready
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { BASE: "${{ github.base_ref }}" }
+        run: |
+          if [ "$BASE" = main ]; then python3 appstore/tools/appstore-ci.py check
+          else python3 appstore/tools/appstore-ci.py check || echo "::warning::Not needed to merge into dev, but main will need it"; fi
+
+  strings:
+    name: Translations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 appstore/tools/strings-check.py
+
+  leaderboard:
+    name: Leaderboard server
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: leaderboard } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: leaderboard/package-lock.json }
+      - run: npm ci
+      - run: npm test
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: gradle }
+      - run: ./gradlew --quiet test assemblePlayDebug
+
+  apple:
+    name: Apple
+    # Wilson's Mac (GitHub's Macs have no Xcode 27 yet). Never code from a fork: those pull
+    # requests skip this, and the dev pipeline builds them after review.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(vars.APPLE_RUNNER || '["self-hosted","bricks-mac"]') }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        env: { XCODE_VERSION: "${{ vars.XCODE_VERSION }}" }
+        run: appstore/tools/ci-xcode.sh
+      - name: Rule tests
+        run: |
+          swiftc -D DEBUG -o "$RUNNER_TEMP/rules_test" \
+            BRICKS/Platform.swift BRICKS/Piece.swift BRICKS/PowerUp.swift BRICKS/Theme.swift \
+            BRICKS/GameModel.swift BRICKS/DragTargeting.swift BRICKS/PlacementCursor.swift \
+            BRICKS/AppVersion.swift BRICKS/Achievements.swift BRICKS/Sound.swift \
+            BRICKS/WidgetSnapshot.swift tests/main.swift
+          "$RUNNER_TEMP/rules_test"
+      - name: Build (iOS and Mac, unsigned)
+        run: |
+          rm -rf build/dd-check
+          for d in "generic/platform=iOS Simulator" "generic/platform=macOS"; do
+            xcodebuild -project BRICKS.xcodeproj -scheme BRICKS -configuration Debug -destination "$d" \
+              -derivedDataPath build/dd-check CODE_SIGNING_ALLOWED=NO build -quiet
+          done

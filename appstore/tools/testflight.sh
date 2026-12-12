@@ -90,12 +90,18 @@ fi
 
 # xcodebuild signs and uploads with the same API key asc uses (the default profile in
 # the Keychain); its .p8 is ~/.keys/AuthKey_<key id>.p8. Kept out of the repo and the output.
-ASC_KEY_ID=$(asc auth status 2>/dev/null | python3 -c '
+# In CI (.github/workflows) the key comes from ASC_KEY_ID, ASC_ISSUER_ID and
+# ASC_PRIVATE_KEY_PATH instead, which asc reads too.
+if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && [ -n "${ASC_PRIVATE_KEY_PATH:-}" ]; then
+  ASC_KEY_PATH=$ASC_PRIVATE_KEY_PATH
+else
+  ASC_KEY_ID=$(asc auth status 2>/dev/null | python3 -c '
 import json, sys
 print(next(c["keyId"] for c in json.load(sys.stdin)["credentials"] if c.get("isDefault")))' 2>/dev/null) \
-  || die "no default asc profile (asc auth status; asc auth login)"
-ASC_ISSUER_ID=$(asc auth issuer-id 2>/dev/null) || die "asc auth issuer-id failed"
-ASC_KEY_PATH=${BRICKS_ASC_KEY_PATH:-$HOME/.keys/AuthKey_$ASC_KEY_ID.p8}
+    || die "no default asc profile (asc auth status; asc auth login)"
+  ASC_ISSUER_ID=$(asc auth issuer-id 2>/dev/null) || die "asc auth issuer-id failed"
+  ASC_KEY_PATH=${BRICKS_ASC_KEY_PATH:-$HOME/.keys/AuthKey_$ASC_KEY_ID.p8}
+fi
 [ -f "$ASC_KEY_PATH" ] || die "the API key's .p8 isn't at ~/.keys/AuthKey_<key id>.p8 (or set BRICKS_ASC_KEY_PATH)"
 KEY=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 

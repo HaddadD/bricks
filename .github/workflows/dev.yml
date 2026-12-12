@@ -1,0 +1,119 @@
+# dev → testers. Every push to dev (a merged pull request) whose app changed is built
+# and sent to TestFlight (iPhone/iPad/Watch, Mac, Apple TV, Vision Pro) and to the Google
+# Play closed test. Each build is tagged ci/apple-<build> or ci/android-<versionCode> on
+# the commit it was built from; the main pipeline submits exactly those builds.
+# Apple builds run on Wilson's Mac (a self-hosted runner, which has Xcode 27.1 and the
+# keys); Android on GitHub's Linux, with secrets in the "play" environment.
+# See docs/RELEASE-PLAYBOOK.md.
+name: dev → TestFlight and Play closed test
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: dev-pipeline
+  cancel-in-progress: false   # queue: two uploads at once would pick the same build number
+
+permissions:
+  contents: write             # the ci/* tags
+
+jobs:
+  changes:
+    if: github.repository == 'HaddadD/bricks'   # not on forks (SuspectOnTheLam/bricks)
+    runs-on: ubuntu-latest
+    outputs:
+      apple: ${{ steps.c.outputs.apple }}
+      android: ${{ steps.c.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: c
+        run: |
+          if [ -z "$(appstore/tools/ci-built.sh apple)" ]; then echo "apple=true" >> "$GITHUB_OUTPUT"; else echo "Apple app unchanged since its last build"; fi
+          if [ -z "$(appstore/tools/ci-built.sh android)" ]; then echo "android=true" >> "$GITHUB_OUTPUT"; else echo "Android app unchanged since its last build"; fi
+
+  testflight:
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
+    # Wilson's Mac (self-hosted, label bricks-mac): it has Xcode 27.1 and the signing keys.
+    # GitHub's Macs stop at Xcode 26; once they have 27, set APPLE_RUNNER to '"macos-27"'.
+    runs-on: ${{ fromJSON(vars.APPLE_RUNNER || '["self-hosted","bricks-mac"]') }}
+    environment: testflight
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Xcode
+        env: { XCODE_VERSION: "${{ vars.XCODE_VERSION }}" }
+        run: appstore/tools/ci-xcode.sh
+      - name: Signing (GitHub's Macs only)
+        if: runner.environment == 'github-hosted'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          SIGNING_P12: ${{ secrets.SIGNING_P12 }}
+          SIGNING_P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
+        run: appstore/tools/ci-signing.sh
+      - run: python3 appstore/tools/strings-check.py
+      - name: What to Test
+        run: |
+          prev=$(git tag --merged HEAD --list 'ci/apple-*' --sort=-v:refname | head -1)
+          {
+            echo "New in this build (iPhone and iPad, Mac, Apple TV, Vision Pro)${prev:+, since build ${prev#ci/apple-}}:"
+            git log --no-merges --format='• %s' ${prev:+$prev..}HEAD -- BRICKS BRICKSWidget BRICKS.xcodeproj | head -30
+            echo
+            echo "Send feedback (with a screenshot) from TestFlight."
+          } | head -c 3900 > "$RUNNER_TEMP/notes.txt"
+          cat "$RUNNER_TEMP/notes.txt"
+      - name: TestFlight
+        run: appstore/tools/testflight.sh --notes "$RUNNER_TEMP/notes.txt" all
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: testflight-logs, path: "build/testflight/*/*.log", retention-days: 14 }
+      - name: Tag the build
+        run: |
+          build=$(grep -m1 -E 'CURRENT_PROJECT_VERSION = ' BRICKS.xcodeproj/project.pbxproj | sed -E 's/.*= "?([0-9]+)"?;/\1/')
+          git tag "ci/apple-$build" HEAD
+          git push origin "ci/apple-$build"
+          echo "### TestFlight build $build" >> "$GITHUB_STEP_SUMMARY"
+
+  play:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    environment: play
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: sudo apt-get install -y zsh > /dev/null
+      - name: Tests
+        working-directory: android
+        run: ./gradlew --quiet test
+      - name: Version code
+        run: |
+          # The commit count only grows along dev, so every upload gets a new, higher code.
+          code=$(git rev-list --count HEAD)
+          last=$(git tag --list 'ci/android-*' --sort=-v:refname | head -1); last=${last#ci/android-}
+          [ "$code" -gt "${last:-0}" ] || { echo "::error::version code $code isn't above the last upload's ($last)"; exit 1; }
+          echo "CODE=$code" >> "$GITHUB_ENV"
+      - name: Google Play closed test
+        env:
+          BRICKS_UPLOAD_JKS: ${{ secrets.BRICKS_UPLOAD_JKS }}
+          BRICKS_UPLOAD_PASSWORD: ${{ secrets.BRICKS_UPLOAD_PASSWORD }}
+          ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          export BRICKS_UPLOAD_STORE="$RUNNER_TEMP/upload.jks"
+          echo "$BRICKS_UPLOAD_JKS" | base64 --decode > "$BRICKS_UPLOAD_STORE"
+          BRICKS_GRADLE_ARGS="-Pbricks.versionCode=$CODE" android/tools/play.sh publish --roll-out
+      - name: Tag the build
+        run: |
+          git tag "ci/android-$CODE" HEAD
+          git push origin "ci/android-$CODE"
+          echo "### Google Play closed test: version code $CODE" >> "$GITHUB_STEP_SUMMARY"

@@ -6,13 +6,16 @@
 #                                            it to the update feed, www.wilsonlam.ca/bricks/appcast.xml
 #
 # It builds the version and build number already in the project (testflight.sh sets them),
-# so the GitHub copy of a commit matches its TestFlight build. The GitHub copy is built with
-# DIRECT: it updates itself with Sparkle instead of checking the Mac App Store.
+# so the GitHub copy of a commit matches its TestFlight build. CI, which doesn't commit
+# build numbers, passes the TestFlight build's number in BRICKS_BUILD instead. The GitHub
+# copy is built with DIRECT: it updates itself with Sparkle instead of checking the Mac App
+# Store.
 #
 # Needs, all outside the repo:
 #   a Developer ID Application certificate in the login keychain
 #   the Developer ID profile named in appstore/export/mac-github.plist, installed
-#   Sparkle's update-signing key in the login keychain (account "bricks"; Sparkle's generate_keys)
+#   Sparkle's update-signing key in the login keychain (account "bricks"; Sparkle's generate_keys),
+#     or in SPARKLE_PRIVATE_KEY (CI)
 #   the App Store Connect API key asc uses, for notarization (~/.keys/AuthKey_<key id>.p8)
 #   for --publish: gh signed in, and the website repo at ../wilsonlam.ca (or BRICKS_SITE)
 set -euo pipefail
@@ -50,6 +53,7 @@ VERSION=$(values MARKETING_VERSION)
 BUILD=$(values CURRENT_PROJECT_VERSION)
 [ "$(echo "$VERSION" | wc -l)" -eq 1 ] || die "targets disagree on MARKETING_VERSION"
 [ "$(echo "$BUILD" | wc -l)" -eq 1 ] || die "targets disagree on CURRENT_PROJECT_VERSION"
+BUILD=${BRICKS_BUILD:-$BUILD}
 
 IDENTITY=$(security find-identity -v -p codesigning | awk '/"Developer ID Application:/ {print $2; exit}')
 [ -n "$IDENTITY" ] || die "no Developer ID Application certificate in the keychain (docs/PUBLISHING.md, Mac outside the App Store)"
@@ -58,12 +62,16 @@ PROFILE=$(python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],
 installed=(~/Library/MobileDevice/Provisioning\ Profiles/"$PROFILE".*(N) ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/"$PROFILE".*(N))
 (( ${#installed} )) || die "Developer ID profile $PROFILE isn't installed (asc profiles local install --path ~/.keys/signing/BRICKS_mac_github.provisionprofile)"
 
-ASC_KEY_ID=$(asc auth status 2>/dev/null | python3 -c '
+if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && [ -n "${ASC_PRIVATE_KEY_PATH:-}" ]; then
+  ASC_KEY_PATH=$ASC_PRIVATE_KEY_PATH   # CI: the key comes from the environment
+else
+  ASC_KEY_ID=$(asc auth status 2>/dev/null | python3 -c '
 import json, sys
 print(next(c["keyId"] for c in json.load(sys.stdin)["credentials"] if c.get("isDefault")))') \
-  || die "no default asc profile (asc auth status)"
-ASC_ISSUER_ID=$(asc auth issuer-id 2>/dev/null) || die "asc auth issuer-id failed"
-ASC_KEY_PATH=${BRICKS_ASC_KEY_PATH:-$HOME/.keys/AuthKey_$ASC_KEY_ID.p8}
+    || die "no default asc profile (asc auth status)"
+  ASC_ISSUER_ID=$(asc auth issuer-id 2>/dev/null) || die "asc auth issuer-id failed"
+  ASC_KEY_PATH=${BRICKS_ASC_KEY_PATH:-$HOME/.keys/AuthKey_$ASC_KEY_ID.p8}
+fi
 [ -f "$ASC_KEY_PATH" ] || die "the API key's .p8 isn't at ~/.keys/AuthKey_<key id>.p8 (or set BRICKS_ASC_KEY_PATH)"
 NOTARY=(--key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
 
@@ -83,6 +91,10 @@ if [ ! -d "$SP/Sparkle.framework" ]; then
   echo "$SPARKLE_SHA256  $SP/Sparkle-$SPARKLE_VERSION.tar.xz" | shasum -a 256 -c - >/dev/null || die "Sparkle download doesn't match its checksum"
   tar -xf "$SP/Sparkle-$SPARKLE_VERSION.tar.xz" -C "$SP"
 fi
+if [ -n "${SPARKLE_PRIVATE_KEY:-}" ]; then   # CI: the key comes from a secret, into the keychain
+  key_file=$(mktemp); printf '%s\n' "$SPARKLE_PRIVATE_KEY" > "$key_file"
+  "$SP/bin/generate_keys" --account bricks -f "$key_file" >/dev/null; rm -f "$key_file"
+fi
 "$SP/bin/generate_keys" --account bricks -p >/dev/null 2>&1 \
   || die "no Sparkle signing key in the keychain (build/sparkle-$SPARKLE_VERSION/bin/generate_keys --account bricks)"
 
@@ -94,7 +106,7 @@ say "Archiving BRICKS! $VERSION ($BUILD) for Mac with Sparkle (log: $RUN/archive
 xcodebuild -project BRICKS.xcodeproj -scheme BRICKS -configuration Release \
   -destination generic/platform=macOS -archivePath "$RUN/BRICKS.xcarchive" -derivedDataPath "$ROOT/build/dd-mac-github" \
   archive CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" DEVELOPMENT_TEAM=$TEAM_ID \
-  PROVISIONING_PROFILE_SPECIFIER="$PROFILE" CODE_SIGN_ENTITLEMENTS=appstore/export/mac-github.entitlements \
+  PROVISIONING_PROFILE_SPECIFIER="$PROFILE" CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGN_ENTITLEMENTS=appstore/export/mac-github.entitlements \
   SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) DIRECT' FRAMEWORK_SEARCH_PATHS="\"$SP\"" \
   > "$RUN/archive.log" 2>&1 || { grep -E "error:" "$RUN/archive.log" | sort -u | head -10 >&2; die "archive failed"; }
 
