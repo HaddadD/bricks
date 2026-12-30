@@ -1,95 +1,115 @@
-// A stand-in for Google's OAuth token endpoint and the Play Integrity decode endpoint.
+// Stand-ins for Apple's Game Center signing certificate and Google's OAuth token endpoint
+// plus the Play Games players/me API.
 
-import { enc, fromBase64, toBase64 } from "../src/bytes";
-import type { IntegrityPayload } from "../src/playintegrity";
+import * as x509 from "@peculiar/x509";
+import { concat, enc, toBase64 } from "../src/bytes";
+import { GOOGLE_TOKEN_URL, PLAY_GAMES_ME_URL } from "../src/identity";
 
-export const PACKAGE = "ca.wilsonlam.bricks";
-const TOKEN_URI = "https://oauth2.googleapis.com/token";
-const DECODE_URL = `https://playintegrity.googleapis.com/v1/${PACKAGE}:decodeIntegrityToken`;
+x509.cryptoProvider.set(crypto);
 
-export interface FakeGoogle {
-  saJson: string;
+export const GC_CERT_URL = "https://static.gc.apple.com/public-key/gc-test-1.cer";
+export const GC_REDIRECT_URL = "https://www.apple.com/redirect/gc-test-1.cer";
+export const WEB_CLIENT_ID = "1017526365047-test.apps.googleusercontent.com";
+export const WEB_CLIENT_SECRET = "test-web-client-secret";
+
+const RSA = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" } as const;
+
+export interface FakeServices {
   fetch: typeof fetch;
-  /** Integrity token → the verdict Google returns for it. */
-  verdicts: Map<string, IntegrityPayload>;
-  tokenCalls: number;
-  decodeCalls: number;
-  lastClaims: Record<string, unknown> | null;
-  /** Make the decode endpoint fail with this status. */
-  decodeStatus: number;
+  /** Signs like GKLocalPlayer.fetchItems(forIdentityVerificationSignature:). */
+  gameCenter(
+    teamPlayerId: string,
+    opts: { now: number; bundleId?: string; url?: string; key?: CryptoKey },
+  ): Promise<Record<string, unknown>>;
+  /** A one-time Play Games server auth code for this player. */
+  playGamesCode(playerId: string, displayName: string): string;
+  /** Make the next calls to Google fail with this HTTP status (0 = off). */
+  googleStatus: number;
+  certFetches: number;
+  otherKey: CryptoKey;
 }
 
-export async function makeGoogle(): Promise<FakeGoogle> {
-  const keys = (await crypto.subtle.generateKey(
-    {
-      name: "RSASSA-PKCS1-v1_5",
-      modulusLength: 2048,
-      publicExponent: new Uint8Array([1, 0, 1]),
-      hash: "SHA-256",
-    },
-    true,
-    ["sign", "verify"],
-  )) as CryptoKeyPair;
-  const pkcs8 = new Uint8Array((await crypto.subtle.exportKey("pkcs8", keys.privateKey)) as ArrayBuffer);
-  const pem = `-----BEGIN PRIVATE KEY-----\n${toBase64(pkcs8).replace(/(.{64})/g, "$1\n")}\n-----END PRIVATE KEY-----\n`;
-  const saJson = JSON.stringify({
-    type: "service_account",
-    project_id: "bricks-test",
-    client_email: "leaderboard@bricks-test.iam.gserviceaccount.com",
-    private_key: pem,
-    token_uri: TOKEN_URI,
-  });
+let codeCounter = 0;
 
-  const g: FakeGoogle = {
-    saJson,
-    verdicts: new Map(),
-    tokenCalls: 0,
-    decodeCalls: 0,
-    lastClaims: null,
-    decodeStatus: 200,
+export async function makeServices(nowMs: number): Promise<FakeServices> {
+  const gen = () => crypto.subtle.generateKey({ ...RSA, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["sign", "verify"]) as Promise<CryptoKeyPair>;
+  const keys = await gen();
+  const other = await gen();
+  const cert = await x509.X509CertificateGenerator.createSelfSigned({
+    serialNumber: "01",
+    name: "CN=Test Game Center Signing",
+    notBefore: new Date(nowMs - 365 * 86400_000),
+    notAfter: new Date(nowMs + 365 * 86400_000),
+    keys,
+    signingAlgorithm: RSA,
+  });
+  const der = new Uint8Array(cert.rawData);
+  const codes = new Map<string, { playerId: string; displayName: string }>();
+  const tokens = new Map<string, { playerId: string; displayName: string }>();
+
+  const s: FakeServices = {
+    googleStatus: 0,
+    certFetches: 0,
+    otherKey: other.privateKey,
     fetch: async (input, init) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      if (url === TOKEN_URI) {
-        g.tokenCalls++;
-        const form = new URLSearchParams(String(init?.body));
-        if (form.get("grant_type") !== "urn:ietf:params:oauth:grant-type:jwt-bearer") {
-          return new Response("bad grant", { status: 400 });
-        }
-        const [h, c, s] = (form.get("assertion") ?? "").split(".");
-        const ok = await crypto.subtle.verify(
-          "RSASSA-PKCS1-v1_5",
-          keys.publicKey,
-          fromBase64(s!),
-          enc.encode(`${h}.${c}`),
-        );
-        if (!ok) return new Response("bad signature", { status: 401 });
-        g.lastClaims = JSON.parse(new TextDecoder().decode(fromBase64(c!)));
-        return Response.json({ access_token: "ya29.test-token", expires_in: 3599, token_type: "Bearer" });
+      if (url === GC_CERT_URL) {
+        s.certFetches++;
+        return new Response(der, { headers: { "content-type": "application/pkix-cert" } });
       }
-      if (url === DECODE_URL) {
-        g.decodeCalls++;
-        if (new Headers(init?.headers).get("authorization") !== "Bearer ya29.test-token") {
-          return new Response("unauthorized", { status: 401 });
+      if (url === GC_REDIRECT_URL) {
+        // An apple.com address that sends the fetch on elsewhere. Followed, it would end at
+        // a certificate (here, the real one, so only the redirect rule can refuse it).
+        if (init?.redirect === "manual") return new Response(null, { status: 302, headers: { location: "https://evil.example/c.cer" } });
+        return new Response(der, { headers: { "content-type": "application/pkix-cert" } });
+      }
+      if (url.startsWith("https://static.gc.apple.com/")) return new Response("not found", { status: 404 });
+      if (s.googleStatus) return new Response("{}", { status: s.googleStatus });
+      if (url === GOOGLE_TOKEN_URL) {
+        const form = new URLSearchParams(String(init?.body));
+        if (form.get("client_id") !== WEB_CLIENT_ID || form.get("client_secret") !== WEB_CLIENT_SECRET) {
+          return Response.json({ error: "invalid_client" }, { status: 401 });
         }
-        if (g.decodeStatus !== 200) return new Response("error", { status: g.decodeStatus });
-        const { integrityToken } = JSON.parse(String(init?.body)) as { integrityToken: string };
-        const payload = g.verdicts.get(integrityToken);
-        if (!payload) return Response.json({ error: { code: 400, message: "bad token" } }, { status: 400 });
-        return Response.json({ tokenPayloadExternal: payload });
+        if (form.get("grant_type") !== "authorization_code" || form.get("redirect_uri") !== "") {
+          return Response.json({ error: "invalid_request" }, { status: 400 });
+        }
+        const who = codes.get(form.get("code") ?? "");
+        if (!who) return Response.json({ error: "invalid_grant" }, { status: 400 });
+        codes.delete(form.get("code")!); // one use only, like Google's
+        const token = `ya29.test-${++codeCounter}`;
+        tokens.set(token, who);
+        return Response.json({ access_token: token, token_type: "Bearer", expires_in: 3599 });
+      }
+      if (url === PLAY_GAMES_ME_URL) {
+        const auth = new Headers(init?.headers).get("authorization") ?? "";
+        const who = tokens.get(auth.replace(/^Bearer /, ""));
+        if (!who) return Response.json({ error: { code: 401 } }, { status: 401 });
+        return Response.json({ kind: "games#player", playerId: who.playerId, displayName: who.displayName });
       }
       return new Response("unexpected fetch", { status: 599 });
     },
+    async gameCenter(teamPlayerId, opts) {
+      const bundleId = opts.bundleId ?? "ca.wilsonlam.bricks";
+      const salt = crypto.getRandomValues(new Uint8Array(32));
+      const ts = new Uint8Array(8);
+      new DataView(ts.buffer).setBigUint64(0, BigInt(opts.now), false);
+      const data = concat(enc.encode(teamPlayerId), enc.encode(bundleId), ts, salt);
+      const signature = new Uint8Array(await crypto.subtle.sign(RSA, opts.key ?? keys.privateKey, data));
+      return {
+        kind: "gamecenter",
+        teamPlayerId,
+        bundleId,
+        publicKeyUrl: opts.url ?? GC_CERT_URL,
+        signature: toBase64(signature),
+        salt: toBase64(salt),
+        timestamp: opts.now,
+      };
+    },
+    playGamesCode(playerId, displayName) {
+      const code = `4/0test-${++codeCounter}`;
+      codes.set(code, { playerId, displayName });
+      return code;
+    },
   };
-  return g;
-}
-
-/** A verdict as Google returns it for a genuine app on a certified device. */
-export function goodVerdict(requestHash: string, nowMs: number, over: Partial<IntegrityPayload> = {}): IntegrityPayload {
-  return {
-    requestDetails: { requestPackageName: PACKAGE, requestHash, timestampMillis: String(nowMs - 1000) },
-    appIntegrity: { appRecognitionVerdict: "PLAY_RECOGNIZED", packageName: PACKAGE, versionCode: "17" },
-    deviceIntegrity: { deviceRecognitionVerdict: ["MEETS_DEVICE_INTEGRITY"] },
-    accountDetails: { appLicensingVerdict: "LICENSED" },
-    ...over,
-  };
+  return s;
 }

@@ -21,8 +21,6 @@ data class CloudSave(
     val stats: PlayerStats = PlayerStats(),
     /** The settings the player has chosen, by key; a missing key was never set. */
     val settings: Map<String, Boolean> = emptyMap(),
-    /** The worldwide board's player, so a reinstall keeps the same entry; the newer copy wins. */
-    val worldwide: WorldwideIdentity? = null,
 ) {
     /** Whether [other]'s game in progress is the one to keep over this one's. */
     fun loses(other: CloudSave): Boolean = other.game != null && (game == null || other.savedAt > savedAt)
@@ -46,8 +44,21 @@ data class CloudSave(
                 best = max(max(mine.best, theirs.best), max(mine.stats.bestScore, theirs.stats.bestScore)),
                 stats = mine.stats.merged(theirs.stats, otherGameWins = theirsWins),
                 settings = theirs.settings + mine.settings,
-                worldwide = WorldwideIdentity.newer(mine.worldwide, theirs.worldwide),
             )
+        }
+
+        /**
+         * How to settle two cloud versions written while apart ([mine] is the server's,
+         * [theirs] the conflicting one). Null means an empty snapshot; [mineUnreadable] and
+         * [theirsUnreadable] mark a version this build can't read — a failed read, or a save
+         * from a newer build. That version is kept exactly as it is: writing the readable
+         * one over it would throw away a game this build simply doesn't understand.
+         */
+        fun resolve(mine: CloudSave?, mineUnreadable: Boolean, theirs: CloudSave?, theirsUnreadable: Boolean): Resolution {
+            if (mineUnreadable) return Resolution.KeepMine
+            if (theirsUnreadable) return Resolution.KeepTheirs
+            val resolved = if (mine == null) theirs else merge(mine, theirs)
+            return if (resolved == null) Resolution.KeepMine else Resolution.Write(resolved)
         }
 
         fun encode(save: CloudSave): ByteArray = json.encodeToString(serializer(), save).toByteArray(Charsets.UTF_8)
@@ -57,6 +68,16 @@ data class CloudSave(
             if (bytes == null || bytes.isEmpty()) return null
             return runCatching { json.decodeFromString(serializer(), bytes.toString(Charsets.UTF_8)) }.getOrNull()
         }
+    }
+
+    /** What [resolve] settles a Saved Games conflict with. */
+    sealed interface Resolution {
+        /** The server's version, unchanged. */
+        data object KeepMine : Resolution
+        /** The conflicting version, unchanged. */
+        data object KeepTheirs : Resolution
+        /** Both versions merged into a new one. */
+        data class Write(val save: CloudSave) : Resolution
     }
 }
 
@@ -82,13 +103,6 @@ interface SyncedSettings {
     fun adoptMissing(values: Map<String, Boolean>)
 }
 
-/** The worldwide board's identity, as it travels in the save. */
-interface SyncedIdentity {
-    fun export(): WorldwideIdentity?
-    /** Takes [other] if it is newer than this device's. */
-    fun adopt(other: WorldwideIdentity?)
-}
-
 /**
  * Keeps the game, best score, stats and settings in the Play Games snapshot. Port of
  * GameSync.swift with Saved Games in place of iCloud: read on launch and on coming back
@@ -109,8 +123,6 @@ class CloudSync(
     private val marks: KeyValueStore,
     /** Null while signed out (or with Play Games off): nothing is read or written. */
     var cloud: CloudSaves? = null,
-    /** The worldwide board's player, or null to leave it out. */
-    private val identity: SyncedIdentity? = null,
 ) {
     companion object {
         /** Moves in quick succession go up as one write. */
@@ -142,7 +154,6 @@ class CloudSync(
         best = model.best,
         stats = progress.stats,
         settings = settings.export(),
-        worldwide = identity?.export(),
     )
 
     fun saveSoon() {
@@ -185,7 +196,6 @@ class CloudSync(
             }
             progress.adopt(merged.stats)
             settings.adoptMissing(saved.settings)
-            identity?.adopt(merged.worldwide)
         }
         marks.putBoolean(READ_KEY, true)
         val now = local()

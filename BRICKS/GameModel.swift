@@ -93,11 +93,16 @@ final class GameModel: ObservableObject {
     /// Hears a game that has ended here — lost, or given up for a new one — with what the
     /// Worldwide board needs to check it. Only games played from the start on this version.
     var onRunEnded: ((RunRecord) -> Void)?
+    /// Hears a new game starting, so the game-over card stops talking about the last one.
+    var onGameStarted: (() -> Void)?
 
     /// What the Worldwide board is told about the game in progress (see RunRecord).
     private var run: RunStats? = nil
     /// When the player last did something, for counting active play time.
     private var lastActionAt = Date()
+    /// Moves on whenever the board is replaced (a new game, a game taken over from another
+    /// device), so a line clear or blast still in flight from the old board does nothing.
+    private var boardEpoch = 0
 
     private var undoStack: Snapshot? = nil
     /// A deal an undo took back off the tray, waiting to be handed out again.
@@ -165,7 +170,9 @@ final class GameModel: ObservableObject {
         }
         #endif
 
-        restore()
+        // A fresh board (first launch, or a save this build can't read) is a game played
+        // from the start, so it's counted for the Worldwide board.
+        if !restore() { run = RunStats() }
     }
 
     #if DEBUG
@@ -189,6 +196,8 @@ final class GameModel: ObservableObject {
         // A game given up part-way still goes on the Worldwide board, as on Game Center's.
         if !isGameOver { tick(); reportRun() }
         onEvent?(.newGame)
+        onGameStarted?()
+        boardEpoch += 1
         withAnimation(.easeOut(duration: 0.25)) {
             board = Array(
                 repeating: Array(repeating: Cell(), count: GameModel.size),
@@ -310,6 +319,7 @@ final class GameModel: ObservableObject {
         guard otherSavedAt > savedAt, let save = Self.decode(data) else { return false }
 
         apply(save)
+        boardEpoch += 1
         activePower = nil
         clearing = []
         blasting = []
@@ -333,11 +343,14 @@ final class GameModel: ObservableObject {
         #endif
     }
 
-    /// Reloads the last run. A save written by an older build simply starts a fresh game.
-    private func restore() {
+    /// Reloads the last run, returning whether there was one. A save written by an older
+    /// build simply starts a fresh game.
+    @discardableResult
+    private func restore() -> Bool {
         guard let data = UserDefaults.standard.data(forKey: saveKey), let save = Self.decode(data)
-        else { return }
+        else { return false }
         apply(save)
+        return true
     }
 
     private static func decode(_ data: Data) -> SavedGame? {
@@ -438,6 +451,9 @@ final class GameModel: ObservableObject {
     func place(trayIndex: Int, atRow row: Int, col: Int) -> Bool {
         guard tray.indices.contains(trayIndex), let piece = tray[trayIndex] else { return false }
         guard canPlace(piece.shape, atRow: row, col: col) else { return false }
+        // Not while a clear is still on screen: its lines are still full, and the next
+        // placement would find and score them again.
+        guard clearing.isEmpty, blasting.isEmpty else { return false }
 
         undoStack = Snapshot(
             board: board,
@@ -520,8 +536,9 @@ final class GameModel: ObservableObject {
         Haptics.clear(lines: lines)
         Sound.lineClear()
 
+        let epoch = boardEpoch
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.24) { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, self.boardEpoch == epoch else { return }
             withAnimation(.easeOut(duration: 0.2)) {
                 for p in cells {
                     self.board[p.r][p.c] = Cell()
@@ -910,8 +927,9 @@ final class GameModel: ObservableObject {
         }
         Haptics.clear(lines: 1)
 
+        let epoch = boardEpoch
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, self.boardEpoch == epoch else { return }
             withAnimation(.easeOut(duration: 0.22)) {
                 for p in cells {
                     let gift = self.board[p.r][p.c].giftMovesLeft

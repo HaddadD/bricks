@@ -120,10 +120,9 @@ export async function deletePlayer(db: D1Database, playerId: string): Promise<bo
   const results = await db.batch([
     db.prepare("DELETE FROM bests WHERE player_id = ?").bind(playerId),
     db.prepare("DELETE FROM scores WHERE player_id = ?").bind(playerId),
-    db.prepare("DELETE FROM attest_keys WHERE player_id = ?").bind(playerId),
     db.prepare("DELETE FROM players WHERE id = ?").bind(playerId),
   ]);
-  return (results[3]?.meta.changes ?? 0) > 0;
+  return (results[2]?.meta.changes ?? 0) > 0;
 }
 
 // --- Admin blocklist words, cached briefly per isolate --------------------------------

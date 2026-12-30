@@ -42,7 +42,7 @@
 export const MAX_POINTS_PER_MOVE = 36;
 export const MAX_POINTS_SINGLE_MOVE = 88; // documentation: the per-move peak, before gifts
 export const MAX_LINES_PER_MOVE = 6;
-/** Verified games: a move takes at least this long (a drag and drop is never instant). */
+/** A move takes at least this long (a drag and drop is never instant). */
 export const MIN_SECONDS_PER_MOVE = 0.25;
 /** Submissions may arrive late (offline play) but not after this. */
 export const MAX_AGE_MS = 7 * 24 * 3600 * 1000;
@@ -52,19 +52,7 @@ export const MAX_FUTURE_MS = 2 * 60 * 1000;
 export const MAX_DURATION_SECONDS = 30 * 24 * 3600;
 export const MAX_MOVES = 1_000_000;
 
-/**
- * Unverified games (no App Attest / Play Integrity) get stricter limits. These defaults
- * can be overridden with env vars without an app update.
- */
-export const UNVERIFIED_DEFAULTS = {
-  /** Sustained points a move. Without gift bonuses the hard bound is 23. */
-  maxPointsPerMove: 24,
-  minSecondsPerMove: 0.5,
-  /** Seconds between submissions from one player (verified: 5). */
-  submitIntervalSeconds: 30,
-};
-
-export const VERIFIED_SUBMIT_INTERVAL_SECONDS = 5;
+export const SUBMIT_INTERVAL_SECONDS = 5;
 
 export interface GameStats {
   score: number;
@@ -79,7 +67,7 @@ export interface Limits {
   minSecondsPerMove: number;
 }
 
-export const VERIFIED_LIMITS: Limits = {
+export const LIMITS: Limits = {
   maxPointsPerMove: MAX_POINTS_PER_MOVE,
   minSecondsPerMove: MIN_SECONDS_PER_MOVE,
 };

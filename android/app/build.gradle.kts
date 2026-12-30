@@ -115,10 +115,9 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-    // Google Play Games Services v2: sign-in, achievements, leaderboards, Saved Games.
+    // Google Play Games Services v2: sign-in, achievements, leaderboards, Saved Games, and
+    // the server auth code that signs the player in to the worldwide board.
     implementation("com.google.android.gms:play-services-games-v2:22.1.0")
-    // Play Integrity, to prove worldwide-board scores come from a genuine copy on a real device.
-    implementation("com.google.android.play:integrity:1.4.0")
     // Google Play In-App Updates, for the Play build's required updates.
     "playImplementation"("com.google.android.play:app-update-ktx:2.1.0")
     // Play services bring Fragment 1.1, which predates the activity result API Play's
