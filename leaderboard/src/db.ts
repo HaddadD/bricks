@@ -19,100 +19,63 @@ export interface Entry {
   you?: true;
 }
 
+// An account can have different IDs across storefront/test environments. Collapse
+// exact aliases within one service for display only. Generated names, moderation
+// overrides and legacy players aren't evidence of a shared alias.
+const BOARD = `WITH members AS (
+  SELECT b.player_id, p.nickname, b.score, b.platform, b.verified, b.achieved_at,
+    FIRST_VALUE(b.player_id) OVER (
+      PARTITION BY CASE
+        WHEN p.identity IS NULL OR p.name_locked OR p.nickname GLOB 'Player [0-9][0-9][0-9][0-9]'
+          THEN 'id:' || b.player_id
+        ELSE substr(p.identity, 1, 3) || p.nickname END
+      ORDER BY b.score DESC, b.achieved_at, b.player_id
+    ) AS winner
+  FROM bests b JOIN players p ON p.id = b.player_id
+  WHERE b.board = ?1 AND p.hidden = 0
+), ranked AS (
+  SELECT *, RANK() OVER (ORDER BY score DESC) AS rank,
+    ROW_NUMBER() OVER (ORDER BY score DESC, achieved_at, player_id) AS position
+  FROM members WHERE player_id = winner
+)`;
+const MINE = `${BOARD}, mine AS (
+  SELECT * FROM ranked WHERE player_id = (SELECT winner FROM members WHERE player_id = ?2)
+)`;
+
 interface Row {
-  player_id: string;
+  rank: number;
   nickname: string;
   score: number;
   platform: string;
   verified: number;
-  achieved_at: number;
 }
 
-const VISIBLE = "FROM bests b JOIN players p ON p.id = b.player_id WHERE b.board = ?1 AND p.hidden = 0";
-
-/** An entry plus the player it belongs to, which never leaves the server. */
-interface Ranked {
-  playerId: string;
-  entry: Entry;
-}
-
-/**
- * Entries in board order, ranked by score with ties sharing a rank (1, 2, 2, 4); tied
- * players are listed in the order they got there.
- */
-async function ranked(db: D1Database, key: string, offset: number, limit: number): Promise<Ranked[]> {
-  const { results } = await db
-    .prepare(
-      `SELECT b.player_id, p.nickname, b.score, b.platform, b.verified, b.achieved_at ${VISIBLE}
-       ORDER BY b.score DESC, b.achieved_at ASC, b.player_id ASC LIMIT ?2 OFFSET ?3`,
-    )
-    .bind(key, limit, offset)
-    .all<Row>();
-  if (results.length === 0) return [];
-  let rank = 1;
-  if (offset > 0) {
-    const above = await db
-      .prepare(`SELECT COUNT(*) AS n ${VISIBLE} AND b.score > ?2`)
-      .bind(key, results[0]!.score)
-      .first<{ n: number }>();
-    rank = (above?.n ?? 0) + 1;
-  }
-  return results.map((r, i) => {
-    if (i > 0 && r.score !== results[i - 1]!.score) rank = offset + i + 1;
-    return {
-      playerId: r.player_id,
-      entry: { rank, nickname: r.nickname, score: r.score, platform: r.platform, verified: r.verified === 1 },
-    };
-  });
+function entry(r: Row): Entry {
+  return { rank: r.rank, nickname: r.nickname, score: r.score, platform: r.platform, verified: r.verified === 1 };
 }
 
 export async function top(db: D1Database, key: string, limit: number): Promise<Entry[]> {
-  return (await ranked(db, key, 0, limit)).map((r) => r.entry);
+  const { results } = await db.prepare(`${BOARD} SELECT * FROM ranked ORDER BY position LIMIT ?2`)
+    .bind(key, limit).all<Row>();
+  return results.map(entry);
 }
 
-/** The player's entry with `count` entries either side; me is null when they aren't on it. */
 export async function around(
   db: D1Database,
   key: string,
   playerId: string,
   count: number,
 ): Promise<{ me: Entry | null; entries: Entry[] }> {
-  const me = await db
-    .prepare(`SELECT b.score, b.achieved_at ${VISIBLE} AND b.player_id = ?2`)
-    .bind(key, playerId)
-    .first<{ score: number; achieved_at: number }>();
-  if (!me) return { me: null, entries: [] };
-  const pos = await db
-    .prepare(
-      `SELECT COUNT(*) AS n ${VISIBLE} AND (b.score > ?2 OR (b.score = ?2 AND
-         (b.achieved_at < ?3 OR (b.achieved_at = ?3 AND b.player_id < ?4))))`,
-    )
-    .bind(key, me.score, me.achieved_at, playerId)
-    .first<{ n: number }>();
-  const position = pos?.n ?? 0;
-  const offset = Math.max(0, position - count);
-  const list = await ranked(db, key, offset, position - offset + 1 + count);
-  let mine: Entry | null = null;
-  const out = list.map((r) => {
-    if (r.playerId !== playerId) return r.entry;
-    mine = { ...r.entry, you: true };
-    return mine;
-  });
-  return { me: mine, entries: out };
+  const { results } = await db.prepare(
+    `${MINE} SELECT r.*, r.position = m.position AS self FROM ranked r CROSS JOIN mine m
+     WHERE abs(r.position - m.position) <= ?3 ORDER BY r.position`,
+  ).bind(key, playerId, count).all<Row & { self: number }>();
+  const entries = results.map((r): Entry => r.self ? { ...entry(r), you: true } : entry(r));
+  return { me: entries.find((e) => e.you) ?? null, entries };
 }
 
-/** The player's rank on a board, or null if they have no entry or are hidden. */
 export async function rankOf(db: D1Database, key: string, playerId: string): Promise<{ rank: number; score: number } | null> {
-  const me = await db
-    .prepare(`SELECT b.score ${VISIBLE} AND b.player_id = ?2`)
-    .bind(key, playerId)
-    .first<{ score: number }>();
-  if (!me) return null;
-  const above = await db
-    .prepare(`SELECT COUNT(*) AS n ${VISIBLE} AND b.score > ?2`)
-    .bind(key, me.score)
-    .first<{ n: number }>();
-  return { rank: (above?.n ?? 0) + 1, score: me.score };
+  return db.prepare(`${MINE} SELECT rank, score FROM mine`).bind(key, playerId).first<{ rank: number; score: number }>();
 }
 
 /** Removes the player and everything stored about them. */

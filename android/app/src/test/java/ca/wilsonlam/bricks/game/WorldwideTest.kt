@@ -22,6 +22,8 @@ class WorldwideTest : Checks() {
     fun counters() {
         val finished = ArrayList<FinishedGame>()
         val m = timedModel()
+        val live = mutableListOf<FinishedGame>()
+        m.onProgress = { live.add(it) }
         m.onFinished = { finished.add(it) }
         m.newGame()
         for (power in PowerUp.entries) m.testSetPowerUp(power, 0)
@@ -34,6 +36,7 @@ class WorldwideTest : Checks() {
         clock.pump(4.0)
         m.place(1, 0, 5)        // completes row 0
         pump()
+        check(live.last().gameId == firstId && live.last().lines == 1 && finished.isEmpty(), "progress after a clear")
         check(m.run?.moves == 2, "every placement counts (${m.run?.moves})")
         check(m.run?.lines == 1, "every line counts (${m.run?.lines})")
 
@@ -313,6 +316,26 @@ class WorldwideTest : Checks() {
         server.replies.add(accepted)
         w.playGamesStatus(true)
         check(w.pendingCount == 0 && body(server.scores.single().third).text("playerId") == id, "sent once signed in, as that player")
+    }
+
+    @Test
+    fun liveScores() {
+        val server = FakeServer()
+        val w = signedIn(server)
+        val first = game()
+        w.progress(first)
+        w.progress(first.copy(score = 510, endedAt = first.endedAt + 10))
+        w.progress(first.copy(score = 520, endedAt = first.endedAt + 60))
+        val live = server.requests.filter { it.second == "/v1/progress" }
+        check(live.size == 2 && w.pendingCount == 0, "offline snapshots are throttled and never block finals")
+        val data = body(live.last().third)
+        check(data.text("playerId") == id && data.text("savedAt") != null && "endedAt" !in data, "signed live payload")
+        server.replies.add(accepted)
+        w.submit(first)
+        check(server.scores.size == 1, "final game still posts")
+        w.playGamesStatus(false)
+        w.progress(game(2))
+        check(server.requests.last().second == "/v1/scores", "no signed-out progress")
     }
 
     @Test

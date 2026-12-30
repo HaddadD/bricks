@@ -35,9 +35,10 @@ tools/smoke.sh     read-only check of a deployment
    start): `POST /v1/players` with the account proof. Keep the returned `playerId` on the
    device. **`playerId` is the player's credential**: never show it, log it or put it
    anywhere public. Each sign-in also brings the board name up to date with the account.
-2. **Each finished game** while signed in: `POST /v1/scores`. Keep games that couldn't be
+2. **During a game**, send progress to `POST /v1/progress` when the score improves.
+3. **Each finished game** while signed in: `POST /v1/scores`. Keep games that couldn't be
    sent (offline) and send them later, oldest first.
-3. **Show the boards** with `GET /v1/boards/...`. Anyone can read them, signed in or not.
+4. **Show the boards** with `GET /v1/boards/...`. Anyone can read them, signed in or not.
 
 Counting `moves` and `lines` (the server's bounds depend on it):
 
@@ -47,7 +48,7 @@ Counting `moves` and `lines` (the server's bounds depend on it):
   relaunch and the iPhone ↔ Watch hand-off). Only submit games whose counters started at a
   new game: a game already in progress when the app updates has no honest move count.
 - `durationSeconds` = active play time in whole seconds; `endedAt` = Unix seconds.
-- `gameId` = a UUID made when the game starts. Each game can be submitted once.
+- `gameId` = a UUID made when the game starts. Each game can have multiple progress updates and one final submission.
 
 ## API reference
 
@@ -108,6 +109,20 @@ player is `Player 1234`, the same number every time.
 `playerId` (optional) is the ID an older app made with a nickname. If that player has no
 account yet, this account takes it over, keeping its scores; otherwise it is ignored.
 
+### `POST /v1/progress` — in-progress games
+
+Use the score request below with `savedAt` (Unix seconds at the move) in place of
+`endedAt`. Keep the same game ID through completion. The response, authentication,
+score checks and rate limits are the same. Send only improved scores, at most once
+a minute, and prioritize the final submission. An update counts for all-time and
+the UTC week of the save. Later scores cannot reduce a best, even after an undo.
+
+Only the owner can replace a snapshot, with a newer save and at least as many moves.
+A final submission closes the game. Conflicts return 409 and leave the boards intact.
+The scores table keeps the latest snapshot (`in_progress = 1`, save time in `ended_at`)
+until replaced, finalized or pruned. Clients that only send finished games still work.
+The server cannot read devices' local saves or iCloud data.
+
 ### `POST /v1/scores`
 
 ```json
@@ -136,7 +151,14 @@ ignored. `verified` is always true now: every game comes from a signed-in accoun
                      { "rank": 2, "nickname": "Carol", "score": 3000, "platform": "macos", "verified": true } ] }
 ```
 
-Each player appears once, with their best. Ties share a rank (1, 2, 2, 4) and are listed
+Each account keeps its own best. On each board, visible accounts with exactly the same
+display name from the same service share one row and rank. The highest score wins, then
+the earliest achievement. This also applies to personal ranks and nearby entries.
+Legacy accounts, admin overrides and placeholders like `Player 1234` stay separate.
+Names can collide after filtering or truncation. This rule only affects display and
+never changes account ownership, authentication, or score history.
+
+Ties share a rank (1, 2, 2, 4) and are listed
 in the order they got there. `verified=only` is kept for older apps; since every game is
 from a signed-in account, it shows the same board (scores from before 1.9 that weren't
 attested aside).

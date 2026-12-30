@@ -214,6 +214,31 @@ describe("score submission", () => {
     expect((await h.submit(h.game(id, { platform: "windows" }))).status).toBe(400);
   });
 
+  it("ranks progress on both boards, protects ownership and accepts a final game once", async () => {
+    const h = await harness();
+    const id = await h.register("Apple Ace");
+    const other = (await h.signInAndroid("g9", "Droid")).body.playerId;
+    const game = h.game(id);
+    const save = (changes = {}) => {
+      h.now += 6 * SEC;
+      return h.call("POST", "/v1/progress", { ...game, savedAt: Math.floor(h.now / SEC), ...changes });
+    };
+    expect((await save({ score: 999999 })).status).toBe(422);
+    expect(await save()).toMatchObject({ status: 201, body: { weekly: { best: 1200 }, alltime: { best: 1200 } } });
+    expect((await save({ playerId: other, platform: "android" })).status).toBe(409);
+    expect((await save({ savedAt: game.endedAt })).status).toBe(409);
+    expect((await save({ moves: 100 })).status).toBe(409);
+    expect((await save({ score: 1500, moves: 140 })).body.alltime.best).toBe(1500);
+    expect(await count("SELECT COUNT(*) AS n FROM scores WHERE in_progress = 1")).toBe(1);
+    h.now += 6 * SEC;
+    expect(await h.submit({ ...game, score: 1490, moves: 140 })).toMatchObject({
+      status: 201, body: { alltime: { best: 1500 }, weekly: { best: 1500 } },
+    });
+    expect((await save({ score: 1800, moves: 160 })).status).toBe(409);
+    expect(await count("SELECT COUNT(*) AS n FROM scores WHERE in_progress = 0")).toBe(1);
+    expect((await save({ ...h.game(other), platform: "android" })).status).toBe(201);
+  });
+
   it("rejects a replayed gameId", async () => {
     const h = await harness();
     const id = await h.register();
@@ -258,6 +283,28 @@ describe("boards", () => {
     const r = await h.submit(h.game(id, { platform, score, moves: 300, lines: 50, durationSeconds: 900 }));
     expect(r.status, JSON.stringify(r.body)).toBe(201);
   }
+
+  it("collapses duplicate service aliases before ranking, limiting and locating a player", async () => {
+    const h = await harness();
+    const a = await h.register("Same");
+    const b = await h.register("Same");
+    const c = (await h.signInAndroid("another", "Same")).body.playerId;
+    await submit(h, a, 3000);
+    await submit(h, b, 2500);
+    await submit(h, c, 2000, "android");
+    for (const board of ["alltime", "weekly"]) {
+      const path = "/v1/boards/" + board;
+      const list = (await h.call("GET", path + "?limit=2")).body.entries;
+      expect(list).toMatchObject([{ rank: 1, score: 3000 }, { rank: 2, score: 2000 }]);
+      expect((await h.call("GET", path + "/around/" + b + "?count=0")).body.me)
+        .toEqual({ ...list[0], you: true });
+    }
+    await submit(h, b, 4000);
+    expect((await h.call("GET", "/v1/boards/alltime/around/" + a)).body.me.score).toBe(4000);
+    await h.admin("POST", "/v1/admin/players/" + b + "/hide");
+    expect((await h.call("GET", "/v1/boards/alltime/around/" + a)).body.me.score).toBe(3000);
+    expect((await h.call("GET", "/v1/boards/alltime/around/" + b)).body.me).toBeNull();
+  });
 
   it("ranks best scores, ties sharing a rank in the order they got there", async () => {
     const h = await harness();

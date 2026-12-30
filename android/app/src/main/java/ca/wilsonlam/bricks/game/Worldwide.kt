@@ -215,6 +215,7 @@ class Worldwide(
             val was = playGamesSignedIn
             playGamesSignedIn = false
             confirmed = false
+            lastProgress = null
             session++
             if (was) onChange?.invoke()
             return
@@ -295,7 +296,29 @@ class Worldwide(
     fun submit(game: FinishedGame) {
         if (!canSignIn || !playGamesSignedIn) return
         if (game.moves <= 0 || game.score <= 0) return
-        val body = buildJsonObject {
+        queue.add(Pending(scoreBody(game).toString(), playerId = if (confirmed) identity.playerId else null))
+        saveQueue()
+        flush()
+    }
+
+    private var lastProgress: FinishedGame? = null
+
+    /** Best effort only. Final scores always have priority and their own durable queue. */
+    fun progress(game: FinishedGame) {
+        if (!canPost || flushing || game.moves <= 0 || game.score <= 0) return
+        val id = identity.playerId ?: return
+        val previous = lastProgress
+        if (previous != null && previous.gameId == game.gameId &&
+            (game.score <= previous.score || game.endedAt - previous.endedAt < 60)) return
+        lastProgress = game
+        val body = scoreBody(game, id).toString()
+        worker.background {
+            try { http.send("POST", "/v1/progress", body) } catch (_: IOException) { /* next snapshot */ }
+        }
+    }
+
+    private fun scoreBody(game: FinishedGame, livePlayer: String? = null) =
+        buildJsonObject {
             put("platform", PLATFORM)
             put("appVersion", appVersion)
             put("score", game.score)
@@ -303,12 +326,12 @@ class Worldwide(
             put("moves", game.moves)
             put("durationSeconds", game.durationSeconds)
             put("gameId", game.gameId)
-            put("endedAt", game.endedAt)
+            if (livePlayer == null) put("endedAt", game.endedAt)
+            else {
+                put("savedAt", game.endedAt)
+                put("playerId", livePlayer)
+            }
         }
-        queue.add(Pending(body.toString(), playerId = if (confirmed) identity.playerId else null))
-        saveQueue()
-        flush()
-    }
 
     /** Sends whatever is waiting, one at a time. Called after a game, on signing in and on resume. */
     fun flush() {

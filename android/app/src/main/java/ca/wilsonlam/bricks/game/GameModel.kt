@@ -163,6 +163,7 @@ class GameModel(
      * Hears each game as it ends — game over, or abandoned for a new one with moves made —
      * once per game, for the worldwide board.
      */
+    var onProgress: ((FinishedGame) -> Unit)? = null
     var onFinished: ((FinishedGame) -> Unit)? = null
 
     /** The worldwide board's counters for the game in progress; null for a game started before them. */
@@ -583,6 +584,8 @@ class GameModel(
             isGameOver = true
             onEvent?.invoke(GameEvent.GameOver)
             finishRun()
+        } else {
+            run?.takeIf { !it.reported && it.moves > 0 }?.let { onProgress?.invoke(snapshot(it)) }
         }
 
         persist()
@@ -604,13 +607,13 @@ class GameModel(
         if (r.reported || r.moves == 0) return
         val done = ticked(r).copy(reported = true)
         run = done
-        onFinished?.invoke(
-            FinishedGame(
-                gameId = done.gameId, score = score, lines = done.lines, moves = done.moves,
-                durationSeconds = done.activeMillis / 1000, endedAt = now() / 1000,
-            )
-        )
+        onFinished?.invoke(snapshot(done))
     }
+
+    private fun snapshot(stats: RunStats) = FinishedGame(
+        gameId = stats.gameId, score = score, lines = stats.lines, moves = stats.moves,
+        durationSeconds = stats.activeMillis / 1000, endedAt = now() / 1000,
+    )
 
     // MARK: - Milestones
 

@@ -96,6 +96,7 @@ class BricksApp : Application() {
             appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         )
         worldwide.onChange = { worldwideVersion.value += 1 }
+        model.onProgress = { if (!staged) worldwide.progress(it) }
         model.onFinished = { if (!staged) worldwide.submit(it) }
 
         progress = PlayerProgress(store, scheduler, games = playGames, sentStore = sent)

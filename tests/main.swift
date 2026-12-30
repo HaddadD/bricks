@@ -332,6 +332,8 @@ check(m14.canPlaceAnywhere(bar(1)), "the new board is empty")
 print("\nWorldwide record")
 var runs: [RunRecord] = []
 let w1 = fresh()
+var snapshots: [RunRecord] = []
+w1.onRunProgress = { snapshots.append($0) }
 w1.onRunEnded = { runs.append($0) }
 // A row of five plus another five clears one line.
 w1.testSetTray([TrayPiece(shape: bar(5)), TrayPiece(shape: bar(5)), TrayPiece(shape: bar(1))])
@@ -341,11 +343,13 @@ pump(0.5)
 w1.testSetPowerUp(.undo, 1)
 w1.tapPowerUp(.undo)
 pump(0.3)
-check(runs.isEmpty, "nothing is sent while the game goes on")
+check(runs.isEmpty && snapshots.last?.moves == 2 && snapshots.last?.lines == 1,
+      "progress includes settled clears and leaves the game open")
 // Give up for a new game: the game so far is sent, with the undone move still counted.
 w1.newGame()
 check(runs.count == 1, "a game given up part-way is sent once (got \(runs.count))")
 if let r = runs.first {
+    check(r.gameId == snapshots.last?.gameId, "progress and final use one game ID")
     check(r.moves == 2, "moves count every placement, undone ones too (got \(r.moves))")
     check(r.lines == 1, "lines count the undone clear too (got \(r.lines))")
     check(r.durationSeconds >= 1, "play time is at least a second")

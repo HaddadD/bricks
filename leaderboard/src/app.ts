@@ -220,12 +220,13 @@ const submitScore: Handler = async (c) => {
   const platform = platformOf(body);
   const appVersion = str(body, "appVersion", APP_VERSION);
   const gameId = str(body, "gameId", GAME_ID);
+  const progress = c.url.pathname === "/v1/progress";
   const stats = {
     score: int(body, "score"),
     lines: int(body, "lines"),
     moves: int(body, "moves"),
     durationSeconds: int(body, "durationSeconds"),
-    endedAtMs: int(body, "endedAt") * 1000,
+    endedAtMs: int(body, progress ? "savedAt" : "endedAt") * 1000,
   };
   const now = c.deps.now();
 
@@ -263,22 +264,23 @@ const submitScore: Handler = async (c) => {
       .bind(prev, playerId, now)
       .run()
       .catch(() => undefined);
-  const dup = await c.env.DB.prepare("SELECT 1 FROM scores WHERE game_id = ?").bind(gameId).first();
-  if (dup) {
-    await release();
-    throw new HttpError(409, "duplicate_game", "This game was already submitted.");
-  }
-
   const week = weekOf(stats.endedAtMs);
   // Every game is from a signed-in account now, so every one counts as verified; the ':v'
   // boards stay for clients that ask for ?verified=only.
   const best = (board: string) =>
     c.env.DB.prepare(BEST_UPSERT).bind(board, playerId, stats.score, platform, 1, now);
+  // D1 rolls back the entire batch on a unique constraint violation. Only the
+  // owner may replace a live snapshot. A final submission always closes it,
+  // even after an undo or if the device clock changed during handoff.
   const statements = [
     c.env.DB.prepare(
+      `DELETE FROM scores WHERE game_id = ? AND player_id = ? AND in_progress = 1
+       AND (? = 0 OR (ended_at < ? AND moves <= ?))`,
+    ).bind(gameId, playerId, Number(progress), stats.endedAtMs, stats.moves),
+    c.env.DB.prepare(
       `INSERT INTO scores (game_id, player_id, score, lines, moves, duration_seconds, platform,
-         app_version, verified, proof, verdict, week, ended_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, NULL, ?, ?, ?)`,
+         app_version, verified, proof, verdict, week, ended_at, created_at, in_progress)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, NULL, ?, ?, ?, ?)`,
     ).bind(
       gameId,
       playerId,
@@ -292,6 +294,7 @@ const submitScore: Handler = async (c) => {
       week,
       stats.endedAtMs,
       now,
+      Number(progress),
     ),
     best("all"),
     best(`w:${week}`),
@@ -435,7 +438,7 @@ const adminScores: Handler = async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT s.id, s.game_id AS gameId, s.player_id AS playerId, p.nickname, s.score, s.lines, s.moves,
        s.duration_seconds AS durationSeconds, s.platform, s.app_version AS appVersion, s.verified,
-       s.proof, s.verdict, s.week, s.ended_at AS endedAt, s.created_at AS createdAt
+       s.proof, s.verdict, s.in_progress AS inProgress, s.week, s.ended_at AS endedAt, s.created_at AS createdAt
      FROM scores s JOIN players p ON p.id = s.player_id
      WHERE (?1 IS NULL OR s.player_id = ?1)
      ORDER BY s.created_at DESC LIMIT ?2`,
@@ -531,6 +534,7 @@ const adminUnblock: Handler = async (c, { word }) => {
 const ROUTES: Route[] = [
   route("POST", "/v1/players", signIn),
   route("POST", "/v1/scores", submitScore),
+  route("POST", "/v1/progress", submitScore),
   route("GET", "/v1/boards/:board", getBoard),
   route("GET", "/v1/boards/:board/around/:playerId", getAround),
   route("GET", "/v1/admin/players", admin(adminPlayers)),

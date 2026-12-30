@@ -92,6 +92,7 @@ final class GameModel: ObservableObject {
     var onSaved: ((Data, Date) -> Void)?
     /// Hears a game that has ended here — lost, or given up for a new one — with what the
     /// Worldwide board needs to check it. Only games played from the start on this version.
+    var onRunProgress: ((RunRecord) -> Void)?
     var onRunEnded: ((RunRecord) -> Void)?
     /// Hears a new game starting, so the game-over card stops talking about the last one.
     var onGameStarted: (() -> Void)?
@@ -246,12 +247,15 @@ final class GameModel: ObservableObject {
         lastActionAt = now
     }
 
-    /// Hands the finished game on, once.
-    private func reportRun() {
+    /// Live snapshots leave the run open for a single final submission.
+    private func reportRun(final: Bool = true) {
         guard var current = run, !current.reported, current.moves > 0 else { return }
-        current.reported = true
-        run = current
-        onRunEnded?(RunRecord(
+        if final {
+            current.reported = true
+            run = current
+        }
+        let notify = final ? onRunEnded : onRunProgress
+        notify?(RunRecord(
             gameId: current.gameId, score: score, moves: current.moves, lines: current.lines,
             durationSeconds: max(1, Int(current.activeSeconds.rounded())),
             endedAt: Int(Date().timeIntervalSince1970)
@@ -675,6 +679,8 @@ final class GameModel: ObservableObject {
             }
             onEvent?(.gameOver)
             reportRun()
+        } else {
+            reportRun(final: false)
         }
 
         persist()
@@ -1092,7 +1098,7 @@ extension GameModel {
 }
 #endif
 
-/// A game that has ended, as the Worldwide board is sent it.
+/// A snapshot of a game. endedAt is the capture time for a live score.
 struct RunRecord: Codable, Equatable {
     var gameId: String
     var score: Int

@@ -220,6 +220,21 @@ final class Worldwide: ObservableObject {
 
     // MARK: - Games
 
+    // Live updates are best effort. Never let a failed snapshot block the final queue.
+    private var lastProgress: (player: String, game: String, score: Int, time: Int)?
+
+    func progress(_ run: RunRecord) {
+        guard status == .signedIn, let account, teamPlayerID == account.teamPlayerID,
+              !sending, run.score > 0 else { return }
+        if let last = lastProgress, last.player == account.playerId, last.game == run.gameId,
+           run.score <= last.score || run.endedAt - last.time < 60 { return }
+        lastProgress = (account.playerId, run.gameId, run.score, run.endedAt)
+        Task {
+            guard self.account == account, self.teamPlayerID == account.teamPlayerID else { return }
+            _ = await submit(run, playerId: account.playerId, live: true)
+        }
+    }
+
     /// A game that ended on this device. Like Game Center's leaderboards, the board only
     /// takes it from a signed-in player; it's kept until the server has it, so a game
     /// finished offline goes up later.
@@ -310,14 +325,15 @@ final class Worldwide: ObservableObject {
 
     private enum Outcome { case done(Posting), wait(Int), signInAgain, later }
 
-    private func submit(_ run: RunRecord, playerId: String) async -> Outcome {
+    private func submit(_ run: RunRecord, playerId: String, live: Bool = false) async -> Outcome {
         let body: [String: Any] = [
             "playerId": playerId, "platform": Self.platform, "appVersion": Self.appVersion,
             "score": run.score, "lines": run.lines, "moves": run.moves,
-            "durationSeconds": run.durationSeconds, "gameId": run.gameId, "endedAt": run.endedAt,
+            "durationSeconds": run.durationSeconds, "gameId": run.gameId,
+            (live ? "savedAt" : "endedAt"): run.endedAt,
         ]
         do {
-            let (status, json) = try await request("POST", "/v1/scores", body: body)
+            let (status, json) = try await request("POST", live ? "/v1/progress" : "/v1/scores", body: body)
             switch status {
             case 201:
                 // A game that ended last week went on last week's board: no "this week" rank.
