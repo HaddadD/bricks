@@ -140,6 +140,23 @@ final class BRICKSUITests: XCTestCase {
     // MARK: - iPhone Duo's outer display
 
     #if os(iOS)
+    func testWorldwideClose() {
+        app.terminate()
+        app.launchArguments += ["-worldwide", "YES"]
+        app.launch()
+        let close = app.buttons["worldwide-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 8))
+        XCTAssertTrue(close.isHittable)
+        let original = close.frame
+        app.swipeUp()
+        XCTAssertTrue(close.isHittable)
+        XCTAssertEqual(close.frame, original)
+        snapshot("worldwide-scrolled")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(board.waitForExistence(timeout: 3))
+    }
+
     /// Where the power-ups fold into the trailing system column (the Duo's outer
     /// display), they stay folded until asked for and fold away again after a use.
     func testPowerUpRailFoldsAway() throws {

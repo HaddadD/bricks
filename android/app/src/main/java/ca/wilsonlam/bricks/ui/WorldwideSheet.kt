@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LaptopMac
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.Public
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -81,20 +83,34 @@ fun WorldwideSheet(worldwide: Worldwide, version: Int, onSignIn: () -> Unit, onD
             Modifier
                 .fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(colors.backgroundTop, colors.backgroundBottom)))
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp)
-                .padding(top = 10.dp, bottom = 24.dp)
+                .padding(top = 10.dp)
                 .testTag("worldwide-sheet"),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Box(Modifier.width(38.dp).height(5.dp).background(colors.inkSoft.copy(alpha = 0.4f), RoundedCornerShape(50)))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Public, contentDescription = null, tint = Bricks.playEnd, modifier = Modifier.size(24.dp))
-                Text(stringResource(R.string.worldwide), style = rounded(22f, FontWeight.Black, colors.ink))
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+                IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterStart).testTag("worldwide-close")) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.done), tint = colors.ink)
+                }
+                Row(
+                    modifier = Modifier.padding(horizontal = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Filled.Public, contentDescription = null, tint = Bricks.playEnd, modifier = Modifier.size(24.dp))
+                    Text(stringResource(R.string.worldwide), style = rounded(22f, FontWeight.Black, colors.ink), maxLines = 2)
+                }
             }
-            Who(worldwide, onSignIn)
-            Boards(worldwide, version)
+            Column(
+                Modifier.fillMaxWidth().weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 22.dp).padding(bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Who(worldwide, onSignIn)
+                Boards(worldwide, version)
+            }
         }
     }
 }

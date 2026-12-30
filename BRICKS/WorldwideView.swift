@@ -16,18 +16,24 @@ struct WorldwideView: View {
             LinearGradient(colors: [Theme.backgroundTop, Theme.backgroundBottom], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
 
-            ScrollView {
-                VStack(spacing: 14) {
-                    header
-                    you
-                    picker
-                    list
+            // Keep controls inside the safe area, including the Duo's outer display.
+            VStack(spacing: 0) {
+                header
+                    .padding(.horizontal, compact ? 4 : 16)
+                    .padding(.vertical, compact ? 0 : 8)
+
+                ScrollView {
+                    VStack(spacing: 14) {
+                        you
+                        picker
+                        list
+                    }
+                    .padding(.horizontal, compact ? 4 : 20)
+                    .padding(.bottom, compact ? 4 : 18)
+                    #if os(tvOS)
+                    .frame(maxWidth: 900)
+                    #endif
                 }
-                .padding(.horizontal, compact ? 4 : 20)
-                .padding(.vertical, compact ? 4 : 18)
-                #if os(tvOS)
-                .frame(maxWidth: 900)
-                #endif
             }
         }
         #if os(macOS) || os(visionOS)
@@ -51,17 +57,32 @@ struct WorldwideView: View {
     // MARK: - Parts
 
     private var header: some View {
-        ZStack {
+        let target: CGFloat = compact ? 34 : 44 * scale
+        return HStack(spacing: 4) {
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: (compact ? 13 : 16) * scale, weight: .bold))
+                    .foregroundColor(Theme.ink)
+                    .frame(width: target, height: target)
+                    .background(Circle().fill(Theme.card))
+                    .contentShape(Rectangle())
+            }
+            #if !os(tvOS)
+            .buttonStyle(.plain)
+            #endif
+            #if os(macOS) || os(iOS) || os(visionOS)
+            .keyboardShortcut(.cancelAction)
+            #endif
+            .accessibilityLabel("Done")
+            .accessibilityIdentifier("worldwide-close")
+
             Text("Worldwide")
                 .font(.system(size: compact ? 17 : 22, weight: .black, design: .rounded))
                 .foregroundColor(Theme.ink)
-            if Platform.sheetsNeedDoneButton && !compact {
-                Button("Done") { dismiss() }
-                    #if os(macOS) || os(visionOS)
-                    .keyboardShortcut(.defaultAction)
-                    #endif
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+                .frame(maxWidth: .infinity)
+            Color.clear.frame(width: target, height: 1)
         }
     }
 
