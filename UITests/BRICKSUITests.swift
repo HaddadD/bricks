@@ -157,6 +157,27 @@ final class BRICKSUITests: XCTestCase {
         XCTAssertTrue(board.waitForExistence(timeout: 3))
     }
 
+    func testBlastHintClearsTray() throws {
+        let rail = app.buttons["power-rail"]
+        guard rail.waitForExistence(timeout: 5) else {
+            throw XCTSkip("Requires the folded power-up rail")
+        }
+        let before = board.frame
+        rail.tap()
+        let bomb = app.buttons["power-bomb"]
+        XCTAssertTrue(bomb.waitForExistence(timeout: 3))
+        snapshot("blast-rail-open")
+        bomb.tap()
+        let hint = app.staticTexts["Tap where you want the 3×3 blast"]
+        XCTAssertTrue(hint.waitForExistence(timeout: 3))
+        XCTAssertLessThanOrEqual(hint.frame.maxY, scoreText.frame.minY)
+        XCTAssertEqual(board.frame, before)
+        for index in 0..<3 {
+            XCTAssertLessThan(hint.frame.maxY, tray(index).frame.minY)
+        }
+        snapshot("blast-hint")
+    }
+
     /// Where the power-ups fold into the trailing system column (the Duo's outer
     /// display), they stay folded until asked for and fold away again after a use.
     func testPowerUpRailFoldsAway() throws {
