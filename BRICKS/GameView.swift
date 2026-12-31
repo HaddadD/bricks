@@ -107,14 +107,11 @@ struct GameView: View {
                     .allowsHitTesting(false)
                 }
 
-                if let hint = currentHint {
-                    banner(text: hint, tint: model.activePower?.bannerTint ?? Theme.bannerTint, wide: wide, short: rail)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
-
-                if let toast = model.toast, model.activePower == nil, placing == nil {
-                    banner(text: toast, tint: model.toastPower?.bannerTint ?? Theme.bannerTint, wide: wide, short: rail)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                if !rail {
+                    messages
+                        .padding(.top, (wide ? 14 : 78) * scale)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .allowsHitTesting(false)
                 }
 
                 if model.isGameOver {
@@ -211,12 +208,19 @@ struct GameView: View {
                 .padding(.horizontal, 22)
                 .padding(.top, 4)
 
-            Spacer(minLength: 6)
+            if showsBar {
+                Spacer(minLength: 6)
+            } else {
+                // Reserve the same gap with or without a message so arming a power
+                // never moves the board under a finger or covers the Duo's tray.
+                Color.clear
+                    .frame(height: 44)
+                    .allowsHitTesting(false)
+                    .overlay { messages.padding(.horizontal, 12).allowsHitTesting(false) }
+            }
 
             boardBlock(cell: cell)
-                // Nudges the block 12pt down. The three flexible spacers each give
-                // back a third of any padding added here, so the value is 18.
-                .padding(.top, 18)
+                .padding(.top, showsBar ? 18 : 0)
 
             Spacer(minLength: 6)
 
@@ -459,30 +463,29 @@ struct GameView: View {
         .id(model.combo)
     }
 
-    /// A message capsule, in the same filled look the combo badge wears: white type on
-    /// the tint rather than outlined in it, since anything to do with a power-up is
-    /// filled in that power-up's own colour and the pastels are too light to carry it.
-    ///
-    /// Phones show it in the gap between the header and the score; wide layouts have no
-    /// such gap, so it sits in the header row's empty middle instead. A short screen
-    /// (the Duo's outer display) has neither, so it goes over the tray.
-    private func banner(text: String, tint: Color, wide: Bool, short: Bool) -> some View {
-        VStack {
-            if short { Spacer() }
-            Text(text)
-                .font(.system(size: 14 * scale, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
-                .padding(.horizontal, 16 * scale)
-                .padding(.vertical, 9 * scale)
-                .background(
-                    Capsule().fill(tint)
-                        .shadow(color: tint.opacity(0.45), radius: 8, y: 3)
-                )
-                .padding(.top, short ? 0 : (wide ? 14 : 78) * scale)
-                .padding(.bottom, short ? 40 : 0)
-            if !short { Spacer() }
+    @ViewBuilder
+    private var messages: some View {
+        if let hint = currentHint {
+            banner(text: hint, tint: model.activePower?.bannerTint ?? Theme.bannerTint)
+        } else if let toast = model.toast, model.activePower == nil, placing == nil {
+            banner(text: toast, tint: model.toastPower?.bannerTint ?? Theme.bannerTint)
         }
-        .allowsHitTesting(false)
+    }
+
+    private func banner(text: String, tint: Color) -> some View {
+        Text(text)
+            .font(.system(size: 14 * scale, weight: .heavy, design: .rounded))
+            .foregroundColor(.white)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, 16 * scale)
+            .padding(.vertical, 9 * scale)
+            .background(
+                Capsule().fill(tint)
+                    .shadow(color: tint.opacity(0.45), radius: 8, y: 3)
+            )
+            .transition(.move(edge: .top).combined(with: .opacity))
     }
 
     /// What the banner says: an armed power-up's instructions, or how to place a piece

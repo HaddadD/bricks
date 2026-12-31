@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize()) {
                     game?.let { GameScreen(it, app.model, app.settings, app.effects, startWithSettings, games) }
                     if (showingWorldwide) {
-                        WorldwideSheet(app.worldwide, worldwideVersion, onDismiss = { showingWorldwide = false })
+                        WorldwideSheet(app.worldwide, worldwideVersion, onSignIn = { playGames.signIn() }, onDismiss = { showingWorldwide = false })
                     }
                     // A required update covers the game, which stays saved underneath.
                     update?.let {

@@ -246,4 +246,26 @@ class CloudSyncTest : Checks() {
         check(!watch.adopt("not a game", 120_000, 0), "a garbled game from the other device is ignored")
         check(!watch.adopt("", 0, 4321) && watch.best == 4321, "a better best score is kept even when the game isn't")
     }
+
+    @Test
+    fun conflictsNeverOverwriteWhatCantBeRead() {
+        val older = CloudSave(game = "old", savedAt = 100, best = 50)
+        val newer = CloudSave(game = "new", savedAt = 200, best = 80)
+
+        check(CloudSave.resolve(null, true, newer, false) == CloudSave.Resolution.KeepMine,
+            "a server version this build can't read is kept, not overwritten by the readable one")
+        check(CloudSave.resolve(older, false, null, true) == CloudSave.Resolution.KeepTheirs,
+            "...and so is a conflicting version it can't read")
+        check(CloudSave.resolve(null, true, null, true) == CloudSave.Resolution.KeepMine,
+            "two unreadable versions: the server's stays")
+        check(CloudSave.resolve(null, false, null, false) == CloudSave.Resolution.KeepMine,
+            "two empty versions: nothing to write")
+
+        val merged = CloudSave.resolve(older, false, newer, false)
+        check(merged is CloudSave.Resolution.Write && merged.save.game == "new" && merged.save.best == 80,
+            "two readable versions merge: the newer game, the better best ($merged)")
+        val fromEmpty = CloudSave.resolve(null, false, older, false)
+        check(fromEmpty is CloudSave.Resolution.Write && fromEmpty.save.game == "old",
+            "an empty server version takes the other one ($fromEmpty)")
+    }
 }

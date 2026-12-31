@@ -1,6 +1,6 @@
 # BRICKS! leaderboard — Cloudflare Worker + D1 (+ KV for challenges and rate limits).
 # No account ID here on purpose: wrangler takes it from the logged-in account.
-# Secrets (never in this file): ADMIN_TOKEN, GOOGLE_SA_JSON. See README.md.
+# Secrets (never in this file): ADMIN_TOKEN, GOOGLE_WEB_CLIENT_SECRET. See README.md.
 
 name = "bricks-leaderboard"
 main = "src/index.ts"
@@ -31,16 +31,10 @@ binding = "KV"
 id = "3617c861f5794ddda588f6aa37c43a84"
 
 [vars]
-# App Attest App IDs, comma-separated: <Team ID>.<bundle ID>. Its SHA-256 is the rpIdHash
-# Apple signs. The Watch app has its own bundle ID, so it is listed too.
-APPLE_APP_ID = "76C669ZZ43.ca.wilsonlam.bricks,76C669ZZ43.ca.wilsonlam.bricks.watchkitapp"
-# Android package name Play Integrity verdicts must name.
-ANDROID_PACKAGE = "ca.wilsonlam.bricks"
-# Platforms whose submissions must carry a valid proof; anything else may be sent
-# unverified (verified = 0, stricter limits). "all", or comma-separated from:
-# ios, ipados, macos, tvos, visionos, watchos, android. Changes need no app update.
-# Wilson's call (2026-12-01): only verified scores, on every platform.
-REQUIRE_ATTESTATION = "all"
-# Set to "1" to accept App Attest keys from the development environment (Xcode builds).
-# TestFlight and App Store builds use production, so leave this empty in production.
-ALLOW_DEV_ATTESTATION = ""
+# Bundle IDs a Game Center identity signature may name: the app (iPhone, iPad, Mac,
+# Apple TV, Vision Pro) and its Watch app.
+APPLE_BUNDLE_IDS = "ca.wilsonlam.bricks,ca.wilsonlam.bricks.watchkitapp"
+# The web OAuth client (Google Cloud project regal-eon-175508, linked to Play Games as a
+# game server credential) whose server auth codes the Android app sends. Its secret is
+# GOOGLE_WEB_CLIENT_SECRET.
+GOOGLE_WEB_CLIENT_ID = "1017526365047-lcdhsinf1j4lqv24k0jm7kc6jie6v7f6.apps.googleusercontent.com"

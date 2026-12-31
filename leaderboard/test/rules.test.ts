@@ -1,67 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { derSignatureToRaw, fromBase64 } from "../src/bytes";
-import { canonicalJson, CanonicalError, signedBytes } from "../src/canonical";
-import { decodeCbor } from "../src/cbor";
-import { checkShape, findBlocked, placeholderName, validateNickname, compile } from "../src/nickname";
 import {
-  implausible,
-  MAX_POINTS_PER_MOVE,
-  UNVERIFIED_DEFAULTS,
-  VERIFIED_LIMITS,
-  type GameStats,
-} from "../src/plausibility";
+  checkShape,
+  compile,
+  findBlocked,
+  nicknameFromAccount,
+  placeholderName,
+  validateNickname,
+} from "../src/nickname";
+import { implausible, LIMITS, MAX_POINTS_PER_MOVE, type GameStats } from "../src/plausibility";
 import { isWeekKey, weekOf } from "../src/week";
-import { encodeCbor } from "./cbor-encode";
-
-describe("canonical JSON", () => {
-  it("sorts keys, drops whitespace and the proof", () => {
-    const body = { score: 10, proof: { kind: "x" }, appVersion: "1.8 (2)", a: [3, { z: 1, b: null }], ok: true };
-    expect(new TextDecoder().decode(signedBytes(body))).toBe(
-      '{"a":[3,{"b":null,"z":1}],"appVersion":"1.8 (2)","ok":true,"score":10}',
-    );
-  });
-
-  it("writes non-ASCII and slashes raw, escapes quotes and controls", () => {
-    expect(canonicalJson({ n: "砖块/Ünïcode", q: 'a"b\\c\n' })).toBe('{"n":"砖块/Ünïcode","q":"a\\"b\\\\c\\n"}');
-  });
-
-  it("refuses fractions", () => {
-    expect(() => canonicalJson({ x: 1.5 })).toThrow(CanonicalError);
-    expect(() => canonicalJson({ x: -0 })).toThrow(CanonicalError);
-  });
-});
-
-describe("CBOR", () => {
-  it("round-trips maps, arrays, bytes, text and ints", () => {
-    const m = new Map<string, unknown>([
-      ["a", 1],
-      ["b", [new Uint8Array([1, 2]), "x", -5, 70000, true, null]],
-    ]);
-    const out = decodeCbor(encodeCbor(m)) as Map<string, unknown>;
-    expect(out.get("a")).toBe(1);
-    expect(out.get("b")).toEqual([new Uint8Array([1, 2]), "x", -5, 70000, true, null]);
-  });
-
-  it("rejects truncation, trailing bytes and indefinite lengths", () => {
-    expect(() => decodeCbor(new Uint8Array([0x42, 1]))).toThrow();
-    expect(() => decodeCbor(new Uint8Array([0x01, 0x02]))).toThrow(/trailing/);
-    expect(() => decodeCbor(new Uint8Array([0x5f, 0xff]))).toThrow(/indefinite/);
-  });
-});
-
-describe("DER signatures", () => {
-  it("converts to raw r||s, padding and trimming", () => {
-    const der = fromBase64("MEUCIQCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIgAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=");
-    const raw = derSignatureToRaw(der, 32);
-    expect(raw.length).toBe(64);
-    expect(raw[0]).toBe(0x80);
-    expect(raw[63]).toBe(0x20);
-    const short = new Uint8Array([0x30, 0x06, 0x02, 0x01, 0x05, 0x02, 0x01, 0x07]);
-    const r = derSignatureToRaw(short, 32);
-    expect(r[31]).toBe(5);
-    expect(r[63]).toBe(7);
-  });
-});
 
 describe("weeks", () => {
   it("start on Monday 00:00 UTC", () => {
@@ -89,44 +36,39 @@ describe("plausibility", () => {
     endedAtMs: NOW - 60_000,
     ...over,
   });
-  const UNVERIFIED = { maxPointsPerMove: UNVERIFIED_DEFAULTS.maxPointsPerMove, minSecondsPerMove: UNVERIFIED_DEFAULTS.minSecondsPerMove };
 
   it("accepts an ordinary game", () => {
-    expect(implausible(game(), VERIFIED_LIMITS, NOW)).toBeNull();
-    expect(implausible(game(), UNVERIFIED, NOW)).toBeNull();
+    expect(implausible(game(), LIMITS, NOW)).toBeNull();
   });
 
-  it("caps points per move at 36 (verified) and 24 (unverified)", () => {
+  it("caps points per move at 36", () => {
     expect(MAX_POINTS_PER_MOVE).toBe(36);
-    expect(implausible(game({ moves: 100, score: 3600, durationSeconds: 100 }), VERIFIED_LIMITS, NOW)).toBeNull();
-    expect(implausible(game({ moves: 100, score: 3601, durationSeconds: 100 }), VERIFIED_LIMITS, NOW)).toMatch(/score too high/);
-    expect(implausible(game({ moves: 100, score: 2400, durationSeconds: 100 }), UNVERIFIED, NOW)).toBeNull();
-    expect(implausible(game({ moves: 100, score: 2401, durationSeconds: 100 }), UNVERIFIED, NOW)).toMatch(/score too high/);
+    expect(implausible(game({ moves: 100, score: 3600, durationSeconds: 100 }), LIMITS, NOW)).toBeNull();
+    expect(implausible(game({ moves: 100, score: 3601, durationSeconds: 100 }), LIMITS, NOW)).toMatch(/score too high/);
   });
 
   it("rejects games played faster than a quarter second a move", () => {
-    expect(implausible(game({ moves: 400, durationSeconds: 99 }), VERIFIED_LIMITS, NOW)).toBeNull(); // 100 s, rounded down
-    expect(implausible(game({ moves: 400, durationSeconds: 98 }), VERIFIED_LIMITS, NOW)).toMatch(/too fast/);
-    expect(implausible(game({ moves: 400, durationSeconds: 150 }), UNVERIFIED, NOW)).toMatch(/too fast/);
+    expect(implausible(game({ moves: 400, durationSeconds: 99 }), LIMITS, NOW)).toBeNull(); // 100 s, rounded down
+    expect(implausible(game({ moves: 400, durationSeconds: 98 }), LIMITS, NOW)).toMatch(/too fast/);
   });
 
   it("rejects lines that don't fit the moves", () => {
-    expect(implausible(game({ moves: 10, lines: 60, score: 300, durationSeconds: 10 }), VERIFIED_LIMITS, NOW)).toBeNull();
-    expect(implausible(game({ moves: 10, lines: 61, score: 300, durationSeconds: 10 }), VERIFIED_LIMITS, NOW)).toMatch(/lines/);
-    expect(implausible(game({ lines: -1 }), VERIFIED_LIMITS, NOW)).toMatch(/lines/);
+    expect(implausible(game({ moves: 10, lines: 60, score: 300, durationSeconds: 10 }), LIMITS, NOW)).toBeNull();
+    expect(implausible(game({ moves: 10, lines: 61, score: 300, durationSeconds: 10 }), LIMITS, NOW)).toMatch(/lines/);
+    expect(implausible(game({ lines: -1 }), LIMITS, NOW)).toMatch(/lines/);
   });
 
   it("rejects future and week-old games", () => {
-    expect(implausible(game({ endedAtMs: NOW + 60_000 }), VERIFIED_LIMITS, NOW)).toBeNull(); // clock skew
-    expect(implausible(game({ endedAtMs: NOW + 3 * 60_000 }), VERIFIED_LIMITS, NOW)).toMatch(/future/);
-    expect(implausible(game({ endedAtMs: NOW - 6.9 * 86400_000 }), VERIFIED_LIMITS, NOW)).toBeNull();
-    expect(implausible(game({ endedAtMs: NOW - 7.1 * 86400_000 }), VERIFIED_LIMITS, NOW)).toMatch(/7 days/);
+    expect(implausible(game({ endedAtMs: NOW + 60_000 }), LIMITS, NOW)).toBeNull(); // clock skew
+    expect(implausible(game({ endedAtMs: NOW + 3 * 60_000 }), LIMITS, NOW)).toMatch(/future/);
+    expect(implausible(game({ endedAtMs: NOW - 6.9 * 86400_000 }), LIMITS, NOW)).toBeNull();
+    expect(implausible(game({ endedAtMs: NOW - 7.1 * 86400_000 }), LIMITS, NOW)).toMatch(/7 days/);
   });
 
   it("rejects nonsense", () => {
-    expect(implausible(game({ moves: 0, score: 0 }), VERIFIED_LIMITS, NOW)).toMatch(/moves/);
-    expect(implausible(game({ score: -5 }), VERIFIED_LIMITS, NOW)).toMatch(/negative/);
-    expect(implausible(game({ durationSeconds: -1 }), VERIFIED_LIMITS, NOW)).toMatch(/duration/);
+    expect(implausible(game({ moves: 0, score: 0 }), LIMITS, NOW)).toMatch(/moves/);
+    expect(implausible(game({ score: -5 }), LIMITS, NOW)).toMatch(/negative/);
+    expect(implausible(game({ durationSeconds: -1 }), LIMITS, NOW)).toMatch(/duration/);
   });
 });
 
@@ -199,5 +141,30 @@ describe("nicknames", () => {
 
   it("makes valid placeholder names", () => {
     for (let i = 0; i < 20; i++) expect(validateNickname(placeholderName())).toMatchObject({ ok: true });
+  });
+
+  it("never falls back to a number the blocklist reads as a word", async () => {
+    // "Player 8008" and a few others trip the filter; the fallback steps past them.
+    expect(validateNickname("Player 8008")).toMatchObject({ ok: false });
+    for (let i = 0; i < 300; i++) {
+      expect(validateNickname(await nicknameFromAccount("", `seed-${i}`))).toMatchObject({ ok: true });
+    }
+  });
+
+  it("turns account names into board names", async () => {
+    expect(await nicknameFromAccount("Wilson", "gc:T:1")).toBe("Wilson");
+    // Emoji and symbols go, long names are cut to 16.
+    expect(await nicknameFromAccount("🔥Brick★Master🔥", "gc:T:1")).toBe("BrickMaster");
+    expect(await nicknameFromAccount("A very long gamer name indeed", "pg:1")).toBe("A very long game");
+    expect(await nicknameFromAccount("  砖块 大师  ", "pg:1")).toBe("砖块 大师");
+  });
+
+  it("gives a stable Player #### when the account name won't do", async () => {
+    const a = await nicknameFromAccount("😀😀", "gc:T:abc");
+    expect(a).toMatch(/^Player \d{4}$/);
+    expect(await nicknameFromAccount("😀😀", "gc:T:abc")).toBe(a);
+    expect(await nicknameFromAccount("Admin", "gc:T:abc")).toBe(a); // blocked
+    expect(await nicknameFromAccount(undefined, "gc:T:abc")).toBe(a);
+    expect(await nicknameFromAccount("ab", "gc:T:other")).toMatch(/^Player \d{4}$/);
   });
 });

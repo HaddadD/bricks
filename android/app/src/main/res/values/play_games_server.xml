@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Web application OAuth client ID of the Play Games Cloud project (1017526365047), for
+    the worldwide board: the app asks Play Games for a one-time server auth code for this
+    client, and the leaderboard Worker swaps it for the player's Play Games ID and name.
+    While it still starts with REPLACE_ the board can be read but not signed in to.
+-->
+<resources>
+    <string name="play_games_server_client_id" translatable="false">1017526365047-lcdhsinf1j4lqv24k0jm7kc6jie6v7f6.apps.googleusercontent.com</string>
+</resources>

@@ -332,6 +332,8 @@ check(m14.canPlaceAnywhere(bar(1)), "the new board is empty")
 print("\nWorldwide record")
 var runs: [RunRecord] = []
 let w1 = fresh()
+var snapshots: [RunRecord] = []
+w1.onRunProgress = { snapshots.append($0) }
 w1.onRunEnded = { runs.append($0) }
 // A row of five plus another five clears one line.
 w1.testSetTray([TrayPiece(shape: bar(5)), TrayPiece(shape: bar(5)), TrayPiece(shape: bar(1))])
@@ -341,11 +343,13 @@ pump(0.5)
 w1.testSetPowerUp(.undo, 1)
 w1.tapPowerUp(.undo)
 pump(0.3)
-check(runs.isEmpty, "nothing is sent while the game goes on")
+check(runs.isEmpty && snapshots.last?.moves == 2 && snapshots.last?.lines == 1,
+      "progress includes settled clears and leaves the game open")
 // Give up for a new game: the game so far is sent, with the undone move still counted.
 w1.newGame()
 check(runs.count == 1, "a game given up part-way is sent once (got \(runs.count))")
 if let r = runs.first {
+    check(r.gameId == snapshots.last?.gameId, "progress and final use one game ID")
     check(r.moves == 2, "moves count every placement, undone ones too (got \(r.moves))")
     check(r.lines == 1, "lines count the undone clear too (got \(r.lines))")
     check(r.durationSeconds >= 1, "play time is at least a second")
@@ -372,6 +376,36 @@ check(lost.first?.score == w2.score && lost.first?.moves == 1, "with its score a
 check(lost.first?.gameId != firstId, "each game has its own ID")
 w2.newGame()
 check(lost.count == 1, "starting again after losing doesn't send it twice")
+
+// A second piece dropped while a clear is still on screen is turned away: the cleared
+// row is still full, and would otherwise be found and scored again.
+print("\nPlacing during a clear")
+let dc = fresh()
+for c in 0..<9 { dc.testSetCell(row: 0, col: c, colorIndex: 0) }
+dc.testSetTray([TrayPiece(shape: bar(1)), TrayPiece(shape: bar(1)), TrayPiece(shape: bar(1))])
+check(dc.place(trayIndex: 0, atRow: 0, col: 9), "the piece that completes the row goes down")
+check(!dc.place(trayIndex: 1, atRow: 5, col: 5), "a second piece during the clear is turned away")
+pump(0.5)
+check(dc.score == 11, "the row scores once: 1 placed + 10 cleared (got \(dc.score))")
+check(dc.place(trayIndex: 1, atRow: 5, col: 5), "once the clear is done, pieces go down again")
+pump(0.3)
+check(dc.score == 12, "and nothing is counted twice (got \(dc.score))")
+
+// A clear still in flight when a new game starts doesn't touch the new board.
+let ng = fresh()
+for c in 0..<9 { ng.testSetCell(row: 0, col: c, colorIndex: 0) }
+ng.testSetTray([TrayPiece(shape: bar(1)), nil, nil])
+_ = ng.place(trayIndex: 0, atRow: 0, col: 9)
+ng.newGame()
+pump(0.5)
+check(ng.score == 0, "the old game's clear adds nothing to the new one (got \(ng.score))")
+
+// Starting a game tells the game-over card to forget the last one.
+let gs = fresh()
+var started = 0
+gs.onGameStarted = { started += 1 }
+gs.newGame()
+check(started == 1, "a new game is announced")
 
 // MARK: - Dealing a playable tray
 
