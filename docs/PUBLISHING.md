@@ -305,6 +305,12 @@ widget `ca.wilsonlam.bricks.homewidget`, the App Group `group.com.danielhaddad.b
 iCloud key-value store, which Apple moved with the app; any other value cuts players off
 from their synced games. The Watch's new ID can't use that store, so it has its own.
 
+**The iPhone build leaves the Watch app out (1.9 build 20).** Apple refuses an update that
+changes a live app's Watch ID, and the original `ca.wilsonlam.bricks.watchkitapp` isn't in
+Daniel's account. The **BRICKS Watch** target and its code are still here; to ship it
+again, get the original ID, set it on the target and revert the commit that took out the
+"Embed Watch Content" phase.
+
 The Signing section, `appstore/export/*.plist` and the release scripts still describe
 Wilson's team and need moving over before they work on Daniel's Mac.
 

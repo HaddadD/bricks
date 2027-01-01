@@ -60,7 +60,6 @@
 		C200100F000000000000A001 /* FocusLiftStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000013000000000000A001 /* FocusLiftStyle.swift */; };
 		C2001010000000000000A001 /* WatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000014000000000000A001 /* WatchGameView.swift */; };
 		C200010B000000000000A001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000B000000000000A001 /* Assets.xcassets */; };
-		C2000A01000000000000A001 /* BRICKS Watch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C2000000000000000000A001 /* BRICKS Watch.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D3100101000000000000A001 /* BRICKSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3000001000000000000A001 /* BRICKSUITests.swift */; };
 		D3200101000000000000A001 /* BRICKSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3000001000000000000A001 /* BRICKSUITests.swift */; };
 		E4000101000000000000A001 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4000001000000000000A001 /* WidgetSnapshot.swift */; };
@@ -130,13 +129,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
-		C2000B01000000000000A001 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = B1000800000000000000A001 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = C2000400000000000000A001;
-			remoteInfo = "BRICKS Watch";
-		};
 		D3100B01000000000000A001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = B1000800000000000000A001 /* Project object */;
@@ -161,17 +153,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		C2000A00000000000000A001 /* Embed Watch Content */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
-			dstSubfolderSpec = 16;
-			files = (
-				C2000A01000000000000A001 /* BRICKS Watch.app in Embed Watch Content */,
-			);
-			name = "Embed Watch Content";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		E4000A00000000000000A001 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -315,13 +296,11 @@
 				B1000500000000000000A001 /* Sources */,
 				B1000200000000000000A001 /* Frameworks */,
 				B1000600000000000000A001 /* Resources */,
-				C2000A00000000000000A001 /* Embed Watch Content */,
 				E4000A00000000000000A001 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				C2000B02000000000000A001 /* PBXTargetDependency */,
 				E4000B02000000000000A001 /* PBXTargetDependency */,
 			);
 			name = BRICKS;
@@ -632,12 +611,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		C2000B02000000000000A001 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			platformFilter = ios;
-			target = C2000400000000000000A001 /* BRICKS Watch */;
-			targetProxy = C2000B01000000000000A001 /* PBXContainerItemProxy */;
-		};
 		D3100B02000000000000A001 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = B1000400000000000000A001 /* BRICKS */;
