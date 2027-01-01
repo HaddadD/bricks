@@ -35,10 +35,8 @@
     <string name="builder">Construtor</string>
     <string name="cancel">Cancelar</string>
     <string name="challenge">Desafio</string>
-    <string name="christmas_theme">Tema de Natal</string>
     <string name="clean_slate">Tabuleiro limpo</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Limpa uma área 3×3: mire e confirme</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Limpe em uma jogada e limpe de novo na jogada seguinte e começa um combo, que vai subindo ao lado da sua pontuação.\n\nCada linha conta, então quebrar três de uma vez avança três. Quebrar duas ou mais de uma vez, e também a cada cinco combos, deixa o tabuleiro inteiro vermelho e verde. Uma jogada que não limpa nada encerra a sequência.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Limpe em uma jogada e limpe de novo na jogada seguinte e começa um combo, que vai subindo ao lado da sua pontuação.\n\nCada linha conta, então quebrar três de uma vez avança três. A cada cinco combos, o tabuleiro inteiro fica arco-íris. Uma jogada que não limpa nada encerra a sequência.</string>
     <string name="close_call">Por pouco</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Decolou</string>
     <string name="on">Ativado</string>
     <string name="on_a_roll">Embalado</string>
-    <string name="on_the_home_screen_and_carplay">Na tela de início e no CarPlay</string>
     <string name="party_time">Hora da festa</string>
     <string name="piece_x">Peça %d</string>
     <string name="pieces_shuffled">Peças trocadas</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Aquecendo</string>
     <string name="week_of_bricks">Uma semana de blocos</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Quando nenhuma das suas três peças cabe em lugar nenhum, a partida acaba: nem um poder te tira dessa.\n\nO que você tinha guardado passa para a próxima partida, e seu tabuleiro é salvo conforme você joga, então fechar o app nunca te custa uma partida.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">O widget está desativado.\nAtive-o nos ajustes do BRICKS!.</string>
     <string name="world">Mundo</string>
     <string name="yes">Sim</string>
     <string name="your_game_in_progress_and_your_score">Sua partida em andamento e sua pontuação.</string>

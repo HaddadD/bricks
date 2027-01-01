@@ -35,10 +35,8 @@
     <string name="builder">Строитель</string>
     <string name="cancel">Отменить</string>
     <string name="challenge">Состязание</string>
-    <string name="christmas_theme">Рождественская тема</string>
     <string name="clean_slate">Чистое поле</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Очищает область 3×3 — прицелься, затем подтверди</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Очисти линию за один ход и очисти снова на следующем — начнётся комбо, которое растёт рядом со счётом.\n\nСчитается каждая линия, так что три сразу продвигают комбо на три. Две линии или больше за раз, как и каждое пятое комбо, раскрашивают всё поле красным и зелёным. Ход, на котором ничего не очищено, обрывает серию.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Очисти линию за один ход и очисти снова на следующем — начнётся комбо, которое растёт рядом со счётом.\n\nСчитается каждая линия, так что три сразу продвигают комбо на три. Каждое пятое комбо раскрашивает всё поле радугой. Ход, на котором ничего не очищено, обрывает серию.</string>
     <string name="close_call">На волоске</string>
     <string name="combo_x">Комбо %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Взлёт</string>
     <string name="on">Вкл.</string>
     <string name="on_a_roll">В ударе</string>
-    <string name="on_the_home_screen_and_carplay">На экране «Домой» и в CarPlay</string>
     <string name="party_time">Время праздника</string>
     <string name="piece_x">Фигура %d</string>
     <string name="pieces_shuffled">Фигуры заменены</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Разогрев</string>
     <string name="week_of_bricks">Неделя блоков</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Когда ни одна из трёх фигур больше никуда не встаёт, игра кончена — бонус из этого не вытащит.\n\nТо, что было на руках, переходит в следующую игру, а поле сохраняется по ходу дела, так что закрыть приложение никогда не стоит вам партии.</string>
-    <string name="widget">Виджет</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Виджет выключен.\nВключите его в настройках BRICKS!.</string>
     <string name="world">Мир</string>
     <string name="yes">Да</string>
     <string name="your_game_in_progress_and_your_score">Ваша текущая игра и счёт.</string>

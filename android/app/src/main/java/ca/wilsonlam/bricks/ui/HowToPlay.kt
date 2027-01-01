@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,13 +21,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CardGiftcard
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.SportsScore
-import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -40,36 +34,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ca.wilsonlam.bricks.R
 import ca.wilsonlam.bricks.game.PowerUp
 import kotlinx.coroutines.launch
 
-/** One card of the deck. `powers` is filled on the power-up card only. */
-private data class Rule(val icon: ImageVector, val tint: Int, val title: Int, val blurb: Int, val powers: Boolean = false)
-
 /**
- * Read fresh rather than fixed at launch: what a repaint looks like depends on the
- * Christmas theme, and the deck is opened from the settings sheet the toggle lives on,
- * so the Combos card would otherwise still promise a rainbow.
+ * One card of the deck. `scene` is the picture above the words; the power-up card has
+ * `powers` instead, whose list needs the room.
  */
-private fun rules(festive: Boolean) = listOf(
-    Rule(Icons.Filled.Apps, 0xA6BDF7, R.string.the_board, R.string.drag_a_piece_from_the_tray_onto_the_10_10_board_a3e048),
-    Rule(Icons.Filled.Tag, 0xF3DE84, R.string.scoring, R.string.a_point_for_every_brick_you_place_and_a_point_fo_a8280f),
-    Rule(
-        Icons.Filled.LocalFireDepartment, 0xFFB59E, R.string.combos,
-        if (festive) R.string.clear_on_one_turn_and_clear_again_on_the_very_ne_005ded
-        else R.string.clear_on_one_turn_and_clear_again_on_the_very_ne_319b52,
-    ),
-    Rule(Icons.Filled.CardGiftcard, 0xFFA8C5, R.string.gifts, R.string.every_300_points_or_so_a_gift_lands_on_an_empty_518b6d),
-    Rule(Icons.Filled.AutoAwesome, 0xC8AEF0, R.string.power_ups, R.string.five_of_each_at_most_tap_one_to_use_it, powers = true),
-    Rule(Icons.Filled.SportsScore, 0x8FDDE7, R.string.running_out, R.string.when_none_of_your_three_pieces_fit_anywhere_the_976a18),
+private data class Rule(val title: Int, val blurb: Int, val scene: Moment? = null, val powers: Boolean = false)
+
+private val rules = listOf(
+    Rule(R.string.the_board, R.string.drag_a_piece_from_the_tray_onto_the_10_10_board_a3e048, Moment.BOARD),
+    Rule(R.string.scoring, R.string.a_point_for_every_brick_you_place_and_a_point_fo_a8280f, Moment.SCORING),
+    Rule(R.string.combos, R.string.clear_on_one_turn_and_clear_again_on_the_very_ne_319b52, Moment.COMBOS),
+    Rule(R.string.gifts, R.string.every_300_points_or_so_a_gift_lands_on_an_empty_518b6d, Moment.GIFTS),
+    Rule(R.string.power_ups, R.string.five_of_each_at_most_tap_one_to_use_it, powers = true),
+    Rule(R.string.running_out, R.string.when_none_of_your_three_pieces_fit_anywhere_the_976a18, Moment.RUNNING_OUT),
 )
 
 /** The rules, as a deck you swipe through from the settings sheet. Port of HowToPlayView.swift. */
@@ -77,12 +67,11 @@ private fun rules(festive: Boolean) = listOf(
 @Composable
 fun HowToPlaySheet(onDismiss: () -> Unit) {
     val colors = Bricks.colors
-    val rules = rules(colors.isFestive)
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState { rules.size }
-    // Tall enough for the power-up list, the longest card; a short screen clamps it.
-    val height = minOf(620f, LocalConfiguration.current.screenHeightDp * 0.92f).dp
+    // Room for a picture above the words; a short screen clamps it, and the picture shrinks.
+    val height = minOf(740f, LocalConfiguration.current.screenHeightDp * 0.92f).dp
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -134,23 +123,51 @@ fun HowToPlaySheet(onDismiss: () -> Unit) {
 
 @Composable
 private fun Card(rule: Rule) {
-    val colors = Bricks.colors
-    val tint = hex(rule.tint)
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 28.dp)
-            .padding(top = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-    ) {
-        Box(
-            Modifier.size(72.dp).background(tint.copy(alpha = 0.22f), RoundedCornerShape(24.dp)),
-            contentAlignment = Alignment.Center,
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val room = maxHeight
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 28.dp)
+                .padding(top = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Icon(rule.icon, contentDescription = null, tint = tint, modifier = Modifier.size(36.dp))
+            if (rule.scene != null) Pictured(rule.scene, room - 20.dp) { Words(rule) } else Words(rule)
         }
+    }
+}
+
+/**
+ * The picture over the words. It takes whatever height the words leave of [room], within
+ * reason: on a screen too short for both, the card scrolls instead.
+ */
+@Composable
+private fun Pictured(scene: Moment, room: Dp, words: @Composable () -> Unit) {
+    Layout(content = {
+        HowToPlayScene(scene)
+        Box { words() }
+    }) { measurables, constraints ->
+        val gap = 16.dp.roundToPx()
+        val text = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val width = minOf(constraints.maxWidth, 440.dp.roundToPx())
+        val height = (room.roundToPx() - text.height - gap).coerceIn(160.dp.roundToPx(), 440.dp.roundToPx())
+        val picture = measurables[0].measure(Constraints.fixed(width, height))
+        layout(constraints.maxWidth, height + gap + text.height) {
+            picture.place((constraints.maxWidth - width) / 2, 0)
+            text.place((constraints.maxWidth - text.width) / 2, height + gap)
+        }
+    }
+}
+
+@Composable
+private fun Words(rule: Rule) {
+    val colors = Bricks.colors
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Text(stringResource(rule.title), style = rounded(20f, FontWeight.Black, colors.ink))
         Text(
             stringResource(rule.blurb),

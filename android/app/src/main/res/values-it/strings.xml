@@ -35,10 +35,8 @@
     <string name="builder">Costruttore</string>
     <string name="cancel">Annulla</string>
     <string name="challenge">Sfida</string>
-    <string name="christmas_theme">Tema natalizio</string>
     <string name="clean_slate">Tabula rasa</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Libera un\'area 3×3: mira, poi conferma</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Libera in un turno e libera di nuovo nel turno immediatamente successivo e parte una combo, che sale accanto al tuo punteggio.\n\nOgni riga conta, quindi romperne tre in una volta la fa avanzare di tre. Romperne due o più in una volta, come ogni cinque combo, fa diventare tutto il tabellone rosso e verde. Un turno che non libera nulla interrompe la serie.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Libera in un turno e libera di nuovo nel turno immediatamente successivo e parte una combo, che sale accanto al tuo punteggio.\n\nOgni riga conta, quindi romperne tre in una volta la fa avanzare di tre. Ogni cinque combo tutto il tabellone diventa arcobaleno. Un turno che non libera nulla interrompe la serie.</string>
     <string name="close_call">Per un pelo</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Decollo</string>
     <string name="on">Attivato</string>
     <string name="on_a_roll">In serie</string>
-    <string name="on_the_home_screen_and_carplay">Nella schermata Home e in CarPlay</string>
     <string name="party_time">È festa</string>
     <string name="piece_x">Pezzo %d</string>
     <string name="pieces_shuffled">Pezzi rimescolati</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Riscaldamento</string>
     <string name="week_of_bricks">Una settimana di mattoncini</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Quando nessuno dei tre pezzi ci sta più da nessuna parte, la partita è finita: nemmeno un potenziamento ti tira fuori.\n\nQuello che avevi in mano passa alla partita successiva e il tabellone viene salvato strada facendo, così chiudere l\'app non ti costa mai una partita.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Il widget è disattivato.\nAttivalo nelle impostazioni di BRICKS!.</string>
     <string name="world">Mondo</string>
     <string name="yes">Sì</string>
     <string name="your_game_in_progress_and_your_score">La partita in corso e il tuo punteggio.</string>

@@ -199,33 +199,54 @@ final class BRICKSUITests: XCTestCase {
     }
     #endif
 
-    // MARK: - Widget switch (iPhone, iPad)
+    // MARK: - Title, settings and How to play (iPhone, iPad)
 
     #if os(iOS)
-    /// Settings can switch the widget off, and the widget then shows nothing of the game.
-    func testWidgetCanBeSwitchedOff() {
-        let widgetSwitch = app.switches["Widget"]
-        func setWidget(_ on: Bool) {
-            app.buttons["Settings"].tap()
-            XCTAssertTrue(widgetSwitch.waitForExistence(timeout: 3), "Settings has a Widget switch")
-            if (widgetSwitch.value as? String == "1") != on { widgetSwitch.switches.firstMatch.tap() }
-            XCTAssertEqual(widgetSwitch.value as? String, on ? "1" : "0")
+    /// The title lights up where it's touched and goes back to plain on its own.
+    func testTitleLightsUpWhereTouched() {
+        let logo = app.descendants(matching: .any)["logo"].firstMatch
+        XCTAssertTrue(logo.waitForExistence(timeout: 5))
+        let plain = logo.screenshot().pngRepresentation
+        snapshot("title-plain")
+
+        logo.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
+        let tapped = logo.screenshot().pngRepresentation
+        XCTAssertNotEqual(tapped, plain, "a tap lights the title")
+        snapshot("title-tapped")
+        sleep(4)
+        XCTAssertEqual(logo.screenshot().pngRepresentation, plain, "and it fades back")
+
+        logo.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: logo.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)))
+        let dragged = logo.screenshot().pngRepresentation
+        XCTAssertNotEqual(dragged, plain, "a drag lights it too")
+        XCTAssertNotEqual(dragged, tapped, "and more of it than a tap")
+        snapshot("title-dragged")
+        sleep(4)
+        XCTAssertEqual(logo.screenshot().pngRepresentation, plain, "which also fades back")
+    }
+
+    /// The version is only in Settings, the widget and Christmas have no switch, and every
+    /// How to play card opens.
+    func testSettingsAndHowToPlay() {
+        XCTAssertTrue(scoreText.waitForExistence(timeout: 5))
+        let version = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'v1.'")).firstMatch
+        XCTAssertFalse(version.exists, "no version under the board")
+
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(version.waitForExistence(timeout: 3), "Settings has the version")
+        XCTAssertFalse(app.switches["Widget"].exists)
+        XCTAssertFalse(app.switches["Christmas theme"].exists)
+        sleep(1)
+        snapshot("settings")
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'How to play'")).firstMatch.tap()
+        for (i, title) in ["The board", "Scoring", "Combos", "Gifts", "Power-ups", "Running out"].enumerated() {
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 3), title)
+            sleep(1)
+            snapshot("how-to-\(i)")
+            app.swipeLeft()
         }
-        let isOff = NSPredicate(format: "label CONTAINS 'Widget is off'")
-
-        setWidget(false)
-        app.terminate()
-        app.launchArguments = ["-widgetPreview", "YES", "-noGameCenter", "YES"]
-        app.launch()
-        XCTAssertTrue(app.staticTexts.matching(isOff).firstMatch.waitForExistence(timeout: 3),
-                      "a switched-off widget says so instead of showing the game")
-        snapshot("widget-off")
-
-        // Leave it on, as a player would expect.
-        app.terminate()
-        app.launchArguments = ["-demo", "YES", "-noGameCenter", "YES"]
-        app.launch()
-        setWidget(true)
     }
     #endif
 

@@ -35,10 +35,8 @@
     <string name="builder">건설가</string>
     <string name="cancel">취소</string>
     <string name="challenge">챌린지</string>
-    <string name="christmas_theme">크리스마스 테마</string>
     <string name="clean_slate">완전히 비움</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3 범위를 지웁니다 — 조준한 뒤 확정</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">한 턴에 지우고 바로 다음 턴에도 지우면 콤보가 시작되어 점수 옆에서 올라갑니다.\n\n지운 줄은 모두 세므로 세 줄을 한 번에 지우면 셋이 올라갑니다. 두 줄 이상을 한 번에 지울 때와 다섯 콤보마다 보드 전체가 빨강과 초록으로 바뀝니다. 아무것도 지우지 못한 턴에 연속이 끊깁니다.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">한 턴에 지우고 바로 다음 턴에도 지우면 콤보가 시작되어 점수 옆에서 올라갑니다.\n\n지운 줄은 모두 세므로 세 줄을 한 번에 지우면 셋이 올라갑니다. 다섯 콤보마다 보드 전체가 무지개색으로 바뀝니다. 아무것도 지우지 못한 턴에 연속이 끊깁니다.</string>
     <string name="close_call">가까스로</string>
     <string name="combo_x">%d 콤보</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">이륙</string>
     <string name="on">켬</string>
     <string name="on_a_roll">연승 중</string>
-    <string name="on_the_home_screen_and_carplay">홈 화면과 CarPlay에 표시</string>
     <string name="party_time">파티 타임</string>
     <string name="piece_x">%d번 조각</string>
     <string name="pieces_shuffled">조각을 다시 받았어요</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">몸풀기</string>
     <string name="week_of_bricks">블록의 한 주</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">세 조각을 어디에도 놓을 수 없게 되면 게임이 끝납니다. 아이템으로도 빠져나올 수 없습니다.\n\n들고 있던 아이템은 다음 게임으로 넘어가고 보드는 진행에 따라 저장되므로, 앱을 닫아도 플레이가 사라지지 않습니다.</string>
-    <string name="widget">위젯</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">위젯이 꺼져 있습니다.\nBRICKS! 설정에서 켜세요.</string>
     <string name="world">월드</string>
     <string name="yes">예</string>
     <string name="your_game_in_progress_and_your_score">진행 중인 게임과 점수.</string>

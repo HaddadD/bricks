@@ -59,8 +59,9 @@ file with another 1024×1024 PNG that has no alpha channel.
   board. They take no space of their own — the banner overlays the spacer above the
   board rather than sitting in the stack — so the board stays exactly where it is
   whether a banner is up or not, and never moves under your finger mid-drag.
-- The app version is stamped under the board's bottom-left corner, read from the bundle,
-  so bumping Marketing Version in Xcode updates it.
+- The title is the score's colour. Touching it shows the pink-to-blue gradient just where
+  the finger or pointer goes; it holds for two seconds after the touch, then fades
+  (`LogoView`). Apple TV has no touch, so there it stays plain.
 - Filling a row or column clears it. Scoring is 1 point per brick placed, plus 1 per
   cleared cell — counted as a union, so a row and column crossing is 19, not 20.
 - **Clearing more than one line with a single piece pays 1.5x the cells it clears**,
@@ -122,18 +123,19 @@ how BRICKS! gets there.)
 
 After every save the app writes a `WidgetSnapshot` into the `group.ca.wilsonlam.bricks`
 App Group, which the widget extension (`BRICKSWidget/`) reads, and asks it to redraw.
-Settings has a **Widget** switch: off clears what was shared and the widget shows a note
-instead of the game; on shares the current game straight away. `-widgetPreview` (DEBUG)
+The widget is always on; there is no switch for it. `-widgetPreview` (DEBUG)
 shows both sizes in the app.
 
 ## Settings
 
 The gear in the top right opens a sheet with:
 
-- **How to play** — opens a six-card deck you swipe through: the board, scoring,
-  combos, gifts, the power-ups and running out of moves. The power-up card builds
+- **How to play** — in a card of its own above the settings; opens a six-card deck you
+  swipe through: the board, scoring, combos, gifts, the power-ups and running out. The power-up card builds
   itself from `PowerUp` rather than repeating their names, so adding one would show up
-  there on its own.
+  there on its own. The other five cards carry a picture (`HowToPlayScene`): a posed
+  game drawn by the real board, tray and combo badge, so it follows dark mode and the
+  language and never goes out of date.
 - **Dark mode** — every surface colour in `Theme` is declared with a light and a dark
   value via `Color.adaptive`, resolved from the view's trait collection. The root view
   drives that from the setting, so the whole tree flips without any call site knowing
@@ -141,7 +143,6 @@ The gear in the top right opens a sheet with:
 - **Vibrations** — gates every call in `Haptics`. Hidden on devices without haptics
   hardware (iPad, Mac).
 - **Float pieces** — see The game, above. Everywhere pieces are dragged; not Apple TV or Apple Watch, which place pieces with the remote or taps.
-- **Widget** — iPhone and iPad.
 - **Sounds** — gates every call in `Sound`. Switching it on plays the clear sound, so
   you hear what you just turned on.
 - **Reset game** — asks for confirmation first.
@@ -361,6 +362,7 @@ launches without a window.
 
 `-updateRequired` shows the update screen. `-gameOver` shows the game-over card with some achievements earned, and `-gameCenterPreview` shows the Game Center buttons without signing in (`-noGameCenter`, which the UI tests use, skips Game Center entirely). `-celebrate <0-6>` seeds that board mid-celebration on the given background, for
 checking each one without playing to a milestone. `-settings` opens the settings sheet
+(with `-howToPlay 2`, straight to that How to play card)
 on launch. `-demo` seeds a representative board — bricks, both gift states,
 assorted power-up counts — for inspecting the UI without playing. To check the wide
 layout, rotate the iPad simulator with Device › Rotate Left (iPadOS 26 windowing refuses

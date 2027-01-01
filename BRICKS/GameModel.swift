@@ -176,6 +176,18 @@ final class GameModel: ObservableObject {
         if !restore() { run = RunStats() }
     }
 
+    /// A game posed for a picture (How to play). It never reads the saved game, and nothing
+    /// is saved unless a move is made, which the pictures don't allow.
+    init(posed board: [[Cell]], tray: [TrayPiece?], score: Int = 0, combo: Int = 0, comboFlared: Bool = false) {
+        self.board = board
+        self.tray = tray
+        best = 0
+        powerUps = [:]
+        self.score = score
+        self.combo = combo
+        self.comboFlared = comboFlared
+    }
+
     #if DEBUG
     /// Populates a representative board so the UI can be inspected without playing.
     private func seedDemoBoard() {
@@ -334,8 +346,7 @@ final class GameModel: ObservableObject {
         return true
     }
 
-    /// Shares the board and score with the widget (iPhone and iPad), unless the player has
-    /// switched the widget off.
+    /// Shares the board and score with the widget (iPhone and iPad).
     func publishWidget() {
         #if os(iOS)
         WidgetSnapshot(
@@ -367,7 +378,14 @@ final class GameModel: ObservableObject {
     }
 
     private func apply(_ save: SavedGame) {
-        board = save.board
+        // 1.8's Christmas theme painted bricks in two colours of its own, past the end of
+        // `Theme.blocks`. A game saved (or synced) wearing them goes back to the pastels.
+        board = save.board.enumerated().map { r, row in
+            row.enumerated().map { c, cell in
+                guard let colour = cell.colorIndex, !Theme.blocks.indices.contains(colour) else { return cell }
+                return Cell(colorIndex: Theme.rainbowIndex(row: r, col: c), giftMovesLeft: cell.giftMovesLeft)
+            }
+        }
         tray = save.tray
         score = save.score
         giftThreshold = save.giftThreshold
@@ -584,11 +602,6 @@ final class GameModel: ObservableObject {
     /// Repaints every brick still standing: diagonal rainbow bands after a five-line
     /// break or every fifth combo, otherwise one random colour.
     ///
-    /// With the Christmas theme on, every one of those repaints lays red and green
-    /// bands instead — the banded look is no longer held back for the five-line break
-    /// and the fifth combo, so a two-line clear dresses the board too. The fifth combo
-    /// still flares; it just no longer has a colour scheme to itself.
-    ///
     /// Only the board is repainted. Tray pieces keep their family colour, so you can
     /// still tell a four-bar from a five-bar while the board is all one shade.
     private func repaintSurvivors(rainbow: Bool) {
@@ -599,13 +612,6 @@ final class GameModel: ObservableObject {
             }
         }
         guard !standing.isEmpty else { return }
-
-        if Theme.festive {
-            for p in standing {
-                board[p.r][p.c].colorIndex = Theme.festiveIndex(row: p.r, col: p.c)
-            }
-            return
-        }
 
         if rainbow {
             for p in standing {
@@ -621,33 +627,6 @@ final class GameModel: ObservableObject {
         for p in standing {
             board[p.r][p.c].colorIndex = colour
         }
-    }
-
-    /// Called when the Christmas theme is switched, so the board in progress follows the
-    /// choice instead of waiting for the next clear.
-    ///
-    /// It only ever acts one way. Switching off is unambiguous: holly and pine are
-    /// colours nothing but a festive repaint produces, so those bricks go back to the
-    /// pastel bands a classic repaint would have left. Switching on changes nothing,
-    /// because a pastel brick might be wearing its piece's family colour rather than a
-    /// repaint, and recolouring the lot would throw away which piece went where.
-    ///
-    /// `festive` is passed in rather than read from `Theme`: a `@Published` property
-    /// publishes in `willSet`, so a caller watching `Settings.$festive` runs before the
-    /// `didSet` that mirrors the choice into `Theme.festive`.
-    func retheme(festive: Bool) {
-        guard !festive else { return }
-        var changed = false
-        for r in 0..<GameModel.size {
-            for c in 0..<GameModel.size {
-                guard let colour = board[r][c].colorIndex, Theme.isFestive(colour) else { continue }
-                board[r][c].colorIndex = Theme.rainbowIndex(row: r, col: c)
-                changed = true
-            }
-        }
-        guard changed else { return }
-        persist()
-        publishWidget()
     }
 
     /// Refills the tray when empty, spawns gifts, and checks for game over.

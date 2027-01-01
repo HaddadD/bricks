@@ -35,10 +35,8 @@
     <string name="builder">Byggare</string>
     <string name="cancel">Avbryt</string>
     <string name="challenge">Utmaning</string>
-    <string name="christmas_theme">Jultema</string>
     <string name="clean_slate">Rent bräde</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Rensar ett 3×3-område — sikta, bekräfta sedan</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Rensa i ett drag och rensa igen i nästa, så startar ett combo som räknas upp vid sidan av poängen.\n\nVarje rad räknas, så tre på en gång flyttar combot tre steg. Två eller fler rader på en gång och var femte combo gör hela brädet rött och grönt. Ett drag som inte rensar något avslutar serien.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Rensa i ett drag och rensa igen i nästa, så startar ett combo som räknas upp vid sidan av poängen.\n\nVarje rad räknas, så tre på en gång flyttar combot tre steg. Var femte combo gör hela brädet till en regnbåge. Ett drag som inte rensar något avslutar serien.</string>
     <string name="close_call">På håret</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Lyfter</string>
     <string name="on">På</string>
     <string name="on_a_roll">I rullning</string>
-    <string name="on_the_home_screen_and_carplay">På hemskärmen och i CarPlay</string>
     <string name="party_time">Partydags</string>
     <string name="piece_x">Bit %d</string>
     <string name="pieces_shuffled">Bitarna bytta</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Uppvärmning</string>
     <string name="week_of_bricks">En vecka med klossar</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">När ingen av dina tre bitar passar någonstans är spelet slut — inget hjälpmedel får dig ur det.\n\nDet du hade kvar följer med till nästa spel, och brädet sparas medan du spelar, så att stänga appen kostar dig aldrig en runda.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widgeten är av.\nSlå på den i inställningarna för BRICKS!.</string>
     <string name="world">Värld</string>
     <string name="yes">Ja</string>
     <string name="your_game_in_progress_and_your_score">Ditt pågående spel och din poäng.</string>

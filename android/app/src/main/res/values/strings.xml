@@ -37,10 +37,8 @@
     <string name="builder">Builder</string>
     <string name="cancel">Cancel</string>
     <string name="challenge">Challenge</string>
-    <string name="christmas_theme">Christmas theme</string>
     <string name="clean_slate">Clean Slate</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Clear a 3×3 area — aim it, then confirm</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Clear on one turn and clear again on the very next one and a combo starts, counting up beside your score.\n\nEvery line counts, so breaking three at once moves it on three. Break two or more at once, or pass every fifth combo, and the whole board turns red and green. A turn that clears nothing ends the streak.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Clear on one turn and clear again on the very next one and a combo starts, counting up beside your score.\n\nEvery line counts, so breaking three at once moves it on three. Every fifth combo turns the whole board rainbow. A turn that clears nothing ends the streak.</string>
     <string name="close_call">Close Call</string>
     <string name="combo_x">Combo %d</string>
@@ -101,7 +99,6 @@
     <string name="off_the_ground">Off the Ground</string>
     <string name="on">On</string>
     <string name="on_a_roll">On a Roll</string>
-    <string name="on_the_home_screen_and_carplay">On the Home Screen and CarPlay</string>
     <string name="party_time">Party Time</string>
     <string name="piece_x">Piece %d</string>
     <string name="pieces_shuffled">Pieces shuffled</string>
@@ -170,8 +167,6 @@
     <string name="warming_up">Warming Up</string>
     <string name="week_of_bricks">Week of Bricks</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">When none of your three pieces fit anywhere, the game is over — a power-up cannot dig you out of it.\n\nWhatever you were holding carries into the next game, and your board is saved as you go, so closing the app never costs you a run.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget is off.\nTurn it on in BRICKS! settings.</string>
     <string name="world">World</string>
     <string name="yes">Yes</string>
     <string name="your_game_in_progress_and_your_score">Your game in progress and your score.</string>

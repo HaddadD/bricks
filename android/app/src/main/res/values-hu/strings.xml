@@ -35,10 +35,8 @@
     <string name="builder">Építő</string>
     <string name="cancel">Mégse</string>
     <string name="challenge">Kihívás</string>
-    <string name="christmas_theme">Karácsonyi téma</string>
     <string name="clean_slate">Tiszta tábla</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3-as területet tüntet el — célozz, majd hagyd jóvá</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Tüntess el egy sort az egyik lépésben, majd a rögtön következőben is, és elindul egy kombó, ami a pontszámod mellett számol felfelé.\n\nMinden sor számít, így három egyszerre hárommal viszi előre. Két vagy több sor egyszerre, és minden ötödik kombó, vörös-zöldre festi az egész táblát. Egy olyan lépés, ami semmit sem tüntet el, véget vet a sorozatnak.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Tüntess el egy sort az egyik lépésben, majd a rögtön következőben is, és elindul egy kombó, ami a pontszámod mellett számol felfelé.\n\nMinden sor számít, így három egyszerre hárommal viszi előre. Minden ötödik kombó szivárványszínűvé festi az egész táblát. Egy olyan lépés, ami semmit sem tüntet el, véget vet a sorozatnak.</string>
     <string name="close_call">Hajszálon múlt</string>
     <string name="combo_x">Kombó %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Felszállás</string>
     <string name="on">Be</string>
     <string name="on_a_roll">Jó sorozat</string>
-    <string name="on_the_home_screen_and_carplay">A kezdőképernyőn és a CarPlayben</string>
     <string name="party_time">Partiidő</string>
     <string name="piece_x">%d. elem</string>
     <string name="pieces_shuffled">Elemek kicserélve</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Bemelegítés</string>
     <string name="week_of_bricks">Egy hét kockákkal</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Amikor a három elem közül egyik sem fér el sehol, a játéknak vége — ebből egy segítség sem húz ki.\n\nAmi a raktáradban volt, átkerül a következő játékba, és a tábla menet közben mentődik, így az app bezárása soha nem kerül egy játékba.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">A widget ki van kapcsolva.\nKapcsold be a BRICKS! beállításaiban.</string>
     <string name="world">Világ</string>
     <string name="yes">Igen</string>
     <string name="your_game_in_progress_and_your_score">A folyamatban lévő játékod és a pontszámod.</string>

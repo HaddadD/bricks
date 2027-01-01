@@ -80,6 +80,25 @@ class PersistenceTest : Checks() {
         check(model().combo == 0, "a save from before combos reads as no streak")
     }
 
+    /**
+     * The Christmas theme is gone, but a game saved by 1.2 (or synced from a device still
+     * on it) can hold its two extra colours, which are past the end of the palette.
+     */
+    @Test
+    fun christmasColoursInAnOldSave() {
+        val old = fresh()
+        old.testSetCell(7, 7, 9)
+        old.testSetCell(7, 8, 10, gift = true)
+        old.testSetCell(2, 2, 6)
+        placeOne(old, 0, 0)     // saves the game
+        val back = model()
+        check(Palette.blocks.size == 9 && Palette.blockShades.size == 9, "the palette is the nine pastels")
+        check(back.testCell(7, 7).colorIndex == Palette.rainbowIndex(7, 7) && back.testCell(7, 8).colorIndex == Palette.rainbowIndex(7, 8),
+            "red and green bricks come back as pastel bands")
+        check(back.testCell(7, 8).hasGift, "a gift under one of them is kept")
+        check(back.testCell(2, 2).colorIndex == 6, "every other brick keeps its colour")
+    }
+
     @Test
     fun events() {
         // GameModel reports what happened, in order.

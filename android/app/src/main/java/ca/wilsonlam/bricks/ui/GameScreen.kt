@@ -88,7 +88,7 @@ import kotlin.math.roundToInt
 /** A number as the current language writes it, the way SwiftUI's `Text("\(n)")` does. */
 fun num(n: Int): String = String.format(Locale.getDefault(), "%d", n)
 
-/** Marketing version and build, e.g. "v1.0 (1)". */
+/** Marketing version and build, e.g. "v1.0 (1)", shown in Settings. */
 val versionLabel: String get() = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
 
 private data class DragInfo(val trayIndex: Int, val finger: Offset)
@@ -289,7 +289,7 @@ fun GameScreen(
 
 /** Board, tray and power-up bar stay left-to-right in every language, as on iOS. */
 @Composable
-private fun Ltr(content: @Composable () -> Unit) {
+internal fun Ltr(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
 }
 
@@ -324,12 +324,7 @@ private fun Header(game: GameSnapshot, games: GamesUi, onTap: () -> Unit, onSett
     val colors = Bricks.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column {
-            Text(
-                stringResource(R.string.bricks),
-                style = rounded(34f, FontWeight.Black).copy(
-                    brush = horizontalRun(Bricks.titleColors, colors.isFestive),
-                ),
-            )
+            Logo(34f)
             Text(
                 stringResource(R.string.best_x, game.best),
                 style = rounded(13f, FontWeight.SemiBold, colors.inkSoft),
@@ -361,7 +356,7 @@ private fun Header(game: GameSnapshot, games: GamesUi, onTap: () -> Unit, onSett
     }
 }
 
-/** The score centred over the board, the combo off to its side, and the version under the board's corner. */
+/** The score centred over the board, with the combo off to its side. */
 @Composable
 private fun BoardBlock(
     game: GameSnapshot,
@@ -370,19 +365,11 @@ private fun BoardBlock(
     onTapCell: (Int, Int) -> Unit,
     onGrid: (Rect) -> Unit,
 ) {
-    val colors = Bricks.colors
     val boardWidth = cell * GameModel.SIZE + BoardMetrics.padding(cell) * 2
     Column(Modifier.width(boardWidth), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ScoreBoard(game)
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Ltr {
-                Board(game, cell, ghost, onTapCell, onGridPositioned = { onGrid(it.boundsInRoot()) })
-            }
-            Text(
-                versionLabel,
-                style = rounded(8f, FontWeight.Medium, colors.versionInk),
-                modifier = Modifier.padding(start = 6.dp),
-            )
+        Ltr {
+            Board(game, cell, ghost, onTapCell, onGridPositioned = { onGrid(it.boundsInRoot()) })
         }
     }
 }
@@ -432,11 +419,11 @@ private fun ScoreBoard(game: GameSnapshot) {
  * turns the board rainbow, and the badge wears the same rainbow to say so.
  */
 @Composable
-private fun ComboBadge(combo: Int, rainbow: Boolean) {
+internal fun ComboBadge(combo: Int, rainbow: Boolean) {
     val colors = Bricks.colors
     val fill = if (rainbow) {
         Brush.horizontalGradient((0 until 5).map {
-            Bricks.block(if (colors.isFestive) Palette.festiveIndex(0, it) else Palette.rainbowIndex(0, it * 2))
+            Bricks.block(Palette.rainbowIndex(0, it * 2))
         })
     } else {
         Brush.horizontalGradient(listOf(colors.gift, colors.gift))
@@ -462,15 +449,13 @@ private fun ComboBadge(combo: Int, rainbow: Boolean) {
  */
 @Composable
 private fun Banner(game: GameSnapshot, top: Dp) {
-    val colors = Bricks.colors
     val hint = game.hint
     val toast = if (game.activePower == null) game.toast else null
     val text: String? = hint?.text() ?: toast?.text()
-    val festive = colors.isFestive
-    val plain = Bricks.bannerTint
+    val plain = Bricks.colors.gift
     val tint = when {
-        hint != null -> game.activePower?.bannerTint(festive) ?: plain
-        toast != null -> game.toastPower?.bannerTint(festive) ?: plain
+        hint != null -> game.activePower?.bannerTint ?: plain
+        toast != null -> game.toastPower?.bannerTint ?: plain
         else -> plain
     }
     val last = remember { arrayOf<Pair<String, Color>?>(null) }

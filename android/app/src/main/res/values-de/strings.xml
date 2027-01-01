@@ -35,10 +35,8 @@
     <string name="builder">Bauarbeiter</string>
     <string name="cancel">Abbrechen</string>
     <string name="challenge">Herausforderung</string>
-    <string name="christmas_theme">Weihnachtsdesign</string>
     <string name="clean_slate">Blankes Brett</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Räumt ein 3×3-Feld — zielen, dann bestätigen</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Räum in einem Zug und räum im unmittelbar nächsten wieder, und eine Combo beginnt, die neben deinen Punkten mitzählt.\n\nJede Reihe zählt, drei auf einmal bringen die Combo also um drei weiter. Zwei oder mehr Reihen auf einmal und jede fünfte Combo färben das ganze Brett rot und grün. Ein Zug ohne Räumung beendet die Serie.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Räum in einem Zug und räum im unmittelbar nächsten wieder, und eine Combo beginnt, die neben deinen Punkten mitzählt.\n\nJede Reihe zählt, drei auf einmal bringen die Combo also um drei weiter. Jede fünfte Combo färbt das ganze Brett in Regenbogenfarben. Ein Zug ohne Räumung beendet die Serie.</string>
     <string name="close_call">Knapp entkommen</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Abgehoben</string>
     <string name="on">Ein</string>
     <string name="on_a_roll">In Fahrt</string>
-    <string name="on_the_home_screen_and_carplay">Auf dem Home-Bildschirm und in CarPlay</string>
     <string name="party_time">Partyzeit</string>
     <string name="piece_x">Teil %d</string>
     <string name="pieces_shuffled">Teile neu gemischt</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Aufgewärmt</string>
     <string name="week_of_bricks">Eine Woche Steine</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Wenn keines deiner drei Teile mehr irgendwo passt, ist das Spiel aus — auch eine Hilfe holt dich da nicht heraus.\n\nWas du gerade hältst, kommt mit ins nächste Spiel, und dein Brett wird laufend gespeichert, die App zu schließen kostet dich also nie einen Lauf.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget ist aus.\nSchalte es in den BRICKS!-Einstellungen ein.</string>
     <string name="world">Welt</string>
     <string name="yes">Ja</string>
     <string name="your_game_in_progress_and_your_score">Dein laufendes Spiel und deine Punkte.</string>

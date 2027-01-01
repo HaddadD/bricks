@@ -35,10 +35,8 @@
     <string name="builder">Pembina</string>
     <string name="cancel">Batal</string>
     <string name="challenge">Cabaran</string>
-    <string name="christmas_theme">Tema Krismas</string>
     <string name="clean_slate">Papan bersih</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Membersihkan kawasan 3×3 — acu, kemudian sahkan</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Bersihkan dalam satu pusingan dan bersihkan lagi dalam pusingan seterusnya, maka kombo bermula dan menaik di sebelah mata anda.\n\nSetiap baris dikira, jadi membersihkan tiga serentak memajukan kombo sebanyak tiga. Membersihkan dua baris atau lebih serentak, dan setiap kombo kelima, menukar seluruh papan menjadi merah dan hijau. Pusingan yang tidak membersihkan apa-apa menamatkan rentetan.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Bersihkan dalam satu pusingan dan bersihkan lagi dalam pusingan seterusnya, maka kombo bermula dan menaik di sebelah mata anda.\n\nSetiap baris dikira, jadi membersihkan tiga serentak memajukan kombo sebanyak tiga. Setiap kombo kelima menukar seluruh papan menjadi warna pelangi. Pusingan yang tidak membersihkan apa-apa menamatkan rentetan.</string>
     <string name="close_call">Nyaris-nyaris</string>
     <string name="combo_x">Kombo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Berlepas</string>
     <string name="on">Hidup</string>
     <string name="on_a_roll">Sedang rancak</string>
-    <string name="on_the_home_screen_and_carplay">Pada skrin utama dan CarPlay</string>
     <string name="party_time">Masa berpesta</string>
     <string name="piece_x">Blok %d</string>
     <string name="pieces_shuffled">Blok ditukar</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Memanaskan badan</string>
     <string name="week_of_bricks">Seminggu dengan blok</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Apabila tiada satu pun daripada ketiga-tiga blok anda muat di mana-mana, permainan tamat — alat pun tidak dapat menyelamatkan anda.\n\nApa sahaja yang masih anda simpan dibawa ke permainan seterusnya, dan papan anda disimpan sambil anda bermain, jadi menutup aplikasi tidak pernah merugikan anda satu permainan.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget mati.\nHidupkannya dalam tetapan BRICKS!.</string>
     <string name="world">Dunia</string>
     <string name="yes">Ya</string>
     <string name="your_game_in_progress_and_your_score">Permainan anda yang sedang berjalan dan mata anda.</string>

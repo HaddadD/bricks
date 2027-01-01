@@ -35,10 +35,8 @@
     <string name="builder">Будівельник</string>
     <string name="cancel">Скасувати</string>
     <string name="challenge">Виклик</string>
-    <string name="christmas_theme">Різдвяна тема</string>
     <string name="clean_slate">Чисте поле</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Очищає ділянку 3×3 — націль і підтверди</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Очисти одним ходом і очисти знову наступним — почнеться комбо, яке рахує поруч із твоїм рахунком.\n\nКожен рядок має значення, тож три одразу зсувають комбо на три. Два рядки або більше за раз, як і кожне п\'яте комбо, роблять усе поле червоно-зеленим. Хід, який нічого не очищає, обриває серію.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Очисти одним ходом і очисти знову наступним — почнеться комбо, яке рахує поруч із твоїм рахунком.\n\nКожен рядок має значення, тож три одразу зсувають комбо на три. Кожне п\'яте комбо робить усе поле веселкою. Хід, який нічого не очищає, обриває серію.</string>
     <string name="close_call">На волосині</string>
     <string name="combo_x">Комбо %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Відрив</string>
     <string name="on">Увімк.</string>
     <string name="on_a_roll">Серія триває</string>
-    <string name="on_the_home_screen_and_carplay">На головному екрані та в CarPlay</string>
     <string name="party_time">Час вечірки</string>
     <string name="piece_x">Фігура %d</string>
     <string name="pieces_shuffled">Фігури замінено</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Розминка</string>
     <string name="week_of_bricks">Тиждень із кубиками</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Коли жодна з трьох фігур нікуди не вміщається, гра закінчена — помічник з цього не витягне.\n\nТе, що було в запасі, перейде в наступну гру, а поле зберігається на ходу, тож закриття програми ніколи не коштує тобі партії.</string>
-    <string name="widget">Віджет</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Віджет вимкнено.\nУвімкни його в налаштуваннях BRICKS!.</string>
     <string name="world">Світ</string>
     <string name="yes">Так</string>
     <string name="your_game_in_progress_and_your_score">Твоя розпочата гра й рахунок.</string>

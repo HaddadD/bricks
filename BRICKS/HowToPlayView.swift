@@ -3,7 +3,11 @@ import SwiftUI
 /// The rules, as a deck you swipe through from the settings sheet.
 struct HowToPlayView: View {
     @Environment(\.dismiss) private var dismiss
+    #if DEBUG
+    @State private var page = UserDefaults.standard.integer(forKey: "howToPlay")
+    #else
     @State private var page = 0
+    #endif
 
     /// One card of the deck. `powers` is filled on the power-up card only, which lists
     /// them from `PowerUp` itself rather than repeating their names here.
@@ -12,21 +16,16 @@ struct HowToPlayView: View {
     /// deck in English whatever the device language.
     private struct Rule: Identifiable {
         let id: Int
-        let icon: String
-        let tint: Color
         let title: LocalizedStringKey
         let blurb: LocalizedStringKey
+        /// The picture above the words; the power-up card's list needs the room instead.
+        var scene: HowToPlayScene.Moment? = nil
         var powers: [PowerUp] = []
     }
 
-    /// Computed, not stored, for the Combos card: what a repaint looks like depends on
-    /// the Christmas theme, and the deck is opened from the settings sheet the toggle
-    /// lives on, so the wording has to be read fresh rather than fixed at launch.
-    private static var rules: [Rule] { [
+    private static let rules: [Rule] = [
         Rule(
             id: 0,
-            icon: "square.grid.3x3.fill",
-            tint: Color(hex: 0xA6BDF7),
             title: "The board",
             blurb: """
             Drag a piece from the tray onto the 10×10 board. Fill a whole row or \
@@ -34,12 +33,11 @@ struct HowToPlayView: View {
 
             The tray only refills once all three pieces are gone, and a fresh deal \
             always holds at least one piece that fits somewhere.
-            """
+            """,
+            scene: .board
         ),
         Rule(
             id: 1,
-            icon: "number",
-            tint: Color(hex: 0xF3DE84),
             title: "Scoring",
             blurb: """
             A point for every brick you place, and a point for every cell you clear.
@@ -47,35 +45,24 @@ struct HowToPlayView: View {
             Break more than one line with a single piece and those cleared cells pay \
             one and a half times — a row and a column crossing counts as 19 cells, \
             not 20.
-            """
+            """,
+            scene: .scoring
         ),
         Rule(
             id: 2,
-            icon: "flame.fill",
-            tint: Color(hex: 0xFFB59E),
             title: "Combos",
-            blurb: Theme.festive
-                ? """
-                Clear on one turn and clear again on the very next one and a combo \
-                starts, counting up beside your score.
+            blurb: """
+            Clear on one turn and clear again on the very next one and a combo \
+            starts, counting up beside your score.
 
-                Every line counts, so breaking three at once moves it on three. Break \
-                two or more at once, or pass every fifth combo, and the whole board \
-                turns red and green. A turn that clears nothing ends the streak.
-                """
-                : """
-                Clear on one turn and clear again on the very next one and a combo \
-                starts, counting up beside your score.
-
-                Every line counts, so breaking three at once moves it on three. Every \
-                fifth combo turns the whole board rainbow. A turn that clears nothing \
-                ends the streak.
-                """
+            Every line counts, so breaking three at once moves it on three. Every \
+            fifth combo turns the whole board rainbow. A turn that clears nothing \
+            ends the streak.
+            """,
+            scene: .combos
         ),
         Rule(
             id: 3,
-            icon: "gift.fill",
-            tint: Color(hex: 0xFFA8C5),
             title: "Gifts",
             blurb: """
             Every 300 points or so a gift lands on an empty square, counting down \
@@ -83,20 +70,17 @@ struct HowToPlayView: View {
 
             Build over it and clear that row or column before the counter runs out \
             and it pays a power-up. Smashing the brick on top only uncovers it again.
-            """
+            """,
+            scene: .gifts
         ),
         Rule(
             id: 4,
-            icon: "sparkles",
-            tint: Color(hex: 0xC8AEF0),
             title: "Power-ups",
             blurb: "Five of each, at most. Tap one to use it.",
             powers: PowerUp.allCases
         ),
         Rule(
             id: 5,
-            icon: "flag.checkered",
-            tint: Color(hex: 0x8FDDE7),
             title: "Running out",
             blurb: """
             When none of your three pieces fit anywhere, the game is over — a \
@@ -104,9 +88,10 @@ struct HowToPlayView: View {
 
             Whatever you were holding carries into the next game, and your board is \
             saved as you go, so closing the app never costs you a run.
-            """
+            """,
+            scene: .runningOut
         )
-    ] }
+    ]
 
     var body: some View {
         ZStack {
@@ -168,18 +153,20 @@ struct HowToPlayView: View {
 
     private func card(_ rule: Rule) -> some View {
         VStack(spacing: 16) {
-            // Spacers either side centre the short cards without squashing the long
-            // power-up one, which simply pushes them to nothing.
+            // The picture takes whatever height the words leave; these centre the
+            // power-up card, which has none.
             Spacer(minLength: 0)
 
-            Image(systemName: rule.icon)
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundColor(rule.tint)
-                .frame(width: 72, height: 72)
-                .background(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(rule.tint.opacity(0.22))
-                )
+            if let scene = rule.scene {
+                HowToPlayScene(moment: scene)
+                    .frame(maxWidth: 440)
+                    #if os(macOS) || os(tvOS)
+                    // Stacked in a scroll view, which has no height to share out.
+                    .frame(height: 300)
+                    #else
+                    .frame(minHeight: 120, maxHeight: 440)
+                    #endif
+            }
 
             Text(rule.title)
                 .font(.system(size: 20, weight: .black, design: .rounded))

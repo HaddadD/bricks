@@ -35,10 +35,8 @@
     <string name="builder">בנאי</string>
     <string name="cancel">ביטול</string>
     <string name="challenge">אתגר</string>
-    <string name="christmas_theme">ערכת חג המולד</string>
     <string name="clean_slate">לוח נקי</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">מנקה שטח 3×3 — כוון ואשר</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">נקה בתור אחד ונקה שוב בתור שאחריו, ומתחיל קומבו שעולה לצד הניקוד שלך.\n\nכל שורה נחשבת, ולכן שבירת שלוש בבת אחת מקדמת אותו בשלוש. שבירת שתיים או יותר בבת אחת, וכן כל קומבו חמישי, צובעות את כל הלוח באדום וירוק. תור שלא מנקה דבר מסיים את הרצף.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">נקה בתור אחד ונקה שוב בתור שאחריו, ומתחיל קומבו שעולה לצד הניקוד שלך.\n\nכל שורה נחשבת, ולכן שבירת שלוש בבת אחת מקדמת אותו בשלוש. כל קומבו חמישי צובע את כל הלוח בצבעי הקשת. תור שלא מנקה דבר מסיים את הרצף.</string>
     <string name="close_call">על חוט השערה</string>
     <string name="combo_x">קומבו %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">המראה</string>
     <string name="on">פועל</string>
     <string name="on_a_roll">ברצף</string>
-    <string name="on_the_home_screen_and_carplay">במסך הבית וב-CarPlay</string>
     <string name="party_time">זמן מסיבה</string>
     <string name="piece_x">חתיכה %d</string>
     <string name="pieces_shuffled">החתיכות הוחלפו</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">חימום</string>
     <string name="week_of_bricks">שבוע של לבנים</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">כששלוש החתיכות שלך לא מתאימות לשום מקום, המשחק נגמר — שום עזר לא יחלץ אותך מזה.\n\nמה שהיה לך במחסן עובר למשחק הבא, והלוח נשמר תוך כדי, כך שסגירת האפליקציה לא עולה לך במשחק.</string>
-    <string name="widget">וידג\'ט</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">הווידג\'ט כבוי.\nהפעל אותו בהגדרות BRICKS!.</string>
     <string name="world">עולם</string>
     <string name="yes">כן</string>
     <string name="your_game_in_progress_and_your_score">המשחק שבאמצע והניקוד שלך.</string>

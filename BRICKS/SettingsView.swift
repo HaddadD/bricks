@@ -10,7 +10,12 @@ struct SettingsView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingReset = false
+    #if DEBUG
+    /// `-settings YES -howToPlay <card>` opens the deck on that card, for looking at it.
+    @State private var showingHowToPlay = UserDefaults.standard.object(forKey: "howToPlay") != nil
+    #else
     @State private var showingHowToPlay = false
+    #endif
 
     var body: some View {
         ZStack {
@@ -42,17 +47,18 @@ struct SettingsView: View {
                     }
                 }
 
+                // Help, not a setting, so it has a card of its own.
+                howToPlayRow
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(Theme.card)
+                    )
+
                 VStack(spacing: 0) {
-                    // How to play leads, so it is the one row that never needs a
-                    // divider above it; everything below carries its own.
-                    howToPlayRow
-                    divider
-                    christmasRow
                     if Platform.supportsAppearanceChoice {
-                        divider
                         themeRow
+                        divider
                     }
-                    divider
                     soundRow
                     // Only iPhone (and Apple Watch, which has its own settings) can vibrate.
                     if Haptics.isSupported {
@@ -63,10 +69,6 @@ struct SettingsView: View {
                         divider
                         floatRow
                     }
-                    #if os(iOS)
-                    divider
-                    widgetRow
-                    #endif
                 }
                 .background(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -89,15 +91,15 @@ struct SettingsView: View {
             .frame(maxWidth: 520)
             .scaleEffect(Platform.uiScale)
             #elseif os(macOS) || os(visionOS)
-            .frame(width: 380, height: 300)
+            .frame(width: 380, height: 450)
             #endif
         }
         .sheet(isPresented: $showingHowToPlay) {
             HowToPlayView()
                 #if os(iOS)
-                // Tall enough for the power-up list, which is the longest card. On a
-                // shorter phone this clamps to the full height on its own.
-                .presentationDetents([.height(620)])
+                // Room for a picture above the words. On a shorter phone this clamps to
+                // the full height on its own, and the picture takes what's left.
+                .presentationDetents([.height(740)])
                 #endif
         }
         .alert("Start a new game?", isPresented: $confirmingReset) {
@@ -156,32 +158,6 @@ struct SettingsView: View {
         .buttonStyle(.plain)
     }
 
-    private var christmasRow: some View {
-        HStack(spacing: 12) {
-            icon("snowflake", tint: Theme.block(Theme.yearRoundCount))
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Christmas theme")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.ink)
-                Text(settings.festive ? "On" : "Off")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundColor(Theme.inkSoft)
-            }
-
-            Spacer()
-
-            Toggle("Christmas theme", isOn: $settings.festive)
-                .labelsHidden()
-                #if os(macOS)
-                .toggleStyle(.switch)
-                #endif
-                .tint(Theme.block(Theme.yearRoundCount + 1))
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 13)
-    }
-
     private var themeRow: some View {
         HStack(spacing: 12) {
             icon("moon.fill", tint: Color(hex: 0xA6BDF7))
@@ -211,7 +187,7 @@ struct SettingsView: View {
     private var soundRow: some View {
         HStack(spacing: 12) {
             icon(settings.sounds ? "speaker.wave.2.fill" : "speaker.slash.fill",
-                 tint: Color(hex: 0xFFB59E))
+                 tint: Color(hex: 0xC8AEF0))
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("Sounds")
@@ -226,7 +202,10 @@ struct SettingsView: View {
 
             Toggle("", isOn: $settings.sounds)
                 .labelsHidden()
-                .tint(Color(hex: 0xE99A82))
+                #if os(macOS)
+                .toggleStyle(.switch)
+                #endif
+                .tint(Color(hex: 0xC8AEF0))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 13)
@@ -297,35 +276,6 @@ struct SettingsView: View {
         settings.floatPieces ? "Above your finger" : "Under your finger"
         #endif
     }
-
-    #if os(iOS)
-
-    /// Lets the player keep the game off the Home Screen and CarPlay. Off also clears
-    /// what the widget was already showing.
-    private var widgetRow: some View {
-        HStack(spacing: 12) {
-            icon("square.grid.2x2.fill", tint: Color(hex: 0xC8AEF0))
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Widget")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(Theme.ink)
-                Text(settings.widgetEnabled ? "On the Home Screen and CarPlay" : "Off")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundColor(Theme.inkSoft)
-                    .lineLimit(2)
-            }
-
-            Spacer()
-
-            Toggle("Widget", isOn: $settings.widgetEnabled)
-                .labelsHidden()
-                .tint(Color(hex: 0xC8AEF0))
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 13)
-    }
-    #endif
 
     private func icon(_ name: String, tint: Color) -> some View {
         Image(systemName: name)

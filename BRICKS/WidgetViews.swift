@@ -8,13 +8,10 @@ import SwiftUI
 struct WidgetFace: View {
     /// nil when there's nothing to show yet.
     let snapshot: WidgetSnapshot?
-    let enabled: Bool
     let wide: Bool
 
     var body: some View {
-        if !enabled {
-            off
-        } else if wide {
+        if wide {
             HStack(spacing: 14) {
                 MiniBoard(cells: snapshot?.cells)
                 VStack(alignment: .leading, spacing: 4) {
@@ -49,9 +46,7 @@ struct WidgetFace: View {
     private func title(size: CGFloat) -> some View {
         Text("BRICKS!")
             .font(.system(size: size, weight: .black, design: .rounded))
-            .foregroundStyle(
-                Theme.logoGradient
-            )
+            .foregroundColor(Theme.ink)
             .lineLimit(1)
     }
 
@@ -66,21 +61,6 @@ struct WidgetFace: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
-    }
-
-    /// Switched off in Settings: say so, and where to turn it back on.
-    private var off: some View {
-        VStack(spacing: 6) {
-            title(size: wide ? 20 : 15)
-            Image(systemName: "eye.slash")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(Theme.inkSoft)
-            Text("Widget is off.\nTurn it on in BRICKS! settings.")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
-                .foregroundColor(Theme.inkSoft)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -131,7 +111,7 @@ struct WidgetPreviewScreen: View {
     var body: some View {
         VStack(spacing: 30) {
             ForEach([false, true], id: \.self) { wide in
-                WidgetFace(snapshot: WidgetSnapshot.load() ?? .sample, enabled: WidgetSnapshot.isEnabled, wide: wide)
+                WidgetFace(snapshot: WidgetSnapshot.load() ?? .sample, wide: wide)
                     .padding(16)
                     .frame(width: wide ? 338 : 158, height: 158)
                     .background(

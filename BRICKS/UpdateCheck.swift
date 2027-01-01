@@ -124,9 +124,7 @@ struct UpdateRequiredView: View {
         VStack(spacing: 16) {
             Text("BRICKS!")
                 .font(.system(size: 34 * Platform.uiScale, weight: .black, design: .rounded))
-                .foregroundStyle(
-                    Theme.logoGradient
-                )
+                .foregroundColor(Theme.ink)
             Text("Version \(version) is out")
                 .font(.system(size: 20 * Platform.uiScale, weight: .heavy, design: .rounded))
                 .foregroundColor(Theme.ink)
