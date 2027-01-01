@@ -342,8 +342,8 @@ private class HttpFetch(private val userAgent: String) : PlayMove.Fetch {
 }
 
 private class HttpReleaseFeed(private val userAgent: String) : ReleaseFeed {
-    override fun fetch(): String {
-        val connection = URL(GitHubReleases.URL).openConnection() as HttpURLConnection
+    override fun fetch(page: Int): String {
+        val connection = URL(GitHubReleases.url(page)).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 10_000
             connection.readTimeout = 10_000

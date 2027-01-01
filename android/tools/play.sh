@@ -3,7 +3,8 @@
 #
 #   android/tools/play.sh bundle              signed .aab of the play flavor, for a manual upload
 #   android/tools/play.sh listing             push store text and graphics (src/main/play)
-#   android/tools/play.sh publish             upload the .aab and listing to Closed testing, as a draft
+#   android/tools/play.sh publish             upload the .aab (with its release notes) to Closed testing,
+#                                             as a draft; the listing text and graphics go with `listing`
 #   android/tools/play.sh publish --roll-out  ...and send it to testers straight away
 #   android/tools/play.sh promote             move the latest Closed testing release to Production, as a draft
 #   android/tools/play.sh github              signed APK of the github flavor, BRICKS-<version>.apk, to
