@@ -4,8 +4,7 @@ import WidgetKit
 #endif
 
 /// What the widget shows: a copy of the game in progress, which the app writes into the
-/// App Group that it and the widget extension share. The player can switch the widget
-/// off in Settings, in which case nothing is shared and the widget says so.
+/// App Group that it and the widget extension share.
 struct WidgetSnapshot: Codable, Equatable {
     /// Each cell's colour index, row by row; nil where the board is empty.
     var cells: [[Int?]]
@@ -15,46 +14,19 @@ struct WidgetSnapshot: Codable, Equatable {
 
     static let appGroup = "group.ca.wilsonlam.bricks"
     private static let snapshotKey = "bricks.widgetSnapshot"
-    private static let enabledKey = "bricks.widgetEnabled"
-    private static let festiveKey = "bricks.festive"
     /// Matches the widget's `kind`, so the app can ask for it to be redrawn.
     static let widgetKind = "BricksBoard"
 
     private static var shared: UserDefaults? { UserDefaults(suiteName: appGroup) }
 
-    /// On unless the player has switched it off.
-    static var isEnabled: Bool {
-        get { shared?.object(forKey: enabledKey) as? Bool ?? true }
-        set {
-            shared?.set(newValue, forKey: enabledKey)
-            // Switching off takes back what was shared, not just future moves.
-            if !newValue { shared?.removeObject(forKey: snapshotKey) }
-            reloadWidget()
-        }
-    }
-
-    /// The Christmas theme, on unless the player has switched it off.
-    ///
-    /// It lives here rather than in `UserDefaults.standard` because the widget draws the
-    /// same background and the same gift marks as the app, and the extension is a separate
-    /// process that never builds a `Settings` — the App Group is the only place both can
-    /// read. Setting it redraws the widget, so the Home Screen follows the choice at once.
-    static var isFestive: Bool {
-        get { shared?.object(forKey: festiveKey) as? Bool ?? true }
-        set {
-            shared?.set(newValue, forKey: festiveKey)
-            reloadWidget()
-        }
-    }
-
     static func load() -> WidgetSnapshot? {
-        guard isEnabled, let data = shared?.data(forKey: snapshotKey) else { return nil }
+        guard let data = shared?.data(forKey: snapshotKey) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
     }
 
-    /// Shares the game with the widget, if the player allows it.
+    /// Shares the game with the widget.
     func publish() {
-        guard Self.isEnabled, let data = try? JSONEncoder().encode(self) else { return }
+        guard let data = try? JSONEncoder().encode(self) else { return }
         Self.shared?.set(data, forKey: Self.snapshotKey)
         Self.reloadWidget()
     }

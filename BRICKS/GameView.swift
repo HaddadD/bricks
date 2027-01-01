@@ -177,10 +177,10 @@ struct GameView: View {
         return floor(min(byWidth, byHeight))
     }
 
-    /// About 60pt per settings row (how to play, dark mode, sounds, vibrations, float
-    /// pieces, widget) on top of the title, the reset button and the version.
+    /// About 60pt per settings row (dark mode, sounds, vibrations, float pieces) on top of
+    /// the title, the How to play card, the reset button and the version.
     private var settingsHeight: CGFloat {
-        var height: CGFloat = Haptics.isSupported ? 510 : 450
+        var height: CGFloat = Haptics.isSupported ? 470 : 410
         if canFloatPieces { height += 60 }
         return height
     }
@@ -263,19 +263,12 @@ struct GameView: View {
         }
     }
 
-    /// The score centred over the board, with the version stamped under its corner.
+    /// The score centred over the board.
     private func boardBlock(cell: CGFloat) -> some View {
         VStack(spacing: 8) {
             scoreBoard
 
-            VStack(alignment: .leading, spacing: 3) {
-                board(cell: cell)
-
-                Text(Self.versionLabel)
-                    .font(.system(size: 8, weight: .medium, design: .rounded))
-                    .foregroundColor(Theme.versionInk)
-                    .padding(.leading, 6)
-            }
+            board(cell: cell)
         }
         .fixedSize(horizontal: true, vertical: false)
     }
@@ -330,7 +323,7 @@ struct GameView: View {
             .disabled(controlsLocked)
     }
 
-    /// Marketing version and build, e.g. "v1.0 (1)".
+    /// Marketing version and build, e.g. "v1.0 (1)", shown in Settings.
     static let versionLabel: String = {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -343,9 +336,7 @@ struct GameView: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: -2 * scale) {
-                Text("BRICKS!")
-                    .font(.system(size: 34 * scale, weight: .black, design: .rounded))
-                    .foregroundStyle(Theme.logoGradient)
+                LogoView(size: 34 * scale)
                 Text("best \(model.best)")
                     .font(.system(size: 13 * scale, weight: .semibold, design: .rounded))
                     .foregroundColor(Theme.inkSoft)
@@ -416,7 +407,7 @@ struct GameView: View {
             if model.combo >= 2 {
                 HStack {
                     Spacer()
-                    comboBadge
+                    ComboBadge(combo: model.combo, flared: model.comboFlared, scale: scale)
                 }
                 .padding(.trailing, 14 * scale)
                 .transition(.scale(scale: 0.5).combined(with: .opacity))
@@ -425,50 +416,12 @@ struct GameView: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.6), value: model.combo)
     }
 
-    /// One clear is not a combo; the badge appears on the second in a row. Every fifth
-    /// one turns the board rainbow, and the badge wears the same rainbow to say so.
-    private var comboBadge: some View {
-        let rainbow = model.comboFlared
-
-        return HStack(spacing: 4 * scale) {
-            Image(systemName: "flame.fill")
-                .font(.system(size: 11 * scale, weight: .black))
-            Text("Combo \(model.combo)")
-                .font(.system(size: 13 * scale, weight: .heavy, design: .rounded))
-                .contentTransition(.numericText())
-        }
-        .foregroundColor(.white)
-        .padding(.horizontal, 10 * scale)
-        .padding(.vertical, 6 * scale)
-        .background(
-            Capsule().fill(
-                LinearGradient(
-                    // The fifth combo flares in whatever the board is about to wear, so
-                    // the badge and the bricks never disagree about what just happened.
-                    colors: rainbow
-                        ? (0..<5).map {
-                            Theme.block(Theme.festive
-                                ? Theme.festiveIndex(row: 0, col: $0)
-                                : Theme.rainbowIndex(row: 0, col: $0 * 2))
-                        }
-                        : [Theme.gift, Theme.gift],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-        )
-        .shadow(color: Theme.gift.opacity(0.4), radius: 5 * scale, y: 2)
-        .scaleEffect(rainbow ? 1.1 : 1)
-        // A new badge per step, so each one pops in rather than quietly renumbering.
-        .id(model.combo)
-    }
-
     @ViewBuilder
     private var messages: some View {
         if let hint = currentHint {
-            banner(text: hint, tint: model.activePower?.bannerTint ?? Theme.bannerTint)
+            banner(text: hint, tint: model.activePower?.bannerTint ?? Theme.gift)
         } else if let toast = model.toast, model.activePower == nil, placing == nil {
-            banner(text: toast, tint: model.toastPower?.bannerTint ?? Theme.bannerTint)
+            banner(text: toast, tint: model.toastPower?.bannerTint ?? Theme.gift)
         }
     }
 
@@ -656,6 +609,44 @@ struct GameView: View {
             canUndo: model.count(of: .undo) > 0 && !model.isGameOver,
             showSettings: { showingSettings = true }
         )
+    }
+}
+
+/// One clear is not a combo; the badge appears on the second in a row. Every fifth
+/// one turns the board rainbow, and the badge wears the same rainbow to say so.
+struct ComboBadge: View {
+    let combo: Int
+    let flared: Bool
+    var scale: CGFloat = 1
+
+    var body: some View {
+        HStack(spacing: 4 * scale) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 11 * scale, weight: .black))
+            Text("Combo \(combo)")
+                .font(.system(size: 13 * scale, weight: .heavy, design: .rounded))
+                .contentTransition(.numericText())
+        }
+        .foregroundColor(.white)
+        .padding(.horizontal, 10 * scale)
+        .padding(.vertical, 6 * scale)
+        .background(
+            Capsule().fill(
+                LinearGradient(
+                    // The fifth combo flares in whatever the board is about to wear, so
+                    // the badge and the bricks never disagree about what just happened.
+                    colors: flared
+                        ? (0..<5).map { Theme.block(Theme.rainbowIndex(row: 0, col: $0 * 2)) }
+                        : [Theme.gift, Theme.gift],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+        )
+        .shadow(color: Theme.gift.opacity(0.4), radius: 5 * scale, y: 2)
+        .scaleEffect(flared ? 1.1 : 1)
+        // A new badge per step, so each one pops in rather than quietly renumbering.
+        .id(combo)
     }
 }
 
