@@ -134,7 +134,7 @@ stays empty, as it's each platform's first version. `asc validate --app 68286981
 grants on request, and TestFlight builds need the same entitlement as App Store ones.
 Instead, the BRICKS! widget shows there: iOS 27 puts any app's small widgets in CarPlay.
 
-**Widget:** an app extension (`ca.wilsonlam.bricks.widget`) embedded in the iPhone/iPad
+**Widget:** an app extension (`ca.wilsonlam.bricks.homewidget`) embedded in the iPhone/iPad
 build. It and the app share the `group.com.danielhaddad.bricks` App Group (App Group ID
 `UT3D68C3HW`, created with `asc web app-groups create`); both bundle IDs have the
 App Groups capability. Changing an App ID's capabilities invalidates its profiles, so
@@ -173,11 +173,11 @@ still in the game's code: `ca.wilsonlam.bricks.direct_hit` (Direct Hit), which c
 earned in practice.
 
 **iCloud (game sync):** both app IDs have the iCloud capability, and every build shares
-one key-value store, `$(TeamIdentifierPrefix)ca.wilsonlam.bricks`
+one key-value store, `76C669ZZ43.ca.wilsonlam.bricks`
 (`com.apple.developer.ubiquity-kvstore-identifier` in `BRICKS.entitlements` and
 `GameCenter.entitlements`), which `GameSync` uses to carry the game in progress to every
-device on the same iCloud account. The Watch app names the main app's store rather than
-its own, so they share it. Simulator builds without signing have no entitlements, so they
+device on the same iCloud account. The Watch app has a store of its own (see IDs after
+the move, below) and gets the game and the Worldwide account from its iPhone instead. Simulator builds without signing have no entitlements, so they
 don't sync through iCloud; test it through TestFlight.
 
 The Game Center entitlement is restricted, so Mac debug builds leave it out

@@ -16,8 +16,8 @@ import UIKit
 /// The player ID the server hands back is the player's credential: never shown or logged.
 /// The account is the player, so every device signed in to the same Game Center account
 /// gets the same ID. watchOS can't make Game Center's identity signature, so the Watch
-/// posts as the player its iPhone (or any of the player's devices) signed in as, which
-/// rides in the iCloud key-value store.
+/// posts as the player its iPhone signed in as, which the iPhone hands it directly (see
+/// `GameSync`).
 @MainActor
 final class Worldwide: ObservableObject {
     static let shared = Worldwide()
@@ -90,7 +90,8 @@ final class Worldwide: ObservableObject {
     }
 
     private enum Key {
-        static let account = "bricks.worldwide.account"   // Account, here and in iCloud (for the Watch)
+        static let account = "bricks.worldwide.account"   // Account, here and in iCloud
+        static let handed = "bricks.worldwide.handed"     // Account from the iPhone, on the Watch
         static let queue = "bricks.worldwide.queue"       // [Queued] not yet accepted
         /// From before accounts (1.8): [playerId, nickname], here and in iCloud. Sent once
         /// with the first sign-in so the server carries that player's scores over.
@@ -104,7 +105,7 @@ final class Worldwide: ObservableObject {
     }
 
     /// The Game Center player this device would post as. On the Watch, which can't read
-    /// its own player ID, an empty ID stands for "whoever the account from iCloud turns
+    /// its own player ID, an empty ID stands for "whoever the iPhone's account turns
     /// out to be": a game finished before that account arrives waits for it.
     private var teamPlayerID: String? {
         guard GKLocalPlayer.local.isAuthenticated else { return nil }
@@ -129,12 +130,21 @@ final class Worldwide: ObservableObject {
     }
 
     #if os(watchOS)
-    /// The Watch takes the player another device signed in as.
+    /// The iPhone's account has arrived: keep it, and send any games that waited for it.
+    func receive(account data: Data) async {
+        let decoder = JSONDecoder()
+        guard let new = try? decoder.decode(Account.self, from: data) else { return }
+        // It comes with every game the iPhone sends, so usually there's nothing new.
+        let old = defaults.data(forKey: Key.handed).flatMap { try? decoder.decode(Account.self, from: $0) }
+        if new == old { return }
+        defaults.set(data, forKey: Key.handed)
+        await sendPending()
+    }
+
+    /// The Watch takes the player its iPhone signed in as.
     private func performSignIn() async {
         guard GKLocalPlayer.local.isAuthenticated else { return signedOut() }
-        let cloud = NSUbiquitousKeyValueStore.default
-        cloud.synchronize()
-        let shared = cloud.data(forKey: Key.account).flatMap { try? JSONDecoder().decode(Account.self, from: $0) }
+        let shared = defaults.data(forKey: Key.handed).flatMap { try? JSONDecoder().decode(Account.self, from: $0) }
         if shared != account {
             mine = [:]
             save(shared)
@@ -176,7 +186,7 @@ final class Worldwide: ObservableObject {
             }
             let new = Account(teamPlayerID: teamPlayerID, playerId: id, nickname: name)
             save(new)
-            // For the Watch, which can't sign in itself.
+            // For a Watch still on 1.8 or earlier, which looks for it here.
             if let data = try? JSONEncoder().encode(new) { NSUbiquitousKeyValueStore.default.set(data, forKey: Key.account) }
             forgetLegacy()
             self.status = .signedIn
@@ -202,7 +212,13 @@ final class Worldwide: ObservableObject {
         } else {
             defaults.removeObject(forKey: Key.account)
         }
+        #if os(iOS)
+        if new != nil { GameSync.shared.shareAccount() }
+        #endif
     }
+
+    /// The account as saved here, for `GameSync` to hand to the Watch.
+    nonisolated static var savedAccount: Data? { UserDefaults.standard.data(forKey: Key.account) }
 
     private var legacyPlayerId: String? {
         let cloud = NSUbiquitousKeyValueStore.default
@@ -276,7 +292,7 @@ final class Worldwide: ObservableObject {
         var signedInAgain = false
         while true {
             #if os(watchOS)
-            let refresh = true // cheap: it reads iCloud
+            let refresh = true // cheap: it reads what the iPhone sent
             #else
             // Also when Game Center switched to someone else while the app was open.
             let refresh = account == nil || status != .signedIn

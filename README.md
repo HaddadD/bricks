@@ -192,9 +192,9 @@ where you left off. Your best score is kept separately under `bricks.bestScore`.
 
 **On every device:** each save also goes to iCloud's key-value store, shared by every
 build of the app, so a game started on one device carries on on any other signed in to
-the same iCloud account — iPhone, iPad, Mac, Apple TV, Vision Pro and Apple Watch. An
-iPhone and its Apple Watch also hand the game straight to each other over
-WatchConnectivity, which is quicker when they're together. Whichever device played last
+the same iCloud account — iPhone, iPad, Mac, Apple TV and Vision Pro. An iPhone and its
+Apple Watch hand the game straight to each other over WatchConnectivity, along with the
+player's Worldwide account; the Watch can't reach the shared store itself. Whichever device played last
 wins, and the best score is the best of them all (`GameSync.swift`).
 
 Both live in the app's data container, so they survive re-installing over the top from

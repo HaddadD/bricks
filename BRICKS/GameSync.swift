@@ -9,6 +9,10 @@ import WatchConnectivity
 /// iPhone and its Apple Watch also hand it straight to each other, which is quicker than
 /// waiting on iCloud when they're together. Whichever device played last wins, and the
 /// best score is the best of them all.
+///
+/// The Watch app's ID can't use the other devices' iCloud store (docs/PUBLISHING.md), so
+/// what an iPhone hands its Watch directly is all the Watch gets, the player's Worldwide
+/// account included.
 final class GameSync: NSObject {
     static let shared = GameSync()
 
@@ -19,6 +23,7 @@ final class GameSync: NSObject {
         static let game = "game"
         static let savedAt = "savedAt"
         static let best = "best"
+        static let worldwide = "worldwide"
     }
 
     private weak var model: GameModel?
@@ -105,16 +110,45 @@ extension GameSync: WCSessionDelegate {
         #else
         guard session.isCompanionAppInstalled else { return }
         #endif
-        try? session.updateApplicationContext(save)
+        var context = save
+        #if os(iOS)
+        // Each context replaces the last, so the account goes with every one.
+        context[Key.worldwide] = Worldwide.savedAccount
+        #endif
+        guard !context.isEmpty else { return }
+        try? session.updateApplicationContext(context)
+    }
+
+    #if os(iOS)
+    /// The iPhone has a new Worldwide account for its Watch to post as.
+    func shareAccount() {
+        sendToCounterpart(model.flatMap { model in
+            model.savedGame.map { package($0, savedAt: model.savedAt) }
+        } ?? [:])
+    }
+    #endif
+
+    /// Whatever the other side sent: its game, and from an iPhone its Worldwide account.
+    private func receiveContext(_ context: [String: Any]) {
+        receive(context)
+        #if os(watchOS)
+        if let account = context[Key.worldwide] as? Data {
+            Task { @MainActor in await Worldwide.shared.receive(account: account) }
+        }
+        #endif
     }
 
     /// Once the session is up: take whatever arrived while this side was closed, then
     /// offer this side's game in case it's the newer one.
     private func activated(_ session: WCSession) {
-        receive(session.receivedApplicationContext)
+        receiveContext(session.receivedApplicationContext)
         DispatchQueue.main.async { [weak self] in
+            #if os(iOS)
+            self?.shareAccount()   // with the game, if there is one
+            #else
             guard let self, let model = self.model, let data = model.savedGame else { return }
             self.sendToCounterpart(self.package(data, savedAt: model.savedAt))
+            #endif
         }
     }
 
@@ -123,7 +157,7 @@ extension GameSync: WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
-        receive(context)
+        receiveContext(context)
     }
 
     #if os(iOS)
