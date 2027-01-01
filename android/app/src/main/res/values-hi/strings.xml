@@ -35,10 +35,8 @@
     <string name="builder">निर्माता</string>
     <string name="cancel">रद्द करें</string>
     <string name="challenge">चुनौती</string>
-    <string name="christmas_theme">क्रिसमस थीम</string>
     <string name="clean_slate">साफ़ बोर्ड</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3 क्षेत्र साफ़ करता है — निशाना लगाकर पुष्टि करें</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">एक चाल में लाइन साफ़ करें और अगली ही चाल में फिर साफ़ करें, तो कॉम्बो शुरू हो जाता है और आपके अंकों के बगल में बढ़ता जाता है।\n\nहर लाइन गिनी जाती है, इसलिए एक साथ तीन तोड़ने पर कॉम्बो तीन आगे बढ़ता है। एक साथ दो या ज़्यादा लाइनें तोड़ने पर, और हर पाँचवें कॉम्बो पर, पूरा बोर्ड लाल और हरा हो जाता है। जिस चाल में कुछ साफ़ न हो, वह सिलसिला ख़त्म कर देती है।</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">एक चाल में लाइन साफ़ करें और अगली ही चाल में फिर साफ़ करें, तो कॉम्बो शुरू हो जाता है और आपके अंकों के बगल में बढ़ता जाता है।\n\nहर लाइन गिनी जाती है, इसलिए एक साथ तीन तोड़ने पर कॉम्बो तीन आगे बढ़ता है। हर पाँचवें कॉम्बो पर पूरा बोर्ड इंद्रधनुषी हो जाता है। जिस चाल में कुछ साफ़ न हो, वह सिलसिला ख़त्म कर देती है।</string>
     <string name="close_call">बाल-बाल बचे</string>
     <string name="combo_x">कॉम्बो %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">उड़ान भरी</string>
     <string name="on">चालू</string>
     <string name="on_a_roll">लगातार</string>
-    <string name="on_the_home_screen_and_carplay">होम स्क्रीन और CarPlay पर</string>
     <string name="party_time">पार्टी का समय</string>
     <string name="piece_x">टुकड़ा %d</string>
     <string name="pieces_shuffled">टुकड़े बदले</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">शुरुआत</string>
     <string name="week_of_bricks">ईंटों का एक हफ़्ता</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">जब आपके तीनों टुकड़ों में से कोई कहीं फिट न हो, खेल ख़त्म — कोई पावर-अप आपको इससे नहीं निकाल सकता।\n\nजो आपके भंडार में था वह अगले खेल में चला जाता है, और बोर्ड साथ-साथ सेव होता रहता है, इसलिए ऐप बंद करने से कभी कोई खेल नहीं जाता।</string>
-    <string name="widget">विजेट</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">विजेट बंद है।\nBRICKS! सेटिंग्स में इसे चालू करें।</string>
     <string name="world">दुनिया</string>
     <string name="yes">हाँ</string>
     <string name="your_game_in_progress_and_your_score">आपका चालू खेल और अंक।</string>

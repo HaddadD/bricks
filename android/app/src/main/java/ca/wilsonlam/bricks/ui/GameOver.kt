@@ -90,7 +90,7 @@ fun GameOver(game: GameSnapshot, games: GamesUi = GamesUi(), onPlayAgain: () -> 
                     .padding(top = 4.dp)
                     .fillMaxWidth()
                     .background(
-                        horizontalRun(Bricks.buttonColors, colors.isFestive),
+                        Bricks.buttonGradient,
                         RoundedCornerShape(16.dp),
                     )
                     .clickable(onClick = onPlayAgain)

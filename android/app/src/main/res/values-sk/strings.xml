@@ -35,10 +35,8 @@
     <string name="builder">Staviteľ</string>
     <string name="cancel">Zrušiť</string>
     <string name="challenge">Výzva</string>
-    <string name="christmas_theme">Vianočná téma</string>
     <string name="clean_slate">Čistá doska</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Vyčistí oblasť 3×3 — zamier a potvrď</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Vyčisti v jednom ťahu a vyčisti znova hneď v ďalšom a začne kombo, ktoré rastie vedľa tvojho skóre.\n\nPočíta sa každý rad, takže tri naraz posunú kombo o tri. Dva alebo viac radov naraz i každé piate kombo zafarbia celú dosku do červena a zelena. Ťah, ktorý nič nevyčistí, sériu ukončí.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Vyčisti v jednom ťahu a vyčisti znova hneď v ďalšom a začne kombo, ktoré rastie vedľa tvojho skóre.\n\nPočíta sa každý rad, takže tri naraz posunú kombo o tri. Každé piate kombo zafarbí celú dosku do dúhy. Ťah, ktorý nič nevyčistí, sériu ukončí.</string>
     <string name="close_call">O vlások</string>
     <string name="combo_x">Kombo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Vzlet</string>
     <string name="on">Zapnuté</string>
     <string name="on_a_roll">Séria beží</string>
-    <string name="on_the_home_screen_and_carplay">Na domovskej obrazovke a v CarPlay</string>
     <string name="party_time">Čas na párty</string>
     <string name="piece_x">Dielik %d</string>
     <string name="pieces_shuffled">Dieliky vymenené</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Rozcvička</string>
     <string name="week_of_bricks">Týždeň s kockami</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Keď sa žiadny z troch dielikov nikam nezmestí, hra končí — pomôcka ťa z toho nevytiahne.\n\nČo ti zostalo v zásobe, prejde do ďalšej hry, a doska sa ukladá priebežne, takže zatvorenie aplikácie ťa nikdy nestojí rozohranú hru.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget je vypnutý.\nZapni ho v nastaveniach BRICKS!.</string>
     <string name="world">Svet</string>
     <string name="yes">Áno</string>
     <string name="your_game_in_progress_and_your_score">Tvoja rozohraná hra a skóre.</string>

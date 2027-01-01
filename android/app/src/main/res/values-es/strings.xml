@@ -35,10 +35,8 @@
     <string name="builder">Constructor</string>
     <string name="cancel">Cancelar</string>
     <string name="challenge">Desafío</string>
-    <string name="christmas_theme">Tema navideño</string>
     <string name="clean_slate">Borrón y cuenta nueva</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Despeja un área de 3×3: apunta y confirma</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Despeja en un turno y vuelve a despejar justo en el siguiente y empieza un combo, que va subiendo junto a tu puntuación.\n\nCada línea cuenta, así que romper tres de golpe lo avanza tres. Si rompes dos o más de golpe, o cada cinco combos, todo el tablero se vuelve rojo y verde. Un turno sin despejar nada acaba con la racha.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Despeja en un turno y vuelve a despejar justo en el siguiente y empieza un combo, que va subiendo junto a tu puntuación.\n\nCada línea cuenta, así que romper tres de golpe lo avanza tres. Cada cinco combos, todo el tablero se vuelve arcoíris. Un turno sin despejar nada acaba con la racha.</string>
     <string name="close_call">Por los pelos</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Despegue</string>
     <string name="on">Activado</string>
     <string name="on_a_roll">En racha</string>
-    <string name="on_the_home_screen_and_carplay">En la pantalla de inicio y en CarPlay</string>
     <string name="party_time">Hora de fiesta</string>
     <string name="piece_x">Pieza %d</string>
     <string name="pieces_shuffled">Piezas cambiadas</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Calentando</string>
     <string name="week_of_bricks">Una semana de ladrillos</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Cuando ninguna de tus tres piezas encaja en ningún sitio, la partida termina: ningún potenciador te saca de ahí.\n\nLo que tuvieras guardado pasa a la partida siguiente, y tu tablero se guarda sobre la marcha, así que cerrar la app nunca te cuesta una partida.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">El widget está desactivado.\nActívalo en los ajustes de BRICKS!.</string>
     <string name="world">Mundo</string>
     <string name="yes">Sí</string>
     <string name="your_game_in_progress_and_your_score">Tu partida en curso y tu puntuación.</string>

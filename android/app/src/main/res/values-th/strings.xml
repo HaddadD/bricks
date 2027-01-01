@@ -35,10 +35,8 @@
     <string name="builder">นักก่อสร้าง</string>
     <string name="cancel">ยกเลิก</string>
     <string name="challenge">ท้าทาย</string>
-    <string name="christmas_theme">ธีมคริสต์มาส</string>
     <string name="clean_slate">กระดานว่างเปล่า</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">เคลียร์พื้นที่ 3×3 — เล็งแล้วยืนยัน</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">เคลียร์ในตาหนึ่งแล้วเคลียร์อีกในตาถัดไปทันที คอมโบจะเริ่มนับขึ้นข้างคะแนนของคุณ\n\nทุกแถวนับทั้งหมด ดังนั้นเคลียร์สามแถวพร้อมกันก็ขยับคอมโบไปสาม เคลียร์สองแถวหรือมากกว่าพร้อมกัน และทุกคอมโบที่ห้า จะเปลี่ยนกระดานทั้งใบเป็นสีแดงกับเขียว ตาที่ไม่ได้เคลียร์อะไรเลยจะจบสตรีค</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">เคลียร์ในตาหนึ่งแล้วเคลียร์อีกในตาถัดไปทันที คอมโบจะเริ่มนับขึ้นข้างคะแนนของคุณ\n\nทุกแถวนับทั้งหมด ดังนั้นเคลียร์สามแถวพร้อมกันก็ขยับคอมโบไปสาม ทุกคอมโบที่ห้าจะเปลี่ยนกระดานทั้งใบเป็นสีรุ้ง ตาที่ไม่ได้เคลียร์อะไรเลยจะจบสตรีค</string>
     <string name="close_call">เกือบไปแล้ว</string>
     <string name="combo_x">คอมโบ %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">ลอยขึ้น</string>
     <string name="on">เปิด</string>
     <string name="on_a_roll">กำลังมา</string>
-    <string name="on_the_home_screen_and_carplay">บนหน้าจอโฮมและ CarPlay</string>
     <string name="party_time">เวลาปาร์ตี้</string>
     <string name="piece_x">ชิ้นที่ %d</string>
     <string name="pieces_shuffled">เปลี่ยนชิ้นแล้ว</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">อุ่นเครื่อง</string>
     <string name="week_of_bricks">หนึ่งสัปดาห์กับบล็อก</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">เมื่อไม่มีชิ้นไหนในสามชิ้นวางลงได้เลย เกมก็จบ — ไอเทมช่วยคุณไม่ได้\n\nสิ่งที่คุณมีอยู่จะติดไปเกมถัดไป และกระดานถูกบันทึกไว้ตลอดระหว่างเล่น ดังนั้นปิดแอปก็ไม่เคยทำให้เสียเกม</string>
-    <string name="widget">วิดเจ็ต</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">วิดเจ็ตปิดอยู่\nเปิดได้ในการตั้งค่า BRICKS!</string>
     <string name="world">โลก</string>
     <string name="yes">ใช่</string>
     <string name="your_game_in_progress_and_your_score">เกมที่ค้างอยู่และคะแนนของคุณ</string>

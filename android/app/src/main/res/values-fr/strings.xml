@@ -35,10 +35,8 @@
     <string name="builder">Bâtisseur</string>
     <string name="cancel">Annuler</string>
     <string name="challenge">Défi</string>
-    <string name="christmas_theme">Thème de Noël</string>
     <string name="clean_slate">Table rase</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Libère une zone 3×3 — visez, puis confirmez</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Libère une ligne à un tour puis une autre au tour suivant et un combo démarre, qui s\'incrémente à côté de ton score.\n\nChaque ligne compte : en casser trois d\'un coup fait avancer le combo de trois. En casser deux ou plus d\'un coup, comme tous les cinq combos, fait passer tout le plateau en rouge et vert. Un tour sans libération met fin à la série.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Libère une ligne à un tour puis une autre au tour suivant et un combo démarre, qui s\'incrémente à côté de ton score.\n\nChaque ligne compte : en casser trois d\'un coup fait avancer le combo de trois. Tous les cinq combos, tout le plateau passe en arc-en-ciel. Un tour sans libération met fin à la série.</string>
     <string name="close_call">Juste à temps</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Décollage</string>
     <string name="on">Activé</string>
     <string name="on_a_roll">En série</string>
-    <string name="on_the_home_screen_and_carplay">Sur l\'écran d\'accueil et dans CarPlay</string>
     <string name="party_time">C\'est la fête</string>
     <string name="piece_x">Pièce %d</string>
     <string name="pieces_shuffled">Pièces remélangées</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Échauffement</string>
     <string name="week_of_bricks">Une semaine de briques</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Quand aucune de tes trois pièces ne rentre plus nulle part, la partie est finie — aucun bonus ne peut t\'en sortir.\n\nCe que tu avais en main passe à la partie suivante, et ton plateau est sauvegardé au fil du jeu : fermer l\'app ne te coûte jamais une partie.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Le widget est désactivé.\nActive-le dans les réglages de BRICKS!.</string>
     <string name="world">Monde</string>
     <string name="yes">Oui</string>
     <string name="your_game_in_progress_and_your_score">Ta partie en cours et ton score.</string>

@@ -35,10 +35,8 @@
     <string name="builder">بنّاء</string>
     <string name="cancel">إلغاء</string>
     <string name="challenge">تحدٍ</string>
-    <string name="christmas_theme">مظهر عيد الميلاد</string>
     <string name="clean_slate">لوح نظيف</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">يمسح منطقة 3×3 — سدّد ثم أكّد</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">امسح في دور ثم امسح مرة أخرى في الدور الذي يليه مباشرة، فيبدأ كومبو يتصاعد بجوار نقاطك.\n\nكل صف يُحسب، فكسر ثلاثة معًا يدفع الكومبو ثلاث درجات. كسر صفّين أو أكثر معًا، أو كل كومبو خامس، يصبغ اللوح كله بالأحمر والأخضر. الدور الذي لا يمسح شيئًا ينهي السلسلة.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">امسح في دور ثم امسح مرة أخرى في الدور الذي يليه مباشرة، فيبدأ كومبو يتصاعد بجوار نقاطك.\n\nكل صف يُحسب، فكسر ثلاثة معًا يدفع الكومبو ثلاث درجات. كل كومبو خامس يصبغ اللوح كله بألوان قوس قزح. الدور الذي لا يمسح شيئًا ينهي السلسلة.</string>
     <string name="close_call">بشق الأنفس</string>
     <string name="combo_x">كومبو %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">الإقلاع</string>
     <string name="on">تشغيل</string>
     <string name="on_a_roll">في سلسلة</string>
-    <string name="on_the_home_screen_and_carplay">في الشاشة الرئيسية وCarPlay</string>
     <string name="party_time">وقت الحفلة</string>
     <string name="piece_x">القطعة %d</string>
     <string name="pieces_shuffled">تم تبديل القطع</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">تسخين</string>
     <string name="week_of_bricks">أسبوع من الطوب</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">عندما لا تناسب أي من قطعك الثلاث أي مكان، تنتهي اللعبة — ولا تستطيع أداة أن تُخرجك من ذلك.\n\nما كان في مخزونك ينتقل إلى الجولة التالية، ويُحفظ لوحك أثناء اللعب، فإغلاق التطبيق لا يكلّفك جولة أبدًا.</string>
-    <string name="widget">أداة</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">الأداة متوقفة.\nشغّلها من إعدادات BRICKS!.</string>
     <string name="world">العالم</string>
     <string name="yes">نعم</string>
     <string name="your_game_in_progress_and_your_score">لعبتك الجارية ونقاطك.</string>

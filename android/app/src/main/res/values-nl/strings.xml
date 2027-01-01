@@ -35,10 +35,8 @@
     <string name="builder">Bouwer</string>
     <string name="cancel">Annuleer</string>
     <string name="challenge">Uitdaging</string>
-    <string name="christmas_theme">Kerstthema</string>
     <string name="clean_slate">Schone lei</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Maakt een 3×3-gebied vrij — richt, dan bevestigen</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Werk in één zet iets weg en doe dat in de zet erna weer, en er begint een combo die naast je score oploopt.\n\nElke lijn telt, dus drie in één keer brengt de combo drie verder. Twee of meer lijnen in één keer en elke vijfde combo maken het hele bord rood en groen. Een zet waarin niets wegvalt, beëindigt de reeks.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Werk in één zet iets weg en doe dat in de zet erna weer, en er begint een combo die naast je score oploopt.\n\nElke lijn telt, dus drie in één keer brengt de combo drie verder. Elke vijfde combo maakt het hele bord regenboog. Een zet waarin niets wegvalt, beëindigt de reeks.</string>
     <string name="close_call">Op het nippertje</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Van de grond</string>
     <string name="on">Aan</string>
     <string name="on_a_roll">Op een rij</string>
-    <string name="on_the_home_screen_and_carplay">Op het beginscherm en in CarPlay</string>
     <string name="party_time">Feesttijd</string>
     <string name="piece_x">Blok %d</string>
     <string name="pieces_shuffled">Blokken vervangen</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Opwarmen</string>
     <string name="week_of_bricks">Een week blokken</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Als geen van je drie blokken nog ergens past, is het spel voorbij — een hulpje haalt je daar niet uit.\n\nWat je nog had, gaat mee naar het volgende spel, en je bord wordt onderweg bewaard, dus de app sluiten kost je nooit een partij.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">De widget staat uit.\nZet hem aan in de instellingen van BRICKS!.</string>
     <string name="world">Wereld</string>
     <string name="yes">Ja</string>
     <string name="your_game_in_progress_and_your_score">Je spel dat bezig is en je score.</string>

@@ -35,10 +35,8 @@
     <string name="builder">İnşaatçı</string>
     <string name="cancel">Vazgeç</string>
     <string name="challenge">Meydan okuma</string>
-    <string name="christmas_theme">Noel teması</string>
     <string name="clean_slate">Tahta bomboş</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">3×3 alanı temizler — nişan al, sonra onayla</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Bir turda temizle, hemen bir sonraki turda yine temizle; kombo başlar ve puanının yanında yükselir.\n\nHer sıra sayılır, yani üçünü birden kırmak komboyu üç ileri taşır. İkisini veya daha fazlasını birden kırdığında ve her beşinci komboda tahtanın tamamı kırmızı ve yeşile döner. Hiçbir şey temizlemeyen bir tur seriyi bitirir.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Bir turda temizle, hemen bir sonraki turda yine temizle; kombo başlar ve puanının yanında yükselir.\n\nHer sıra sayılır, yani üçünü birden kırmak komboyu üç ileri taşır. Her beşinci komboda tahtanın tamamı gökkuşağına döner. Hiçbir şey temizlemeyen bir tur seriyi bitirir.</string>
     <string name="close_call">Kıl payı</string>
     <string name="combo_x">Kombo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Havalandı</string>
     <string name="on">Açık</string>
     <string name="on_a_roll">Üst üste</string>
-    <string name="on_the_home_screen_and_carplay">Ana ekranda ve CarPlay\'de</string>
     <string name="party_time">Parti zamanı</string>
     <string name="piece_x">Parça %d</string>
     <string name="pieces_shuffled">Parçalar yenilendi</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Isınıyor</string>
     <string name="week_of_bricks">Bir hafta tuğla</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Üç parçanın hiçbiri hiçbir yere sığmadığında oyun biter — bir güç bile seni bundan kurtaramaz.\n\nElinde ne varsa sonraki oyuna geçer ve tahtan ilerledikçe kaydedilir, yani uygulamayı kapatmak sana hiçbir zaman bir oyuna mal olmaz.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget kapalı.\nBRICKS! ayarlarından aç.</string>
     <string name="world">Dünya</string>
     <string name="yes">Evet</string>
     <string name="your_game_in_progress_and_your_score">Devam eden oyunun ve puanın.</string>

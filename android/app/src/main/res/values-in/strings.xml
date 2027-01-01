@@ -35,10 +35,8 @@
     <string name="builder">Pembangun</string>
     <string name="cancel">Batal</string>
     <string name="challenge">Tantangan</string>
-    <string name="christmas_theme">Tema Natal</string>
     <string name="clean_slate">Papan bersih</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Membersihkan area 3×3 — bidik, lalu konfirmasi</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Bersihkan di satu langkah lalu bersihkan lagi di langkah berikutnya, dan kombo dimulai, naik di samping skormu.\n\nSetiap baris dihitung, jadi membersihkan tiga sekaligus memajukan kombo tiga angka. Membersihkan dua baris atau lebih sekaligus, dan setiap kombo kelima, mengubah seluruh papan jadi merah dan hijau. Satu langkah yang tidak membersihkan apa pun mengakhiri rentetan.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Bersihkan di satu langkah lalu bersihkan lagi di langkah berikutnya, dan kombo dimulai, naik di samping skormu.\n\nSetiap baris dihitung, jadi membersihkan tiga sekaligus memajukan kombo tiga angka. Setiap kombo kelima mengubah seluruh papan jadi pelangi. Satu langkah yang tidak membersihkan apa pun mengakhiri rentetan.</string>
     <string name="close_call">Nyaris saja</string>
     <string name="combo_x">Kombo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Lepas dari tanah</string>
     <string name="on">Hidup</string>
     <string name="on_a_roll">Sedang panas</string>
-    <string name="on_the_home_screen_and_carplay">Di layar utama dan CarPlay</string>
     <string name="party_time">Waktunya pesta</string>
     <string name="piece_x">Balok %d</string>
     <string name="pieces_shuffled">Balok ditukar</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Pemanasan</string>
     <string name="week_of_bricks">Sepekan dengan balok</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Kalau tidak satu pun dari ketiga balokmu pas di mana saja, permainan berakhir — alat pun tidak bisa menyelamatkanmu.\n\nApa pun yang masih kamu simpan terbawa ke permainan berikutnya, dan papanmu disimpan sambil kamu bermain, jadi menutup aplikasi tidak pernah membuatmu kehilangan satu permainan.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget mati.\nHidupkan di pengaturan BRICKS!.</string>
     <string name="world">Dunia</string>
     <string name="yes">Ya</string>
     <string name="your_game_in_progress_and_your_score">Permainanmu yang sedang berjalan dan skormu.</string>

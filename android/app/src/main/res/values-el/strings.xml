@@ -35,10 +35,8 @@
     <string name="builder">Οικοδόμος</string>
     <string name="cancel">Άκυρο</string>
     <string name="challenge">Πρόκληση</string>
-    <string name="christmas_theme">Χριστουγεννιάτικο θέμα</string>
     <string name="clean_slate">Καθαρό ταμπλό</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Καθαρίζει περιοχή 3×3 — σημάδεψε και επιβεβαίωσε</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Καθάρισε σε μια κίνηση και καθάρισε πάλι στην αμέσως επόμενη, και ξεκινά ένα κόμπο που ανεβαίνει δίπλα στο σκορ σου.\n\nΚάθε γραμμή μετράει, οπότε τρεις μαζί το πάνε τρία μπροστά. Δύο ή περισσότερες γραμμές μαζί, όπως και κάθε πέμπτο κόμπο, βάφουν όλο το ταμπλό κόκκινο και πράσινο. Μια κίνηση που δεν καθαρίζει τίποτα κλείνει το σερί.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Καθάρισε σε μια κίνηση και καθάρισε πάλι στην αμέσως επόμενη, και ξεκινά ένα κόμπο που ανεβαίνει δίπλα στο σκορ σου.\n\nΚάθε γραμμή μετράει, οπότε τρεις μαζί το πάνε τρία μπροστά. Κάθε πέμπτο κόμπο βάφει όλο το ταμπλό στο ουράνιο τόξο. Μια κίνηση που δεν καθαρίζει τίποτα κλείνει το σερί.</string>
     <string name="close_call">Παρά τρίχα</string>
     <string name="combo_x">Κόμπο %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Απογείωση</string>
     <string name="on">Ενεργό</string>
     <string name="on_a_roll">Σε φόρα</string>
-    <string name="on_the_home_screen_and_carplay">Στην αρχική οθόνη και στο CarPlay</string>
     <string name="party_time">Ώρα για πάρτι</string>
     <string name="piece_x">Κομμάτι %d</string>
     <string name="pieces_shuffled">Τα κομμάτια άλλαξαν</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Ζέσταμα</string>
     <string name="week_of_bricks">Μια βδομάδα τουβλάκια</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Όταν κανένα από τα τρία κομμάτια δεν χωράει πουθενά, το παιχνίδι τελείωσε — κανένα βοήθημα δεν σε βγάζει από εκεί.\n\nΌ,τι είχες σε απόθεμα περνάει στο επόμενο παιχνίδι, και το ταμπλό αποθηκεύεται καθώς παίζεις, οπότε αν κλείσεις την εφαρμογή δεν χάνεις ποτέ μια παρτίδα.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Το widget είναι ανενεργό.\nΆνοιξέ το στις ρυθμίσεις του BRICKS!.</string>
     <string name="world">Κόσμος</string>
     <string name="yes">Ναι</string>
     <string name="your_game_in_progress_and_your_score">Το παιχνίδι που έχεις σε εξέλιξη και το σκορ σου.</string>

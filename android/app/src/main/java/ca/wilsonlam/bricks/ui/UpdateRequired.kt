@@ -69,9 +69,7 @@ fun UpdateRequired(
         ) {
             Text(
                 stringResource(R.string.bricks),
-                style = rounded(34f, FontWeight.Black).merge(
-                    TextStyle(brush = horizontalRun(Bricks.titleColors, Bricks.colors.isFestive)),
-                ),
+                style = rounded(34f, FontWeight.Black, colors.ink),
             )
             if (screen.moveToPlay) {
                 MoveToPlay(onUninstall = onUninstall, onGetIt = onUpdate)
@@ -165,7 +163,7 @@ private fun Step(number: Int, label: String, tag: String, onClick: () -> Unit) {
             Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(16.dp))
-                .background(horizontalRun(Bricks.buttonColors, Bricks.colors.isFestive))
+                .background(Bricks.buttonGradient)
                 .clickable(onClick = onClick)
                 .padding(vertical = 16.dp, horizontal = 12.dp)
                 .testTag(tag),
@@ -190,7 +188,7 @@ private fun UpdateButton(label: String, onClick: () -> Unit, tag: String) {
             .widthIn(max = 260.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(horizontalRun(Bricks.buttonColors, Bricks.colors.isFestive))
+            .background(Bricks.buttonGradient)
             .clickable(onClick = onClick)
             .padding(vertical = 13.dp)
             .testTag(tag),

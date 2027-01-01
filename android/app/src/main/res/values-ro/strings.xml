@@ -35,10 +35,8 @@
     <string name="builder">Constructor</string>
     <string name="cancel">Anulare</string>
     <string name="challenge">Provocare</string>
-    <string name="christmas_theme">Temă de Crăciun</string>
     <string name="clean_slate">Tablă curată</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Curăță o zonă 3×3 — ochește, apoi confirmă</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Curăță la o mutare și curăță din nou la următoarea, și începe un combo care urcă lângă punctajul tău.\n\nFiecare linie contează, deci trei rupte dintr-o dată îl duc cu trei mai departe. Două sau mai multe linii dintr-o dată, ca și fiecare al cincilea combo, fac toată tabla roșie și verde. O mutare care nu curăță nimic încheie seria.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Curăță la o mutare și curăță din nou la următoarea, și începe un combo care urcă lângă punctajul tău.\n\nFiecare linie contează, deci trei rupte dintr-o dată îl duc cu trei mai departe. La fiecare al cincilea combo toată tabla devine curcubeu. O mutare care nu curăță nimic încheie seria.</string>
     <string name="close_call">La mustață</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Decolare</string>
     <string name="on">Pornit</string>
     <string name="on_a_roll">În formă</string>
-    <string name="on_the_home_screen_and_carplay">Pe ecranul principal și în CarPlay</string>
     <string name="party_time">Timp de petrecere</string>
     <string name="piece_x">Piesa %d</string>
     <string name="pieces_shuffled">Piese schimbate</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Încălzire</string>
     <string name="week_of_bricks">O săptămână de cărămizi</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Când niciuna dintre cele trei piese nu mai încape nicăieri, jocul s-a terminat — un ajutor nu te scoate din asta.\n\nCe aveai în stoc trece în partida următoare, iar tabla se salvează pe parcurs, așa că închiderea aplicației nu te costă niciodată o partidă.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widgetul este oprit.\nActivează-l în setările BRICKS!.</string>
     <string name="world">Lume</string>
     <string name="yes">Da</string>
     <string name="your_game_in_progress_and_your_score">Jocul în desfășurare și punctajul tău.</string>

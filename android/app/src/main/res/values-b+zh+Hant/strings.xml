@@ -35,10 +35,8 @@
     <string name="builder">建築工</string>
     <string name="cancel">取消</string>
     <string name="challenge">挑戰</string>
-    <string name="christmas_theme">聖誕主題</string>
     <string name="clean_slate">一掃而空</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">炸掉 3×3 的範圍——先瞄準，再確認</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">這一步有消除，緊接著下一步又有消除，連擊就開始了，並在得分旁邊累加。\n\n每條線都算，所以一次消三條就前進三。一次消兩條以上，或每到第五次連擊，整個棋盤都會變成紅綠色。某一步沒有消除，連擊就斷了。</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">這一步有消除，緊接著下一步又有消除，連擊就開始了，並在得分旁邊累加。\n\n每條線都算，所以一次消三條就前進三。每到第五次連擊，整個棋盤都會變成彩虹色。某一步沒有消除，連擊就斷了。</string>
     <string name="close_call">驚險過關</string>
     <string name="combo_x">連擊 %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">初試身手</string>
     <string name="on">開啟</string>
     <string name="on_a_roll">勢如破竹</string>
-    <string name="on_the_home_screen_and_carplay">在主畫面和 CarPlay 上</string>
     <string name="party_time">派對時間</string>
     <string name="piece_x">方塊 %d</string>
     <string name="pieces_shuffled">已換一批方塊</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">漸入佳境</string>
     <string name="week_of_bricks">方塊一週</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">當三個方塊都放不下時，遊戲就結束了——道具也救不回來。\n\n你手上的道具會帶到下一局，棋盤也會隨時保存，所以關掉應用程式絕不會讓你丟掉這一局。</string>
-    <string name="widget">小工具</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">小工具已關閉。\n可在 BRICKS! 設定中開啟。</string>
     <string name="world">場景</string>
     <string name="yes">確定</string>
     <string name="your_game_in_progress_and_your_score">你正在進行的遊戲和得分。</string>

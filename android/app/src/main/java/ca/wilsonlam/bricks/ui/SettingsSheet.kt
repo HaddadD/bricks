@@ -20,7 +20,6 @@ import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.RestartAlt
@@ -53,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import ca.wilsonlam.bricks.Effects
 import ca.wilsonlam.bricks.R
 import ca.wilsonlam.bricks.Settings
-import ca.wilsonlam.bricks.game.Palette
 import kotlinx.coroutines.launch
 
 /** The settings sheet behind the gear icon. Port of SettingsView.swift. */
@@ -102,8 +100,8 @@ fun SettingsSheet(
 
             Text(stringResource(R.string.settings_c7f73b), style = rounded(22f, FontWeight.Black, colors.ink))
 
+            // Help, not a setting, so it has a card of its own.
             Column(Modifier.fillMaxWidth().background(colors.card, RoundedCornerShape(20.dp))) {
-                // How to play leads, so it is the one row that never needs a divider above it.
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -122,15 +120,10 @@ fun SettingsSheet(
                         modifier = Modifier.size(22.dp),
                     )
                 }
-                Divider()
-                ToggleRow(
-                    Icons.Filled.AcUnit, Bricks.block(Palette.YEAR_ROUND_COUNT),
-                    stringResource(R.string.christmas_theme),
-                    stringResource(if (settings.festive) R.string.on else R.string.off),
-                    settings.festive, Bricks.block(Palette.YEAR_ROUND_COUNT + 1),
-                ) { settings.festive = it }
+            }
+
+            Column(Modifier.fillMaxWidth().background(colors.card, RoundedCornerShape(20.dp))) {
                 if (onWorldwide != null) {
-                    Divider()
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -149,8 +142,8 @@ fun SettingsSheet(
                             modifier = Modifier.size(22.dp),
                         )
                     }
+                    Divider()
                 }
-                Divider()
                 ToggleRow(
                     Icons.Filled.DarkMode, hex(0xA6BDF7), stringResource(R.string.dark_mode),
                     stringResource(if (settings.isDark) R.string.dark else R.string.light),
@@ -159,9 +152,9 @@ fun SettingsSheet(
                 Divider()
                 ToggleRow(
                     if (settings.sounds) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                    hex(0xFFB59E), stringResource(R.string.sounds),
+                    hex(0xC8AEF0), stringResource(R.string.sounds),
                     stringResource(if (settings.sounds) R.string.on else R.string.off),
-                    settings.sounds, hex(0xE99A82),
+                    settings.sounds, hex(0xC8AEF0),
                 ) {
                     settings.sounds = it
                     // Play the clear sound when it is switched on, so you hear what you just got.

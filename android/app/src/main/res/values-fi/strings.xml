@@ -35,10 +35,8 @@
     <string name="builder">Rakentaja</string>
     <string name="cancel">Peruuta</string>
     <string name="challenge">Haaste</string>
-    <string name="christmas_theme">Jouluteema</string>
     <string name="clean_slate">Puhdas lauta</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Tyhjentää 3×3-alueen — tähtää ja vahvista</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Tyhjennä yhdellä vuorolla ja tyhjennä taas heti seuraavalla, niin combo alkaa ja kasvaa pisteidesi vierellä.\n\nJoka rivi lasketaan, joten kolmen rikkominen kerralla vie comboa kolme eteenpäin. Kahden tai useamman rivin rikkominen kerralla ja joka viides combo muuttavat koko laudan punaiseksi ja vihreäksi. Vuoro, jolla ei tyhjene mitään, katkaisee sarjan.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Tyhjennä yhdellä vuorolla ja tyhjennä taas heti seuraavalla, niin combo alkaa ja kasvaa pisteidesi vierellä.\n\nJoka rivi lasketaan, joten kolmen rikkominen kerralla vie comboa kolme eteenpäin. Joka viides combo muuttaa koko laudan sateenkaareksi. Vuoro, jolla ei tyhjene mitään, katkaisee sarjan.</string>
     <string name="close_call">Täpärä tilanne</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Ilmaan</string>
     <string name="on">Päällä</string>
     <string name="on_a_roll">Vauhdissa</string>
-    <string name="on_the_home_screen_and_carplay">Alkunäytöllä ja CarPlayssa</string>
     <string name="party_time">Juhlan aika</string>
     <string name="piece_x">Pala %d</string>
     <string name="pieces_shuffled">Palat vaihdettu</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Lämmittelyä</string>
     <string name="week_of_bricks">Palikkaviikko</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Kun yksikään kolmesta palasta ei mahdu mihinkään, peli on ohi — tehostin ei kaiva sinua siitä ulos.\n\nSe mitä sinulla oli varastossa siirtyy seuraavaan peliin, ja lauta tallentuu pelin kuluessa, joten sovelluksen sulkeminen ei koskaan kustanna sinulle kierrosta.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget on pois käytöstä.\nOta se käyttöön BRICKS!-asetuksissa.</string>
     <string name="world">Maailma</string>
     <string name="yes">Kyllä</string>
     <string name="your_game_in_progress_and_your_score">Kesken oleva pelisi ja pisteesi.</string>

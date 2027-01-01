@@ -35,10 +35,8 @@
     <string name="builder">Bygmester</string>
     <string name="cancel">Annuller</string>
     <string name="challenge">Udfordring</string>
-    <string name="christmas_theme">Juletema</string>
     <string name="clean_slate">Rent bræt</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Rydder et 3×3-område — sigt, og bekræft så</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Ryd i et træk og ryd igen i det næste, så starter en combo, der tæller op ved siden af din score.\n\nHver linje tæller, så tre på én gang flytter combo\'en tre. To eller flere linjer på én gang og hver femte combo gør hele brættet rødt og grønt. Et træk, der ikke rydder noget, afslutter serien.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Ryd i et træk og ryd igen i det næste, så starter en combo, der tæller op ved siden af din score.\n\nHver linje tæller, så tre på én gang flytter combo\'en tre. Hver femte combo gør hele brættet til en regnbue. Et træk, der ikke rydder noget, afslutter serien.</string>
     <string name="close_call">På et hængende hår</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Lettet</string>
     <string name="on">Til</string>
     <string name="on_a_roll">I gang</string>
-    <string name="on_the_home_screen_and_carplay">På hjemmeskærmen og i CarPlay</string>
     <string name="party_time">Festtid</string>
     <string name="piece_x">Brik %d</string>
     <string name="pieces_shuffled">Brikkerne skiftet</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Opvarmning</string>
     <string name="week_of_bricks">En uge med klodser</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Når ingen af dine tre brikker passer nogen steder, er spillet slut — et hjælpemiddel kan ikke redde dig ud af det.\n\nDet du havde tilbage, følger med til næste spil, og brættet gemmes undervejs, så det koster dig aldrig en runde at lukke appen.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widgetten er slået fra.\nSlå den til i indstillingerne for BRICKS!.</string>
     <string name="world">Verden</string>
     <string name="yes">Ja</string>
     <string name="your_game_in_progress_and_your_score">Dit igangværende spil og din score.</string>

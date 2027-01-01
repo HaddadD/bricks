@@ -35,10 +35,8 @@
     <string name="builder">Người xây</string>
     <string name="cancel">Huỷ</string>
     <string name="challenge">Thử thách</string>
-    <string name="christmas_theme">Chủ đề Giáng sinh</string>
     <string name="clean_slate">Bàn sạch trơn</string>
     <string name="clear_a_3_3_area_aim_it_then_confirm">Xoá một vùng 3×3 — ngắm rồi xác nhận</string>
-    <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_005ded">Xoá được ở một lượt rồi xoá tiếp ngay lượt sau là combo bắt đầu, đếm lên bên cạnh điểm của bạn.\n\nMỗi hàng đều được tính, nên xoá ba hàng một lúc thì combo nhảy ba. Xoá hai hàng trở lên trong một lượt, hoặc đến combo thứ năm, là cả bàn chuyển thành đỏ và xanh lá. Một lượt không xoá được gì sẽ ngắt chuỗi.</string>
     <string name="clear_on_one_turn_and_clear_again_on_the_very_ne_319b52">Xoá được ở một lượt rồi xoá tiếp ngay lượt sau là combo bắt đầu, đếm lên bên cạnh điểm của bạn.\n\nMỗi hàng đều được tính, nên xoá ba hàng một lúc thì combo nhảy ba. Cứ đến combo thứ năm là cả bàn chuyển thành cầu vồng. Một lượt không xoá được gì sẽ ngắt chuỗi.</string>
     <string name="close_call">Trong gang tấc</string>
     <string name="combo_x">Combo %d</string>
@@ -98,7 +96,6 @@
     <string name="off_the_ground">Cất cánh</string>
     <string name="on">Bật</string>
     <string name="on_a_roll">Đang lên</string>
-    <string name="on_the_home_screen_and_carplay">Trên màn hình chính và CarPlay</string>
     <string name="party_time">Giờ tiệc</string>
     <string name="piece_x">Khối %d</string>
     <string name="pieces_shuffled">Đã đổi khối</string>
@@ -167,8 +164,6 @@
     <string name="warming_up">Khởi động</string>
     <string name="week_of_bricks">Một tuần với gạch</string>
     <string name="when_none_of_your_three_pieces_fit_anywhere_the_976a18">Khi không khối nào trong ba khối còn đặt được ở đâu, ván chơi kết thúc — trợ thủ cũng không kéo bạn ra khỏi đó được.\n\nNhững gì bạn còn giữ sẽ theo sang ván sau, và bàn chơi được lưu ngay trong lúc bạn chơi, nên đóng ứng dụng chưa bao giờ làm bạn mất một ván.</string>
-    <string name="widget">Widget</string>
-    <string name="widget_is_off_turn_it_on_in_bricks_settings">Widget đang tắt.\nBật nó trong cài đặt BRICKS!.</string>
     <string name="world">Thế giới</string>
     <string name="yes">Có</string>
     <string name="your_game_in_progress_and_your_score">Ván đang chơi và điểm của bạn.</string>

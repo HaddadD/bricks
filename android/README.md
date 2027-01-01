@@ -51,7 +51,7 @@ adb shell am start -n ca.wilsonlam.bricks/.MainActivity --es seed demo
 | extra | values |
 |---|---|
 | `seed` | `demo` (a representative board), `gameover` (with five achievements earned), `combo:<n>`, `celebrate:<0-6>`, `toast`, `bomb` (aimed), `rotate` (armed) |
-| `dark`, `float`, `festive` | `true` / `false` — sets the setting |
+| `dark`, `float` | `true` / `false` — sets the setting |
 | `settings` | `true` opens the settings sheet |
 | `playgames` | `preview` shows the signed-in Play Games buttons without signing in (iOS's `-gameCenterPreview`); `signedout` shows the sign-in ones |
 | `update` | `required` shows the update screen without checking (iOS's `-updateRequired`) |
@@ -68,7 +68,7 @@ stats included: the piece set and
 rotation, placement and scoring (including the 1.5× multi-line rule and its rounding),
 dealing that never hands out three dead pieces, gifts and their expiry, every power-up,
 the bomb's aim-then-confirm, undo handing back the very pieces that were dealt, milestones,
-combos and the rainbow/single-colour repaint, the Christmas theme and switching it off,
+combos and the rainbow/single-colour repaint, old saves in the retired Christmas colours,
 drag targeting with Float pieces and the
 settling near the bottom edge, saving and resuming, the events the model reports, the
 sound files and the synthesised milestone tone; required updates (the version comparison,
@@ -116,7 +116,9 @@ on iOS.
 | `game/Ghost.kt`, `Palette.kt`, `PowerUp.kt`, `Tone.kt` | the drop preview, the palette indexes, power-ups, the milestone fanfare |
 | `ui/GameScreen.kt` | layout, header, score, combo badge, banners, dragging — GameView.swift |
 | `ui/Board.kt`, `Tray.kt`, `PowerUpBar.kt`, `Brick.kt` | the board, the tray, the chips, the brick |
+| `ui/Logo.kt` | the title, which lights up where it's touched — LogoView.swift |
 | `ui/SettingsSheet.kt`, `HowToPlay.kt`, `GameOver.kt` | the gear sheet, the rules pager, the game-over card |
+| `ui/HowToPlayScene.kt` | the pictures in the rules, posed and drawn by the game's own board and tray — HowToPlayScene.swift |
 | `Effects.kt` | sounds (SoundPool, AudioTrack) and haptics |
 | `game/Achievements.kt` | the Play Games catalog, `PlayerStats` and its rules — Achievements.swift |
 | `game/PlayerProgress.kt` | stats from the game's events, reporting achievements and leaderboards — PlayerProgress in GameCenter.swift |
