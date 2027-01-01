@@ -1,5 +1,5 @@
 1. SCREEN RECORDING
-Not needed for the Apple TV version unless requested; the iPhone version's App Review Information has one. The app has no account registration or login of its own, no user-generated content and no paid content (Worldwide uses the Game Center identity; see 4).
+Not needed for the Apple TV version unless requested. The app has no account registration or login of its own, no user-generated content and no paid content (Worldwide uses the Game Center identity; see 4).
 
 2. PURPOSE AND AUDIENCE
 BRICKS! is a single-player block puzzle for all ages: drop pastel pieces on a 10x10 board and clear full rows and columns. It's for anyone who wants a calm, quick game for a few spare minutes.

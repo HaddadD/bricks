@@ -1,5 +1,5 @@
 1. SCREEN RECORDING
-Attached: an 85-second recording on a physical iPhone (version 1.6). It launches BRICKS! from the App Library, plays a game, opens Settings and ends on the Home Screen widget. Power-ups read 0 because they're earned during play; Game Center opens from the trophy icon. The widget switch it shows is now gone. No registration or login of its own, no user-generated content, no paid content (Worldwide uses the Game Center identity; see 4).
+Not attached for this update; we can supply one if needed. No registration or login of its own, no user-generated content, no paid content (Worldwide uses the Game Center identity; see 4).
 
 2. PURPOSE AND AUDIENCE
 BRICKS! is a single-player block puzzle for all ages: drop pastel pieces on a 10x10 board and clear full rows and columns. It's for anyone who wants a calm, quick game for a few spare minutes.
@@ -14,7 +14,7 @@ The value: a relaxing, skill-based puzzle you can pick up anywhere. Games follow
 - Gear icon (top right): How to play (six rule cards), Dark mode, Sounds (on by default; ambient, so the player's own music keeps playing), Vibrations, Float pieces (lifts a dragged piece above your finger; on by default on iPhone, off on iPad), Reset game.
 - BRICKS! title: touch or drag across it and it lights up in colour, then fades. Decoration only.
 - Trophy icon (when signed in to Game Center): achievements and leaderboards. Globe icon (also on the game-over card): the Worldwide leaderboard.
-- Also included: a Home Screen widget (also shown in StandBy and CarPlay).
+- Also included: a Home Screen widget (also shown in StandBy and CarPlay). The Apple Watch app is not part of this version.
 - iPad: landscape and resizable windows. iPhone Duo: the outer display folds the power-ups into the side column.
 
 4. EXTERNAL SERVICES
