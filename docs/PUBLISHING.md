@@ -135,7 +135,7 @@ grants on request, and TestFlight builds need the same entitlement as App Store 
 Instead, the BRICKS! widget shows there: iOS 27 puts any app's small widgets in CarPlay.
 
 **Widget:** an app extension (`ca.wilsonlam.bricks.widget`) embedded in the iPhone/iPad
-build. It and the app share the `group.ca.wilsonlam.bricks` App Group (App Group ID
+build. It and the app share the `group.com.danielhaddad.bricks` App Group (App Group ID
 `UT3D68C3HW`, created with `asc web app-groups create`); both bundle IDs have the
 App Groups capability. Changing an App ID's capabilities invalidates its profiles, so
 regenerate them afterwards (`asc profiles list` shows `INVALID`).
@@ -294,6 +294,19 @@ Through 1.6 both show the English listing and an English-only app.
   Hong Kong has no such requirements.
 - **Services.** Game Center and iCloud work in both. iCloud in China mainland is run by
   a local partner; the key-value store needs no change for that.
+
+## IDs after the move to Daniel's account
+
+The app and `ca.wilsonlam.bricks` moved to Daniel Haddad's team, whose ID stays out of this public repo. Three IDs
+stayed behind, so they have new names: the Watch app is `ca.wilsonlam.bricks.watch`, the
+widget `ca.wilsonlam.bricks.homewidget`, the App Group `group.com.danielhaddad.bricks`.
+
+**Never change `76C669ZZ43.ca.wilsonlam.bricks` in the entitlements.** It is the original
+iCloud key-value store, which Apple moved with the app; any other value cuts players off
+from their synced games. The Watch's new ID can't use that store, so it has its own.
+
+The Signing section, `appstore/export/*.plist` and the release scripts still describe
+Wilson's team and need moving over before they work on Daniel's Mac.
 
 ## Signing
 

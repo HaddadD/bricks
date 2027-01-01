@@ -12,7 +12,7 @@ struct WidgetSnapshot: Codable, Equatable {
     var best: Int
     var isGameOver: Bool
 
-    static let appGroup = "group.ca.wilsonlam.bricks"
+    static let appGroup = "group.com.danielhaddad.bricks"
     private static let snapshotKey = "bricks.widgetSnapshot"
     /// Matches the widget's `kind`, so the app can ask for it to be redrawn.
     static let widgetKind = "BricksBoard"

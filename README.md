@@ -121,7 +121,7 @@ miniature, drawn with the game's bricks — with the score and best. In iOS 27 t
 one also appears in CarPlay and StandBy. (CarPlay doesn't allow games, so the widget is
 how BRICKS! gets there.)
 
-After every save the app writes a `WidgetSnapshot` into the `group.ca.wilsonlam.bricks`
+After every save the app writes a `WidgetSnapshot` into the `group.com.danielhaddad.bricks`
 App Group, which the widget extension (`BRICKSWidget/`) reads, and asks it to redraw.
 The widget is always on; there is no switch for it. `-widgetPreview` (DEBUG)
 shows both sizes in the app.

@@ -885,8 +885,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.8;
-				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.watchkitapp;
+				CODE_SIGN_ENTITLEMENTS = BRICKS/Watch.entitlements;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.watch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -916,8 +916,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.8;
-				CODE_SIGN_ENTITLEMENTS = BRICKS/GameCenter.entitlements;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.watchkitapp;
+				CODE_SIGN_ENTITLEMENTS = BRICKS/Watch.entitlements;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.watch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -1033,7 +1033,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.8;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.homewidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1065,7 +1065,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.8;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = ca.wilsonlam.bricks.homewidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

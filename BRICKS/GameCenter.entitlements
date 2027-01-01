@@ -5,6 +5,6 @@
 	<key>com.apple.developer.game-center</key>
 	<true/>
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
-	<string>$(TeamIdentifierPrefix)ca.wilsonlam.bricks</string>
+	<string>76C669ZZ43.ca.wilsonlam.bricks</string>
 </dict>
 </plist>
